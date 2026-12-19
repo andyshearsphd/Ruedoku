@@ -157,7 +157,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 /* overlays */
 .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(59, 47, 74, .55); padding: calc(var(--sat) + 16px) 18px calc(var(--sab) + 16px); z-index: 20; }
 .overlay.active { display: flex; }
-.sheet { background: #fff; border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); border-radius: 30px; padding: 22px 20px; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; text-align: center; animation: rise .28s ease-out; }
+.sheet { position: relative; z-index: 2; background: #fff; border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); border-radius: 30px; padding: 22px 20px; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; text-align: center; animation: rise .28s ease-out; }
 .sheet h2 { margin: 0 0 8px; font-size: 32px; font-weight: 900; color: var(--accent); text-shadow: 0 3px 0 var(--ink); -webkit-text-stroke: 1.5px var(--ink); }
 .sheet p { margin: 8px 0; font-size: 17px; line-height: 1.35; }
 .sheet .stars { font-size: 38px; letter-spacing: 4px; color: var(--yellow); text-shadow: 0 2px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink); }
@@ -189,7 +189,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .aboutwrap .btn { max-width: 260px; }
 #finale { justify-content: flex-start; padding-top: calc(var(--sat) + 14px); text-align: center; overflow-y: auto; }
 #finale .logo { font-size: clamp(46px, 16vw, 76px); margin: 4px 0 10px; }
-#finaleSay, #finaleBack, #finaleLevels, #finaleMore, #finaleSub, #finaleWho { position: relative; z-index: 60; }
+#finaleSay, #finaleBack, #finaleLevels, #finaleMore, #finaleSub, #finaleWho, #finaleTitle, #finaleHost { position: relative; z-index: 60; }
 #finaleSub { font-size: 17px; font-weight: 800; color: var(--dim); margin: -4px 0 8px; }
 #finaleMore { font-size: 18px; font-weight: 800; margin: 8px 0 2px; }
 #finale .btn.alt { margin-top: 0; }
@@ -349,7 +349,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v33';
+var BUILD = 'v34';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -1238,9 +1238,9 @@ function win() {
     h += '<button class="btn" id="winHome">OK</button>';
   }
   $('#winSheet').innerHTML = h;
-  sfx.win(); confetti(); cannons(); screenFlash(); frameFx('pulse');
+  sfx.win(); cannons(); screenFlash(); frameFx('pulse');
   setTimeout(function () {
-    openOv('ovWin'); bindWin(isLast); if (winWho) meow(winWho);
+    openOv('ovWin'); confetti('win'); bindWin(isLast); if (winWho) meow(winWho);
     for (var dk = 0; dk < st; dk++) setTimeout((function (q) { return function () { sfx.ding(q); }; })(dk), 560 + dk * 350);
   }, 950);
   if (G.kind === 'level') {
@@ -1275,11 +1275,11 @@ function confetti(inFinale) {
   var set = C.icons.confetti && C.icons.confetti.length ? C.icons.confetti : ['✨'];
   for (var i = 0; i < 30; i++) {
     var s = document.createElement('span');
-    s.className = 'confetti' + (inFinale === true ? ' fin' : ''); s.textContent = set[i % set.length];
+    s.className = 'confetti' + (inFinale ? ' fin' : ''); s.textContent = set[i % set.length];
     s.style.left = (Math.random() * 100) + 'vw';
     s.style.animationDuration = (2 + Math.random() * 2.2) + 's';
     s.style.animationDelay = (Math.random() * .6) + 's';
-    (inFinale === true ? $('#finale') : document.body).appendChild(s);
+    (inFinale === true ? $('#finale') : inFinale === 'win' ? $('#ovWin') : document.body).appendChild(s);
     setTimeout((function (x) { return function () { x.remove(); }; })(s), 5200);
   }
 }
