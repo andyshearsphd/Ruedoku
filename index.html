@@ -128,16 +128,17 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 /* game */
 #game { justify-content: flex-start; padding-left: 6px; padding-right: 6px; padding-top: calc(var(--sat) + 4px); }
 .boardwrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; width: 100%; gap: 0; }
-.frame { padding: 5px; border-radius: 24px; border: 3px solid var(--ink); background: linear-gradient(135deg, #ff7eb6, #ffa94d 28%, #ffd84d 50%, #3ddbc0 72%, #58c9ff 88%, #a07bff); box-shadow: 0 6px 0 var(--ink); }
+.frame { padding: 0; border-radius: 3px; border: 2px solid var(--ink); background: var(--ink); box-shadow: none; }
 .board {
   display: grid; width: var(--bs); height: var(--bs);
   grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
-  border-radius: 18px; overflow: hidden; background: #fff;
+  border-radius: 0; overflow: hidden; background: #fff;
 }
 .cell { position: relative; display: flex; align-items: center; justify-content: center; font-size: calc(var(--bs) / var(--n) * .5); min-width: 0; min-height: 0; }
 .cell .x.bad { color: #e0455f; opacity: .9; }
 .cell.nope { animation: shake .35s; }
-.cell .x { color: var(--ink); opacity: .42; font-weight: 900; line-height: 1; }
+.cell .x { display: block; width: 84%; height: 84%; color: var(--ink); opacity: .55; }
+.cell .x svg { width: 100%; height: 100%; display: block; }
 .cell .cat { width: 90%; height: 90%; display: block; animation: pop .32s ease-out; }
 .cell .cat svg, .cell .cat img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .cell .cat img.circle { border-radius: 50%; object-fit: cover; border: 2px solid var(--ink); }
@@ -203,11 +204,23 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 @keyframes talk { 0% { transform: scale(1); } 30% { transform: scale(1.1) rotate(-4deg); } 60% { transform: scale(1.05) rotate(3deg); } 100% { transform: none; } }
 @keyframes wobble { 0%, 100% { transform: none; } 15% { transform: rotate(-10deg) translateY(2px); } 40% { transform: rotate(9deg); } 65% { transform: rotate(-6deg); } 85% { transform: rotate(3deg); } }
 
+/* colorblind patterns, drawn per square so they tile seamlessly */
+.pats .cell { --T: calc(var(--bs) / var(--n) / 3); --pc: rgba(59, 47, 74, .34); }
+.pats .p1 { background-image: linear-gradient(135deg, var(--pc) 25%, transparent 25%, transparent 50%, var(--pc) 50%, var(--pc) 75%, transparent 75%); background-size: var(--T) var(--T); }
+.pats .p2 { background-image: linear-gradient(45deg, var(--pc) 25%, transparent 25%, transparent 50%, var(--pc) 50%, var(--pc) 75%, transparent 75%); background-size: var(--T) var(--T); }
+.pats .p3 { background-image: linear-gradient(transparent 55%, var(--pc) 55%); background-size: var(--T) var(--T); }
+.pats .p4 { background-image: linear-gradient(90deg, transparent 55%, var(--pc) 55%); background-size: var(--T) var(--T); }
+.pats .p5 { background-image: radial-gradient(circle, var(--pc) 24%, transparent 27%); background-size: var(--T) var(--T); }
+.pats .p6 { background-image: radial-gradient(circle at 50% 50%, var(--pc) 22%, transparent 25%); background-size: 100% 100%; }
+.pats .p7 { background-image: linear-gradient(90deg, var(--pc) 14%, transparent 14%), linear-gradient(var(--pc) 14%, transparent 14%); background-size: calc(var(--T) * 1.5) calc(var(--T) * 1.5); }
+.pats .p8 { background-image: conic-gradient(var(--pc) 25%, transparent 25% 50%, var(--pc) 50% 75%, transparent 75%); background-size: calc(var(--T) * 1.5) calc(var(--T) * 1.5); }
+.pats .p9 { background-image: linear-gradient(135deg, var(--pc) 12%, transparent 12% 50%, var(--pc) 50% 62%, transparent 62%), linear-gradient(45deg, var(--pc) 12%, transparent 12% 50%, var(--pc) 50% 62%, transparent 62%); background-size: var(--T) var(--T); }
+.pats .p10 { background-image: radial-gradient(circle at 50% 50%, transparent 34%, var(--pc) 36%, var(--pc) 52%, transparent 54%); background-size: 100% 100%; }
 /* dopamine */
 .frame { position: relative; }
 .frame.pulse { animation: framePulse .5s ease-out; }
 .frame.shakeb { animation: shakeb .4s; }
-.cell .x.auto { opacity: .2; }
+.cell .x.auto { opacity: .28; }
 .cell.glow::before { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .9); z-index: 2; pointer-events: none; opacity: 0; animation: glowfade .6s ease-out forwards; animation-delay: var(--d, 0ms); }
 .combo-pop { position: absolute; left: 50%; top: 40%; z-index: 8; pointer-events: none; text-align: center; white-space: nowrap; font-size: 44px; font-weight: 900; line-height: 1; color: var(--c); animation: comboPop 1s ease-out forwards;
   -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink); }
@@ -314,7 +327,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v15';
+var BUILD = 'v16';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -342,7 +355,7 @@ var DEFAULTS = {
     { name: 'Cat Four', color: '#5a5a6e', image: '', sound: '', line: '' }
   ],
   photoShape: 'rounded',
-  rules: { allowDiagonalTouch: false, lives: 3, hints: 1, hintCap: 3, autoMarks: true, controls: 'cycle', unlockAll: false },
+  rules: { allowDiagonalTouch: false, lives: 3, hints: 1, hintCap: 3, autoMarks: false, controls: 'cycle', unlockAll: false },
   text: {
     play: 'Play', continueGame: 'Continue', daily: 'Daily puzzle', levels: 'Levels', settings: 'Settings', help: 'How to play', helpShort: 'Help',
     winTitle: 'Purrfect!', loseTitle: 'Out of fish!', loseText: 'That was a tough one. Give it another try.',
@@ -411,7 +424,7 @@ function candy(i) { var c = C.theme.candy; return c[i % c.length]; }
 })();
 
 /* ================= saved progress ================= */
-var S = { done: {}, daily: {}, bank: 0, sound: true, assist: !!C.rules.autoMarks, controls: C.rules.controls, cur: null };
+var S = { done: {}, daily: {}, bank: 0, sound: true, auto: false, patterns: false, controls: C.rules.controls, cur: null };
 try { var raw = localStorage.getItem(SKEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { }
 function persist() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { } }
 
@@ -624,7 +637,8 @@ function meow(who, sad) {
 }
 var sfx = {
   tap: function () { blip(520, 760, .05, 'sine', .04); },
-  mark: function () { blip(430, 300, 0.07, 'sine', 0.08); },
+  mark: function () { blip(760, 520, .05, 'triangle', .1); blip(1500, 1100, .03, 'square', .02); },
+  unmark: function () { blip(420, 300, .05, 'sine', .06); },
   cat: function (cat, combo) {
     if (!S.sound) return;
     combo = Math.max(1, combo || 1);
@@ -871,11 +885,8 @@ function buildBoard() {
   for (var r = 0; r < n; r++) {
     for (var c = 0; c < n; c++) {
       var g = p.reg[r][c];
-      var top = r === 0 || p.reg[r - 1][c] !== g, left = c === 0 || p.reg[r][c - 1] !== g;
-      var thick = '3px solid var(--ink)', thin = '1px solid rgba(59,47,74,.2)';
-      var st = 'background:' + pal[g % pal.length] + ';border-top:' + (top ? thick : thin) + ';border-left:' + (left ? thick : thin) +
-        ';border-right:' + (c === n - 1 ? thick : '0') + ';border-bottom:' + (r === n - 1 ? thick : '0');
-      h += '<div class="cell" data-i="' + (r * n + c) + '" style="' + st + '"></div>';
+      var st = 'background-color:' + pal[g % pal.length] + ';box-shadow:inset 0 0 0 .5px rgba(59,47,74,.4)';
+      h += '<div class="cell p' + (g % 10 + 1) + '" data-i="' + (r * n + c) + '" style="' + st + '"></div>';
     }
   }
   b.innerHTML = h;
@@ -886,9 +897,9 @@ function paintCell(i) {
   var e = cellEl(i), s = G.cells[i], n = G.puz.n;
   e.classList.toggle('locked', !!G.locked[i]);
   if (s === 0) e.innerHTML = '';
-  else if (s === 1) e.innerHTML = '<span class="x">' + esc(C.icons.mark) + '</span>';
-  else if (s === 3) e.innerHTML = '<span class="x auto">' + esc(C.icons.mark) + '</span>';
-  else if (s === 4) e.innerHTML = '<span class="x bad">' + esc(C.icons.mark) + '</span>';
+  else if (s === 1) e.innerHTML = '<span class="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></span>'
+  else if (s === 3) e.innerHTML = '<span class="x auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></span>'
+  else if (s === 4) e.innerHTML = '<span class="x bad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></span>'
   else e.innerHTML = '<div class="cat">' + catHtml(catForRegion(G.puz.reg[Math.floor(i / n)][i % n])) + '</div>';
 }
 function repaintAll() { for (var i = 0; i < G.cells.length; i++) paintCell(i); }
@@ -949,7 +960,7 @@ function updateHintct() { }
 /* the game marks the squares a cat rules out. Recomputed from the cats on the board, so removing a cat removes only its marks. */
 function recomputeAuto() {
   var n = G.puz.n, want = {}, i, changed = [];
-  if (S.assist) {
+  if (S.auto) {
     for (i = 0; i < G.cells.length; i++) if (G.cells[i] === 2) {
       Engine.blockedBy(n, G.puz.reg, Math.floor(i / n), i % n, ALLOW_DIAG).forEach(function (j) { want[j] = 1; });
     }
@@ -1012,8 +1023,10 @@ function onCell(i) {
 }
 function setState(i, v) {
   snapshot();
+  var was = G.cells[i];
   G.cells[i] = v; paintCell(i); recomputeAuto();
   if (v === 1) { sfx.mark(); say('mark', 'ok', 0.12); }
+  else if (was === 1 && v === 0) sfx.unmark();
   saveCur();
 }
 function isRight(i) { var n = G.puz.n; return G.puz.sol[Math.floor(i / n)] === i % n; }
@@ -1167,15 +1180,19 @@ var resetArmed = false;
 function openSettings() {
   resetArmed = false; renderSettings(); openOv('ovSettings');
 }
+function applyPatterns() { document.body.classList.toggle('pats', !!S.patterns); }
+applyPatterns();
 function renderSettings() {
   $('#settingsSheet').innerHTML = '<h2>' + esc(C.text.settings) + '</h2>' +
     '<div class="row">Sound<button class="toggle ' + (S.sound ? 'on' : '') + '" id="tgSound">' + (S.sound ? 'On' : 'Off') + '</button></div>' +
-    '<div class="row">Auto mark<button class="toggle ' + (S.assist ? 'on' : '') + '" id="tgAssist">' + (S.assist ? 'On' : 'Off') + '</button></div>' +
+    '<div class="row">Auto mark<button class="toggle ' + (S.auto ? 'on' : '') + '" id="tgAssist">' + (S.auto ? 'On' : 'Off') + '</button></div>' +
+    '<div class="row">Patterns<button class="toggle ' + (S.patterns ? 'on' : '') + '" id="tgPat">' + (S.patterns ? 'On' : 'Off') + '</button></div>' +
     '<div class="row">Controls<button class="toggle on" id="tgCtl">' + (S.controls === 'double' ? 'Double tap' : 'Tap cycle') + '</button></div>' +
     '<div class="row">Reset progress<button class="toggle" id="tgReset" style="' + (resetArmed ? 'background:#ff6b6b;color:#fff' : '') + '">' + (resetArmed ? 'Tap to confirm' : 'Reset') + '</button></div>' +
     '<button class="btn" id="setOk" style="margin-top:14px">OK</button>';
   $('#tgSound').onclick = function () { S.sound = !S.sound; persist(); renderSettings(); };
-  $('#tgAssist').onclick = function () { S.assist = !S.assist; persist(); renderSettings(); if (G && !G.over) recomputeAuto(); };
+  $('#tgAssist').onclick = function () { S.auto = !S.auto; persist(); renderSettings(); if (G && !G.over) recomputeAuto(); };
+  $('#tgPat').onclick = function () { S.patterns = !S.patterns; persist(); applyPatterns(); renderSettings(); };
   $('#tgCtl').onclick = function () { S.controls = S.controls === 'double' ? 'cycle' : 'double'; persist(); renderSettings(); if (G) $('#tip').textContent = tipText(); };
   $('#tgReset').onclick = function () {
     if (!resetArmed) { resetArmed = true; renderSettings(); return; }
