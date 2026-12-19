@@ -186,13 +186,15 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .abouttext { background: #fffbe8; border: 2.5px solid #8a79b8; border-radius: 26px; padding: 16px 18px; box-shadow: 0 8px 18px rgba(120, 95, 190, .22); font-size: 17px; line-height: 1.45; font-weight: 700; color: #4b3d72; text-align: left; margin-bottom: 16px; }
 .abouttext p { margin: 0 0 12px; } .abouttext p:last-child { margin-bottom: 0; }
 .aboutwrap .btn { max-width: 260px; }
-#finale { justify-content: center; text-align: center; overflow-y: auto; }
-#finale .logo { font-size: clamp(46px, 16vw, 76px); margin: 22px 0 14px; }
+#finale { justify-content: flex-start; padding-top: calc(var(--sat) + 14px); text-align: center; overflow-y: auto; }
+#finale .logo { font-size: clamp(46px, 16vw, 76px); margin: 4px 0 10px; }
+#finaleSay, #finaleBack { position: relative; z-index: 60; }
 #finaleHost { width: min(78vw, 31dvh, 300px); height: min(78vw, 31dvh, 300px); margin: 0 auto 4px; flex: none; }
 #finaleSay { max-width: 340px; margin: 6px auto 4px; font-size: 19px; }
 #finale p { font-size: 19px; line-height: 1.4; max-width: 360px; }
 #finale img.fpic { width: 100%; max-width: 360px; max-height: 42vh; object-fit: cover; border-radius: 22px; border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); margin: 8px 0; }
 
+.confetti.fin { z-index: 1; }
 .confetti { position: fixed; top: -40px; font-size: 26px; animation: fall linear forwards; z-index: 50; pointer-events: none; }
 
 /* Rue's cartoon animation (only on the animated version) */
@@ -324,8 +326,8 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     </div>
   </section>
   <section id="finale" class="screen">
-    <div class="heroav" id="finaleHost"></div>
     <h1 class="logo" id="finaleTitle"></h1>
+    <div class="heroav" id="finaleHost"></div>
     <div class="bubble up" id="finaleSay"></div>
     <button class="btn" id="finaleBack"></button>
   </section>
@@ -340,7 +342,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v28';
+var BUILD = 'v29';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -923,7 +925,6 @@ function newGame(kind, id, puz, title, restore) {
     var forceO = FORCE === 'ollie'; if (forceO) FORCE = '';
     if (forceO || Math.random() < .001) {
       ollieNew = true; G.ollie = -2;
-      if (lv && lv.starter && puz.starter) { G.ollie = puz.reg[puz.starter.r][puz.starter.c]; G.ollieSaid = true; }
     }
   }
   buildBoard();
@@ -941,7 +942,6 @@ function newGame(kind, id, puz, title, restore) {
   lastAct = Date.now();
   G.combo = 0; updateHintct();
   say(restore ? 'back' : (kind === 'daily' ? 'daily' : 'start'), undefined, undefined, !restore && kind === 'level' && id === 0);
-  if (ollieNew && G.ollieSaid) ollieSay();
   saveCur();
 }
 function ollieSay() {
@@ -1112,8 +1112,13 @@ function tryCat(i, free) {
   snapshot();
   if (isRight(i)) {
     var ollieNow = false;
-    if (G.ollie === -2) { G.ollie = G.puz.reg[Math.floor(i / G.puz.n)][i % G.puz.n]; ollieNow = true; }
-    G.cells[i] = 2; paintCell(i);
+    G.cells[i] = 2;
+    if (G.ollie === -2) {
+      var placed = 0; for (var pc = 0; pc < G.cells.length; pc++) if (G.cells[pc] === 2) placed++;
+      /* a surprise: never the first cat on the board and never the last one */
+      if (placed >= 2 && placed < G.puz.n) { G.ollie = G.puz.reg[Math.floor(i / G.puz.n)][i % G.puz.n]; ollieNow = true; }
+    }
+    paintCell(i);
     G.credit = G.credit || {};
     var first = !G.credit[i]; G.credit[i] = 1;
     if (first && !free) G.combo++;
@@ -1225,15 +1230,15 @@ function lose() {
 function restartCurrent() {
   if (G.kind === 'level') startLevel(G.id); else startDaily(G.id);
 }
-function confetti() {
+function confetti(inFinale) {
   var set = C.icons.confetti && C.icons.confetti.length ? C.icons.confetti : ['✨'];
   for (var i = 0; i < 30; i++) {
     var s = document.createElement('span');
-    s.className = 'confetti'; s.textContent = set[i % set.length];
+    s.className = 'confetti' + (inFinale === true ? ' fin' : ''); s.textContent = set[i % set.length];
     s.style.left = (Math.random() * 100) + 'vw';
     s.style.animationDuration = (2 + Math.random() * 2.2) + 's';
     s.style.animationDelay = (Math.random() * .6) + 's';
-    document.body.appendChild(s);
+    (inFinale === true ? $('#finale') : document.body).appendChild(s);
     setTimeout((function (x) { return function () { x.remove(); }; })(s), 5200);
   }
 }
@@ -1249,9 +1254,9 @@ function openFinale() {
   var fh = $('#finaleHost'); fh.innerHTML = hostOn ? rueSvg(true) : ''; fh.style.display = hostOn ? '' : 'none';
   $('#finaleSay').style.display = hostOn ? '' : 'none';
   show('finale'); sfx.win(); cannons(); screenFlash();
-  for (var b = 0; b < 6; b++) setTimeout(confetti, b * 250);
+  for (var b = 0; b < 6; b++) setTimeout(function () { confetti(true); }, b * 250);
   clearInterval(finaleTimer);
-  finaleTimer = setInterval(function () { if (current !== 'finale') { clearInterval(finaleTimer); return; } confetti(); }, 650);
+  finaleTimer = setInterval(function () { if (current !== 'finale') { clearInterval(finaleTimer); return; } confetti(true); }, 650);
 }
 
 /* help and settings */
