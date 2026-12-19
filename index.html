@@ -271,7 +271,6 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
   <div id="bg"></div>
 
   <section id="home" class="screen">
-    <div class="ver" id="ver"></div>
     <h1 class="logo" id="homeTitle"></h1>
     <div class="sub" id="homeSub"></div>
     <div class="hero" id="hero">
@@ -342,7 +341,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v29';
+var BUILD = 'v30';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -596,8 +595,8 @@ function tiddiesSvg(anim) {
       '<circle cx="' + (cx - 3.4) + '" cy="48.2" r="3.2" fill="#fff"/><circle cx="' + (cx + 3.4) + '" cy="56.6" r="1.6" fill="#fff"/></g>';
   };
   return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><g class="r-head"><g transform="translate(50 50) scale(1.15) translate(-50 -48.5)">' +
-    '<g class="r-earL"><polygon points="17,56 9,3 47,27" fill="' + fur + '" ' + st + '/><polygon points="23,43 19,14 38,29" fill="#c77a93"/></g>' +
-    '<g class="r-earR"><polygon points="83,56 91,3 53,27" fill="' + fur + '" ' + st + '/><polygon points="77,43 81,14 62,29" fill="#c77a93"/></g>' +
+    '<g class="r-earL"><polygon points="20,52 15,17 44,29" fill="' + fur + '" ' + st + '/><polygon points="25,44 22,25 37,32" fill="#c77a93"/></g>' +
+    '<g class="r-earR"><polygon points="80,52 85,17 56,29" fill="' + fur + '" ' + st + '/><polygon points="75,44 78,25 63,32" fill="#c77a93"/></g>' +
     '<path d="M20 54 Q20 27 50 26 Q80 27 80 54 Q79 70 65 83 Q58 93 50 94 Q42 93 35 83 Q21 70 20 54 Z" fill="' + fur + '" ' + st + '/>' +
     '<path d="M31 37 Q38 32 46 32 M69 37 Q62 32 54 32" fill="none" stroke="#5c5772" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
     eye(37) + eye(63) +
@@ -826,7 +825,7 @@ function renderHome() {
   var row = $('#homeCats'); row.classList.toggle('hidden', hostOn);
   if (hostOn) { heroTaps = 0; heroSay(false); }
   else { var ch = ''; C.cats.slice(0, 6).forEach(function (c) { ch += '<div class="pic" style="width:64px;height:64px">' + catHtml(c) + '</div>'; }); row.innerHTML = ch; row.style.cssText = 'display:flex;gap:10px;justify-content:center;margin:8px 0 14px'; }
-  $('#ver').textContent = BUILD;
+  document.documentElement.setAttribute('data-build', BUILD);
   $('#btnPlay').textContent = C.text.play;
   var dailyOn = C.daily.enabled;
   $('#btnDaily').classList.toggle('hidden', !dailyOn);

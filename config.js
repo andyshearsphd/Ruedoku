@@ -349,7 +349,7 @@ window.CONFIG = {
     autoMarks: true,             // when a cat is placed, mark the cells it rules out. Can be toggled in Settings
     controls: "cycle",           // "cycle": tap = mark, tap again = cat, again = clear
                                  // "double": tap = mark, double tap = cat
-    unlockAll: true              // TEMPORARY for testing, set back to false before gifting. true opens every level from the start
+    unlockAll: false             // true opens every level from the start
   },
 
   /* ---------- Words used around the game ---------- */
@@ -438,7 +438,55 @@ window.CONFIG = {
     { size: 10, starter: false, maxTier: 4, title: "Level 45", message: "", image: "" },
     { size: 10, starter: false, maxTier: 4, title: "Level 46", message: "", image: "" },
     { size: 10, starter: false, maxTier: 4, title: "Level 47", message: "", image: "" },
-    { size: 10, starter: false, maxTier: 4, title: "Level 48", message: "", image: "" }
+    { size: 10, starter: false, maxTier: 4, title: "Level 48", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 49", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 50", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 51", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 52", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 53", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 54", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 55", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 56", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 57", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 58", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 59", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 60", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 61", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 62", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 63", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 64", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 65", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 66", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 67", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 68", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 69", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 70", message: "", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 71", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 72", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 73", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 74", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 75", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 76", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 77", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 78", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 79", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 80", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 81", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 82", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 83", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 84", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 85", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 86", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 87", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 88", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 89", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 90", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 91", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 92", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 93", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 94", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 95", message: "", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 96", message: "", image: "" }
   ],
 
   /* ---------- Daily puzzle ---------- */
