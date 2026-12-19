@@ -115,6 +115,16 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .status .lives .lost { opacity: .35; filter: grayscale(1); }
 .status .lives .lost::after { content: "\2715"; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-52%); text-align: center; font-size: 34px; font-weight: 900; color: #e0455f; opacity: 1; text-shadow: 0 2px 0 #fff; }
 .status .timer { font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 18px; padding: 3px 22px; font-size: 32px; font-weight: 900; box-shadow: 0 4px 0 var(--ink); }
+/* levels */
+#levels .grid { flex: 1 1 auto; min-height: 0; align-content: start; width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; overflow-y: auto; padding: 6px 6px 12px; }
+.lv { aspect-ratio: 1; border-radius: 22px; background: var(--c, #fff); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 30px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; color: #fff; text-shadow: 0 2px 0 rgba(59, 47, 74, .45); }
+.lv:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.lv small { font-size: 13px; letter-spacing: 1px; color: var(--yellow); min-height: 15px; text-shadow: 0 1px 0 var(--ink); }
+.lv.locked { background: #d9d3e6; box-shadow: 0 5px 0 #8f86a3; border-color: #8f86a3; text-shadow: none; }
+.lv.current { animation: bounce 1.2s ease-in-out infinite; }
+
+/* game */
+#game { justify-content: flex-start; padding-left: 6px; padding-right: 6px; padding-top: calc(var(--sat) + 4px); }
 .boardwrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; width: 100%; gap: 0; }
 .frame { padding: 5px; border-radius: 24px; border: 3px solid var(--ink); background: linear-gradient(135deg, #ff7eb6, #ffa94d 28%, #ffd84d 50%, #3ddbc0 72%, #58c9ff 88%, #a07bff); box-shadow: 0 6px 0 var(--ink); }
 .board {
@@ -302,7 +312,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v13';
+var BUILD = 'v14';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
