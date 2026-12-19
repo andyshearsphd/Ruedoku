@@ -36,7 +36,7 @@ window.CONFIG = {
     ],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif',
     fontFile: "",          // optional custom font, for example "assets/MyFont.ttf"
-    icon: "assets/icon.png?v=15" // home screen icon, a 180x180 png
+    icon: "assets/icon.png?v=18" // home screen icon, a 180x180 png
   },
 
   icons: {
@@ -45,7 +45,7 @@ window.CONFIG = {
     undo: "↩",
     mark: "×",             // the little mark for "no cat here"
     confetti: ["🐾", "💖", "✨", "🐟", "⭐"],
-    floaters: ["🐾", "✨", "💖", "⭐", "🐟"]   // the drifting shapes in the background
+    floaters: ["🐾", "✨", "💖", "⭐"]   // the drifting shapes in the background
   },
 
   /* ---------- The cats ---------- */

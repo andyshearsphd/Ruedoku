@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ruedoku">
-<link rel="icon" type="image/png" href="assets/icon.png?v=15">
-<link rel="apple-touch-icon" href="assets/icon.png?v=15">
+<link rel="icon" type="image/png" href="assets/icon.png?v=18">
+<link rel="apple-touch-icon" href="assets/icon.png?v=18">
 <meta name="theme-color" content="#fff1f8">
 <meta name="format-detection" content="telephone=no">
 <title>Ruedoku</title>
@@ -58,15 +58,15 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 
 /* home */
 #home { justify-content: center; text-align: center; }
-.logo { display: flex; justify-content: center; margin: 0; font-size: clamp(44px, 14vw, 64px); line-height: 1; font-weight: 900; }
+.logo { display: flex; justify-content: center; margin: 0; font-size: clamp(58px, 21vw, 92px); line-height: 1; font-weight: 900; }
 .logo span {
   display: inline-block; color: var(--c); animation: bounce 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .12s);
   text-shadow: 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink), 2px 2px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 0 7px 0 rgba(59, 47, 74, .25);
 }
 .sub { color: var(--dim); font-size: 17px; margin: 10px 0 2px; }
-.hero { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 340px; margin: 2px 0 4px; }
+.hero { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 400px; margin: 2px 0 4px; }
 .hero.on { display: flex; }
-.herostage { position: relative; width: clamp(150px, 27dvh, 240px); height: clamp(150px, 27dvh, 240px); }
+.herostage { position: relative; width: min(84vw, 34dvh, 340px); height: min(84vw, 34dvh, 340px); }
 .heroav { width: 100%; height: 100%; cursor: pointer; }
 .heroav svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .heroav img { width: 100%; height: 100%; object-fit: cover; border-radius: 24%; border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); display: block; }
@@ -111,12 +111,11 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .topbar .title { font-size: 22px; font-weight: 900; }
 .iconbtn { width: 44px; height: 44px; border-radius: 15px; font-size: 24px; display: flex; align-items: center; justify-content: center; background: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
 .iconbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.status { width: 100%; max-width: 560px; height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; margin: 6px 0 4px; }
+.status { width: 100%; max-width: 560px; height: 62px; display: flex; align-items: center; justify-content: center; padding: 0 8px; margin: 6px 0 4px; }
 .status .lives { display: flex; gap: 6px; font-size: 40px; line-height: 1; }
 .status .lives span { position: relative; display: inline-block; filter: drop-shadow(0 2px 0 rgba(59, 47, 74, .35)); }
 .status .lives .lost { opacity: .35; filter: grayscale(1); }
 .status .lives .lost::after { content: "\2715"; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-52%); text-align: center; font-size: 34px; font-weight: 900; color: #e0455f; opacity: 1; text-shadow: 0 2px 0 #fff; }
-.status .timer { font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 18px; padding: 3px 22px; font-size: 32px; font-weight: 900; box-shadow: 0 4px 0 var(--ink); }
 /* levels */
 #levels .grid { flex: 1 1 auto; min-height: 0; align-content: start; width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; overflow-y: auto; padding: 6px 6px 12px; }
 .lv { aspect-ratio: 1; border-radius: 22px; background: var(--c, #fff); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 30px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; color: #fff; text-shadow: 0 2px 0 rgba(59, 47, 74, .45); }
@@ -168,7 +167,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .polaroid .cap { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: 18px; }
 #winLevels { width: auto; min-width: 0; padding: 7px 22px; font-size: 15px; border-radius: 14px; box-shadow: 0 3px 0 var(--ink); margin: 10px auto 0; display: block; }
 .ver { position: absolute; left: 0; right: 0; bottom: calc(var(--sab) + 6px); text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--dim); opacity: .75; pointer-events: none; }
-.herostage { margin-bottom: 32px; }
+.herostage { margin-bottom: 6px; }
 .polaroid .sp { font-size: 22px; }
 .polaroid .s2 { top: -12px; right: -14px; } .polaroid .s1 { top: -10px; left: -14px; }
 .row { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px; font-size: 19px; text-align: left; }
@@ -250,7 +249,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 @keyframes blep { 0%, 60%, 100% { transform: scaleY(1); } 75% { transform: scaleY(1.3); } }
 @keyframes twitch { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-9deg); } 96% { transform: rotate(3deg); } }
 @keyframes starpulse { 0%, 100% { transform: scale(.35); opacity: .3; } 50% { transform: scale(1.1); opacity: 1; } }
-@media (max-height: 700px) { .btn { padding: 11px 14px; font-size: 18px; margin: 7px auto 9px; } .logo { font-size: 42px; } }
+@media (max-height: 700px) { .btn { padding: 11px 14px; font-size: 18px; margin: 7px auto 9px; } .logo { font-size: 54px; } }
 @media (prefers-reduced-motion: reduce) { .rue-anim * , .logo span, #bg span, .sp, .lv.current { animation: none !important; } }
 </style>
 </head>
@@ -298,7 +297,6 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     </div>
     <div class="status">
       <div class="lives" id="lives"></div>
-      <div class="timer" id="timer">0:00</div>
     </div>
     <div class="boardwrap"><div class="hostbar" id="hostbar"><div class="hostav" id="hostAv"></div><div class="bubble" id="hostSay"></div></div><div class="frame"><div class="board" id="board"></div></div></div>
     <div class="tiptext" id="tip"></div>
@@ -327,7 +325,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v17';
+var BUILD = 'v18';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -347,7 +345,7 @@ var DEFAULTS = {
     palette: ['#ff9ab5', '#ffc27a', '#ffe66d', '#8ee4a4', '#6ee7f0', '#7fb2ff', '#b79cff', '#ff9de6', '#f2b88a', '#7edcc1'],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif', fontFile: '', icon: ''
   },
-  icons: { life: '🐟', hint: '💡', undo: '↩', mark: '×', confetti: ['🐾', '💖', '✨', '🐟', '⭐'], floaters: ['🐾', '✨', '💖', '⭐', '🐟'] },
+  icons: { life: '🐟', hint: '💡', undo: '↩', mark: '×', confetti: ['🐾', '💖', '✨', '🐟', '⭐'], floaters: ['🐾', '✨', '💖', '⭐'] },
   cats: [
     { name: 'Cat One', color: '#ffb36b', image: '', sound: '', line: '' },
     { name: 'Cat Two', color: '#a9b6c4', image: '', sound: '', line: '' },
@@ -443,7 +441,7 @@ function svgCat(color) {
     '<path d="M22 72 L8 70 M23 77 L9 81 M78 72 L92 70 M77 77 L91 81" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
     '</svg>';
 }
-/* Rue: white, one cloudy eye, crossed eyes, a blep, a pink bone tag. anim = true makes her move. */
+/* Rue: white, one cloudy eye, crossed eyes, a pink bone tag. anim = true makes her move. */
 function rueSvg(anim) {
   var ink = '#3b2f4a', fur = '#fffdfa', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
   var star = function (x, y, s) { return '<path class="r-star" d="M' + x + ' ' + (y - 6 * s) + ' l' + 1.8 * s + ' ' + 4.2 * s + ' ' + 4.2 * s + ' ' + 1.8 * s + ' -' + 4.2 * s + ' ' + 1.8 * s + ' -' + 1.8 * s + ' ' + 4.2 * s + ' -' + 1.8 * s + ' -' + 4.2 * s + ' -' + 4.2 * s + ' -' + 1.8 * s + ' ' + 4.2 * s + ' -' + 1.8 * s + 'z" fill="#ffd84d" stroke="' + ink + '" stroke-width="1.2" stroke-linejoin="round"/>'; };
@@ -457,7 +455,6 @@ function rueSvg(anim) {
     '<g class="r-eye"><ellipse cx="65" cy="52" rx="8.8" ry="9.8" fill="#e3e88e" ' + sw + '/><g class="r-pupil"><ellipse cx="61" cy="54" rx="3.2" ry="6.4" fill="#1d1d22"/></g><circle cx="59.2" cy="50.6" r="1.7" fill="#fff"/></g>' +
     '<polygon points="45.5,65 54.5,65 50,70.5" fill="#ff9db3" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
     '<path d="M50 70.5 Q45 77 38 73 M50 70.5 Q55 77 62 73" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>' +
-    '<g class="r-tongue"><ellipse cx="55.5" cy="77.5" rx="4" ry="5" fill="#ff8fa3" stroke="' + ink + '" stroke-width="1.6"/></g>' +
     '<path d="M24 65 L6 61 M24 70 L7 73 M76 65 L94 61 M76 70 L93 73" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
     '<rect x="40" y="87" width="20" height="8" rx="3" fill="#f6b8cc" ' + sw + '/>' +
     '<circle cx="40" cy="88" r="3.4" fill="#f6b8cc" ' + sw + '/><circle cx="40" cy="94" r="3.4" fill="#f6b8cc" ' + sw + '/>' +
@@ -557,19 +554,18 @@ function cuntySvg(anim) {
 function tiddiesSvg(anim) {
   var ink = '#241f2e', fur = '#33303f', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
   var eye = function (cx) {
-    return '<g class="r-eye"><ellipse cx="' + cx + '" cy="51" rx="11.4" ry="12.4" fill="#e6c25a" ' + sw + '/><ellipse cx="' + cx + '" cy="52" rx="5.6" ry="9" fill="#14121a"/>' +
-      '<circle cx="' + (cx - 3.2) + '" cy="46.4" r="3" fill="#fff"/><circle cx="' + (cx + 3.2) + '" cy="57.4" r="1.5" fill="#fff"/></g>';
+    return '<g class="r-eye"><circle cx="' + cx + '" cy="52" r="11.6" fill="#e6c25a" ' + sw + '/><circle cx="' + cx + '" cy="52.5" r="7.2" fill="#14121a"/>' +
+      '<circle cx="' + (cx - 3.4) + '" cy="48.2" r="3.2" fill="#fff"/><circle cx="' + (cx + 3.4) + '" cy="56.6" r="1.6" fill="#fff"/></g>';
   };
   return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' +
-    '<g class="r-earL"><polygon points="11,50 13,4 44,26" fill="' + fur + '" ' + st + '/><polygon points="19,40 20,16 35,28" fill="#c77a93"/></g>' +
-    '<g class="r-earR"><polygon points="89,50 87,4 56,26" fill="' + fur + '" ' + st + '/><polygon points="81,40 80,16 65,28" fill="#c77a93"/></g>' +
-    '<path d="M10 52 Q10 27 50 26 Q90 27 90 52 Q89 68 72 82 Q61 91 50 91 Q39 91 28 82 Q11 68 10 52 Z" fill="' + fur + '" ' + st + '/>' +
-    '<path d="M24 38 Q32 31 44 31 M76 38 Q68 31 56 31" fill="none" stroke="#5c5772" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
-    '<path d="M16 62 Q22 74 34 80 M84 62 Q78 74 66 80" fill="none" stroke="#4a4560" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>' +
-    eye(33) + eye(67) +
-    '<polygon points="46.5,67 53.5,67 50,71" fill="#e08aa5" stroke="' + ink + '" stroke-width="1.3" stroke-linejoin="round"/>' +
-    '<path d="M50 71 Q47 76 42 74 M50 71 Q53 76 58 74" fill="none" stroke="#8a84a0" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M24 68 L6 64 M25 73 L8 77 M76 68 L94 64 M75 73 L92 77" stroke="#8a84a0" stroke-width="2" stroke-linecap="round"/>' +
+    '<g class="r-earL"><polygon points="17,56 9,3 47,27" fill="' + fur + '" ' + st + '/><polygon points="23,43 19,14 38,29" fill="#c77a93"/></g>' +
+    '<g class="r-earR"><polygon points="83,56 91,3 53,27" fill="' + fur + '" ' + st + '/><polygon points="77,43 81,14 62,29" fill="#c77a93"/></g>' +
+    '<path d="M20 54 Q20 27 50 26 Q80 27 80 54 Q79 70 65 83 Q58 93 50 94 Q42 93 35 83 Q21 70 20 54 Z" fill="' + fur + '" ' + st + '/>' +
+    '<path d="M31 37 Q38 32 46 32 M69 37 Q62 32 54 32" fill="none" stroke="#5c5772" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+    eye(37) + eye(63) +
+    '<polygon points="46.5,68 53.5,68 50,72 " fill="#e08aa5" stroke="' + ink + '" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M50 72 Q47 77 42.5 75 M50 72 Q53 77 57.5 75" fill="none" stroke="#8a84a0" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M28 68 L9 64 M29 73 L10 77 M72 68 L91 64 M71 73 L90 77" stroke="#8a84a0" stroke-width="2" stroke-linecap="round"/>' +
     '</g></svg>';
 }
 function catHtml(cat) {
@@ -722,7 +718,7 @@ function heroSay(fromTap) {
   var av = $('#heroAv'), sp = speak('welcome', !fromTap); if (!sp) return;
   $('#heroSay').textContent = sp.t;
   if (fromTap) meow(sp.name);
-  av.innerHTML = (sp.isRue ? rueSvg(true) : sp.face()) + '<div style="text-align:center;margin-top:4px">' + nameTag(sp) + '</div>';
+  av.innerHTML = sp.isRue ? rueSvg(true) : sp.face();
   bump(av, sp.isRue ? 'talk' : 'wobble');
 }
 setInterval(function () {
@@ -817,7 +813,7 @@ function resumeTimer() {
   if (document.querySelector('.overlay.active')) return;
   if (!G.running) { G.t0 = Date.now(); G.running = true; }
 }
-function tick() { if (G && current === 'game') $('#timer').textContent = fmt(elapsed()); }
+function tick() { }
 setInterval(tick, 500);
 
 function showLoading(on) {
@@ -1095,8 +1091,7 @@ function win() {
   S.cur = null; persist();
   var starsH = '';
   for (var sk = 0; sk < 3; sk++) starsH += '<span class="st' + (sk < st ? '' : ' off') + '" style="--d:' + (0.45 + sk * 0.35) + 's">★</span>';
-  var h = '<h2>' + esc(C.text.winTitle) + '</h2><div class="stars">' + starsH + '</div>' +
-    '<div class="meta" id="winTime">0:00</div>';
+  var h = '<h2>' + esc(C.text.winTitle) + '</h2><div class="stars">' + starsH + '</div>';
   if (img) h += '<img class="winpic" src="' + esc(img) + '" alt="">';
   if (msg) h += '<p>' + nl(msg) + '</p>';
   if (hostOn) {
@@ -1115,8 +1110,6 @@ function win() {
   setTimeout(function () {
     openOv('ovWin'); bindWin(isLast); if (winWho) meow(winWho);
     for (var dk = 0; dk < st; dk++) setTimeout((function (q) { return function () { sfx.ding(q); }; })(dk), 560 + dk * 350);
-    var t0 = Date.now(), el = $('#winTime');
-    (function count() { var f = Math.min(1, (Date.now() - t0) / 900); if (el) el.textContent = fmt(t * f); if (f < 1) requestAnimationFrame(count); })();
   }, 950);
   if (G.kind === 'level' && !isLast) {
     var nextIdx = G.id + 1;
