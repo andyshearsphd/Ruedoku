@@ -32,7 +32,7 @@ window.CONFIG = {
     /* One color per board region. Needs at least as many colors as the biggest board (10). */
     palette: [
       "#ff9ab5", "#ffc27a", "#ffe66d", "#8ee4a4", "#6ee7f0",
-      "#7fb2ff", "#b79cff", "#ff9de6", "#f2b88a", "#7edcc1"
+      "#5aa0ff", "#a672ee", "#ff9de6", "#f2b88a", "#7edcc1"
     ],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif',
     fontFile: "",          // optional custom font, for example "assets/MyFont.ttf"
