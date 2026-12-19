@@ -14,22 +14,25 @@ window.CONFIG = {
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
-  subtitle: "Hosted by Rue. She is trying her best.",
+  subtitle: "Hosted by Rue, our little shnundo",
 
   /* Changing this text changes every puzzle in the game. Keep it the same to keep the same puzzles. */
   seed: "ruedoku-2026",
 
   /* ---------- Colors, font, icons ---------- */
   theme: {
-    background: "#fff7ee",
-    ink: "#3b2f4a",        // text and thick region borders
-    accent: "#8e5bd9",     // buttons
-    accent2: "#ffd166",    // stars and highlights
+    background: "#fff1f8",
+    ink: "#3b2f4a",        // text, outlines and thick region borders
+    accent: "#ff5fa2",     // headings
+    accent2: "#ffd84d",    // stars and highlights
     card: "#ffffff",       // popup background
-    /* One color per region. Needs at least as many colors as the biggest board (10). */
+    gradient: ["#fff1f8", "#f1ecff", "#e3f8ff"],   // the soft background, top left to bottom right
+    /* Colors for the title letters and the level buttons. They repeat in order. */
+    candy: ["#ff7eb6", "#ffa94d", "#ffc61a", "#3ddbc0", "#58c9ff", "#a07bff"],
+    /* One color per board region. Needs at least as many colors as the biggest board (10). */
     palette: [
-      "#ffb3c1", "#ffd6a5", "#fdffb6", "#caffbf", "#9bf6ff",
-      "#a0c4ff", "#bdb2ff", "#ffc6ff", "#e6ccb2", "#b8e0d2"
+      "#ff9ab5", "#ffc27a", "#ffe66d", "#8ee4a4", "#6ee7f0",
+      "#7fb2ff", "#b79cff", "#ff9de6", "#f2b88a", "#7edcc1"
     ],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif',
     fontFile: "",          // optional custom font, for example "assets/MyFont.ttf"
@@ -41,7 +44,8 @@ window.CONFIG = {
     hint: "💡",
     undo: "↩",
     mark: "×",             // the little mark for "no cat here"
-    confetti: ["🐾", "💜", "✨", "🐟"]
+    confetti: ["🐾", "💖", "✨", "🐟", "⭐"],
+    floaters: ["🐾", "✨", "💖", "⭐", "🐟"]   // the drifting shapes in the background
   },
 
   /* ---------- The cats ---------- */
@@ -56,19 +60,22 @@ window.CONFIG = {
    */
   cats: [
     { name: "Rue",       art: "rue", color: "#fffdfa", image: "", sound: "", line: "" },   // art: "rue" is the built in cartoon Rue
-    { name: "Cat Two",   color: "#9aa5b1", image: "", sound: "", line: "" },
-    { name: "Cat Three", color: "#fff1d6", image: "", sound: "", line: "" },
-    { name: "Cat Four",  color: "#4a4a55", image: "", sound: "", line: "" }
+    { name: "Cat Two",   color: "#a9b6c4", image: "", sound: "", line: "" },
+    { name: "Cat Three", color: "#ffe3b3", image: "", sound: "", line: "" },
+    { name: "Cat Four",  color: "#5a5a6e", image: "", sound: "", line: "" }
   ],
   photoShape: "rounded",   // "circle" or "rounded" for photos
 
 
   /* ---------- The host: Rue ---------- */
   /*
-   * Rue pops up in a speech bubble with a line for every moment of the game.
-   *   enabled: false turns the host off
-   *   images:  Rue's photos. They rotate while she talks. [] uses the cartoon Rue instead.
-   *   lines:   what she says. Add, remove or rewrite any of them. Each list is picked at random.
+   * Rue is the big animated cartoon on the home screen and the little face next to the board.
+   * Her real photos appear as polaroids in the win popup, when you tap her on the home screen,
+   * and now and then in the speech bubble.
+   *   enabled:     false turns the host off
+   *   images:      Rue's photos. [] means cartoon only.
+   *   photoChance: 0 to 1, how often the small face next to the board is a photo instead of the cartoon
+   *   lines:       what she says. Add, remove or rewrite any of them. Each list is picked at random.
    * Moments: welcome (home screen), start, daily, back (resuming), place, mark, wrong, hint, undo,
    *          idle (when you pause for a while), win, lose
    */
@@ -76,14 +83,18 @@ window.CONFIG = {
     enabled: true,
     name: "Rue",
     images: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"],
+    photoChance: 0.3,
     lines: {
       welcome: [
-        "Hi! I'm Rue. I live here. I think.",
+        "Hi! I'm Rue. Your little shnundo. I am shiny and that is the whole deal.",
         "Welcome to Ruedoku! I forgot what we do. Cats, maybe?",
         "Hello! Is it dinner time? No? Okay, puzzles.",
         "I am the host. That means I sit on things.",
-        "Press the purple button. I believe in you. I also believe in snacks.",
-        "Hi hi hi hi hi. Oh, you are here. Hi."
+        "Press the pink button. I believe in you. I also believe in snacks.",
+        "Shnundo here! That is me. I am the shnundo.",
+        "I am very sparkly and very empty. Great combo.",
+        "Hi hi hi hi hi. Oh, you are here. Hi.",
+        "Pet me? No? Okay, puzzles then."
       ],
       start: [
         "Okay! Put cats in boxes. I love boxes.",
@@ -91,7 +102,8 @@ window.CONFIG = {
         "I will help! By sitting right here.",
         "Cats go in the colors. Not on the colors. In. I think.",
         "This one looks tricky. Everything looks tricky to me.",
-        "Ready? I was born ready. Then I fell asleep."
+        "Ready? I was born ready. Then I fell asleep.",
+        "Shiny on the outside, mystery on the inside. Mostly mystery."
       ],
       daily: [
         "Daily puzzle! A new one every day, like breakfast!",
@@ -108,7 +120,8 @@ window.CONFIG = {
         "Nice! I knew that. I did not know that.",
         "Ooh, good one. Do I get a treat?",
         "That cat looks comfy. Can I have its spot?",
-        "Yes! Probably! Keep going!"
+        "Yes! Probably! Keep going!",
+        "Sparkle sparkle! That was me. I am sparkly."
       ],
       mark: [
         "An X! Like treasure!",
@@ -120,13 +133,15 @@ window.CONFIG = {
         "Uh oh. We lost a fish. Not on purpose.",
         "Hmm. Maybe think harder. I will try thinking too. ...Nope.",
         "That cat is in the wrong spot! Even I could tell. Barely.",
-        "Bonk! Wrong cat. Happens to the best of us. Mostly me."
+        "Bonk! Wrong cat. Happens to the best of us. Mostly me.",
+        "Oh no. The shnundo is confused. That is just Tuesday."
       ],
       hint: [
         "I know this one! ...No I do not. Here is a cat.",
         "Psst. Put a cat there. Do not ask me why.",
         "I looked very hard and the cat is here. Trust me. Kind of.",
-        "Hint time! I found it by accident!"
+        "Hint time! I found it by accident!",
+        "Shnundo brain activated! ...It went out. Anyway, here."
       ],
       undo: [
         "Undo! Back in time! Like a zoomie, but sideways.",
@@ -138,20 +153,23 @@ window.CONFIG = {
         "I see two boards. Which one is real?",
         "Take your time. I will just sit on your hand.",
         "Did you fall asleep? Can I join?",
-        "Hey. Hey. Hey. Hey. ...What was I saying?"
+        "Hey. Hey. Hey. Hey. ...What was I saying?",
+        "Look at me instead. I am sparkly. The puzzle is just sitting there."
       ],
       win: [
         "You did it! I helped! Mostly by watching!",
         "YAY! Is it treat time now?",
         "Purrfect! I cannot do math but I can do cheering!",
         "We solved it! Mostly you! Okay, all you. I cheered.",
-        "Hooray! I am so proud. I forgot why. Hooray anyway!"
+        "Hooray! I am so proud. I forgot why. Hooray anyway!",
+        "The shnundo is so proud. The shnundo is also hungry."
       ],
       lose: [
         "Oh no. Out of fish. Can we get more fish?",
         "That is okay! Everybody makes mistakes. I make them on purpose. Sometimes.",
         "Try again! I will believe in you really loudly.",
-        "No more fish. This is the saddest day. Until snack time."
+        "No more fish. This is the saddest day. Until snack time.",
+        "The shnundo is sad. The shnundo needs a snack."
       ]
     }
   },
@@ -206,7 +224,7 @@ window.CONFIG = {
    * Add or remove levels freely.
    */
   levels: [
-    { size: 4,  starter: true,  maxTier: 2, title: "Level 1",  message: "Rue says you are very smart. Edit this message in config.js.", image: "" },
+    { size: 4,  starter: true,  maxTier: 2, title: "Level 1",  message: "Rue says you are very smart. Rue says a lot of things. Edit this message in config.js.", image: "" },
     { size: 5,  starter: true,  maxTier: 2, title: "Level 2",  message: "Level 2 cleared.", image: "" },
     { size: 5,  starter: true,  maxTier: 3, title: "Level 3",  message: "Level 3 cleared.", image: "" },
     { size: 6,  starter: true,  maxTier: 3, title: "Level 4",  message: "Level 4 cleared.", image: "" },

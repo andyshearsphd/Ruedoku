@@ -47,7 +47,7 @@ If you change `config.js` after she has added it, ask her to close and reopen th
 
 ## Rue, the host
 
-Rue talks in a speech bubble on the home screen, in the game, and in the win and lose popups. She has a line list for each moment: welcome, start, daily, back, place, mark, wrong, hint, undo, idle, win and lose. Edit, add or delete lines in the `host` section of `config.js`. Each list is picked from at random.
+Rue is the big animated cartoon on the home screen and the face next to the board, talking in a speech bubble. Her real photos show up as polaroids in the win popup, when you tap her on the home screen, and now and then in the bubble (`photoChance` sets how often). She has a line list for each moment: welcome, start, daily, back, place, mark, wrong, hint, undo, idle, win and lose. Edit, add or delete lines in the `host` section of `config.js`. Each list is picked from at random.
 
 - `images` holds her photos in `assets/`. Set it to `[]` to use the cartoon Rue instead.
 - Set `enabled: false` to turn the host off.
