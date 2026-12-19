@@ -61,7 +61,7 @@ window.CONFIG = {
   cats: [
     { name: "Rue",       art: "rue", color: "#fffdfa", image: "", sound: "", line: "" },   // art: "rue" is the built in cartoon Rue
     { name: "Pip",       art: "pip", color: "#a39a85", image: "", sound: "", line: "Bro. Nice." },   // art: "pip" is the built in cartoon Pip
-    { name: "Cat Three", color: "#ffe3b3", image: "", sound: "", line: "" },
+    { name: "Basil",     art: "basil", color: "#3a3547", image: "", sound: "", line: "Purr. Can I sit on you?" },   // art: "basil" is the built in cartoon Basil
     { name: "Cat Four",  color: "#5a5a6e", image: "", sound: "", line: "" }
   ],
   photoShape: "rounded",   // "circle" or "rounded" for photos
@@ -92,10 +92,63 @@ window.CONFIG = {
      */
     guests: [
       {
+        name: "Basil",
+        art: "basil",
+        images: [],
+        chance: 0.15,
+        lines: {
+          welcome: [
+            "Hi, sweetheart. Come sit. I will be warm.",
+            "I have been waiting for a lap. Is that a lap?",
+            "Hello. I made biscuits for you. They are invisible.",
+            "I am the smart one. I am also the soft one. I contain multitudes."
+          ],
+          start: [
+            "I can see how this one goes already. Take your time.",
+            "Rows, columns, colors. Easy. Cuddle after?",
+            "I will help if you get stuck. Gently."
+          ],
+          daily: ["A new puzzle! Let us do it together. Under a blanket."],
+          back: ["You are back! I missed you. Come here."],
+          place: [
+            "Lovely. That one is right. I can tell.",
+            "Good thinking, sweetheart.",
+            "Mm. Perfect. I would purr but I am concentrating.",
+            "See? You are smart too."
+          ],
+          mark: ["Good call. We can rule that one out."],
+          wrong: [
+            "It is okay. Everyone gets one wrong. Rue gets most of them wrong.",
+            "Oh no. Deep breath. You will get the next one.",
+            "That is not it, but you were close. Probably."
+          ],
+          hint: [
+            "I looked ahead for you. Here you go.",
+            "Do not tell Pip I was nice. He will want credit."
+          ],
+          undo: ["Undo is fine. Nobody has to know."],
+          idle: [
+            "I will just knead the blanket until you are ready.",
+            "No rush. I am very comfy.",
+            "Is it cuddle time? I think it is cuddle time.",
+            "Pip is being rude again. Ignore him. Come here."
+          ],
+          win: [
+            "I knew you could do it. Now, cuddle?",
+            "Wonderful! You are so clever. Almost as clever as me.",
+            "Solved. I am so proud. Pet me, please."
+          ],
+          lose: [
+            "Aw. Come here. We will try again after a snuggle.",
+            "It is okay. Out of fish, not out of love."
+          ]
+        }
+      },
+      {
         name: "Pip",
         art: "pip",   // the built in cartoon Pip. Or use images: ["assets/pip.jpg"] for a photo
         images: [],
-        chance: 0.2,
+        chance: 0.15,
         lines: {
           welcome: [
             "Bro. You are here. Pet me.",

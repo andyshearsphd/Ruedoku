@@ -429,7 +429,29 @@ function pipSvg(anim) {
     '<path d="M24 66 L6 62 M24 71 L7 74 M76 66 L94 62 M76 71 L93 74" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
     '</g></svg>';
 }
+/* Basil: sweet black cat, big gold green eyes, yellow collar with a heart tag. The smart one. */
+function basilSvg(anim) {
+  var ink = '#241f2e', fur = '#3a3547', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
+  var eye = function (cx) {
+    return '<g class="r-eye"><ellipse cx="' + cx + '" cy="52" rx="9.4" ry="10.4" fill="#d9e36a" ' + sw + '/><ellipse cx="' + cx + '" cy="53" rx="4.2" ry="7.4" fill="#14121a"/>' +
+      '<circle cx="' + (cx - 2.6) + '" cy="48.6" r="2.4" fill="#fff"/><circle cx="' + (cx + 2.6) + '" cy="57" r="1.2" fill="#fff"/></g>';
+  };
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' +
+    '<g class="r-earL"><polygon points="12,48 16,6 44,28" fill="' + fur + '" ' + st + '/><polygon points="20,38 22,18 35,29" fill="#c77a93"/></g>' +
+    '<g class="r-earR"><polygon points="88,48 84,6 56,28" fill="' + fur + '" ' + st + '/><polygon points="80,38 78,18 65,29" fill="#c77a93"/></g>' +
+    '<ellipse cx="50" cy="55" rx="39" ry="33" fill="' + fur + '" ' + st + '/>' +
+    '<path d="M30 32 Q50 24 70 32" fill="none" stroke="#5a5470" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+    '<ellipse cx="21" cy="66" rx="6.5" ry="4.2" fill="#ff8fb0" opacity=".45"/><ellipse cx="79" cy="66" rx="6.5" ry="4.2" fill="#ff8fb0" opacity=".45"/>' +
+    eye(34) + eye(66) +
+    '<polygon points="45.5,65 54.5,65 50,70" fill="#e08aa5" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M50 70 Q46 76 40 72 M50 70 Q54 76 60 72" fill="none" stroke="#8a84a0" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M24 66 L6 62 M24 71 L7 74 M76 66 L94 62 M76 71 L93 74" stroke="#8a84a0" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M20 83 Q50 98 80 83 L78 91 Q50 105 22 91 Z" fill="#ffd84d" ' + sw + '/>' +
+    '<path d="M50 95 l-6 -6 a4 4 0 0 1 6 -4 a4 4 0 0 1 6 4 z" fill="#ff7eb6" ' + sw + ' transform="translate(0,3)"/>' +
+    '</g></svg>';
+}
 function catHtml(cat) {
+  if (cat.art === 'basil') return basilSvg(false);
   if (cat.art === 'pip') return pipSvg(false);
   if (cat.art === 'rue') return rueSvg(false);
   if (cat.image) return '<img class="' + esc(C.photoShape === 'rounded' ? 'rounded' : 'circle') + '" src="' + esc(cat.image) + '" alt="" draggable="false">';
@@ -519,7 +541,7 @@ function guestLine(kind, force) {
   }
   return null;
 }
-function guestFace(g) { if (g.art === 'pip') return pipSvg(true); return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
+function guestFace(g) { if (g.art === 'pip') return pipSvg(true); if (g.art === 'basil') return basilSvg(true); return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
 function say(kind, mood, chance) {
   if (!hostOn) return;
   if (chance !== undefined && Math.random() > chance) return;
