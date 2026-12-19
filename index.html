@@ -17,7 +17,7 @@
   --pink: #ff7eb6; --orange: #ffa94d; --yellow: #ffd84d; --teal: #3ddbc0; --sky: #58c9ff; --purple: #a07bff;
   --font: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
-  --bs: min(calc(100vw - 44px), calc(100dvh - 405px - var(--sat) - var(--sab)), 540px);
+  --bs: min(calc(100vw - 44px), calc(100dvh - 440px - var(--sat) - var(--sab)), 540px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -77,22 +77,29 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 
 /* host bubble */
 .bubble {
-  position: relative; background: #fff; border: 3px solid var(--ink); border-radius: 20px; padding: 9px 13px;
-  font-size: 16px; line-height: 1.25; text-align: left; box-shadow: 0 4px 0 var(--ink); flex: 1; min-width: 0;
+  position: relative; background: #fffbe8; border: 2.5px solid #8a79b8; border-radius: 30px 30px 30px 8px; padding: 10px 16px;
+  font-size: 16px; line-height: 1.3; font-weight: 700; font-style: italic; color: #4b3d72; text-align: center;
+  box-shadow: 0 8px 18px rgba(120, 95, 190, .22); flex: 0 1 auto; min-width: 0; max-width: 232px;
 }
 .bubble::before {
-  content: ""; position: absolute; left: -10px; top: 22px; width: 14px; height: 14px; background: #fff;
-  border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg);
+  content: ""; position: absolute; left: -11px; bottom: 12px; width: 16px; height: 16px; background: #fffbe8;
+  border-left: 2.5px solid #8a79b8; border-bottom: 2.5px solid #8a79b8; transform: rotate(45deg) skew(8deg, 8deg); border-bottom-left-radius: 6px;
 }
-.hero .bubble { flex: none; width: 100%; text-align: center; font-size: 17px; margin-top: 12px; }
-.hero .bubble::before { left: calc(50% - 7px); top: -10px; border: 0; border-left: 3px solid var(--ink); border-top: 3px solid var(--ink); }
-.hostbar { width: 100%; max-width: 560px; display: none; align-items: center; gap: 14px; padding: 2px 4px 6px; min-height: 76px; }
+.hero .bubble { flex: none; width: 100%; max-width: none; border-radius: 28px; font-size: 17px; margin-top: 12px; }
+.hero .bubble::before { left: calc(50% - 8px); bottom: auto; top: -10px; border: 0; border-left: 2.5px solid #8a79b8; border-top: 2.5px solid #8a79b8; transform: rotate(45deg); }
+.hostbar { width: 100%; max-width: 560px; display: none; align-items: center; justify-content: center; gap: 16px; padding: 0 4px 4px; min-height: 100px; }
 .hostbar.on { display: flex; }
-.hostav { width: 70px; height: 70px; flex: none; }
-.hostav svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hostav { width: 104px; flex: none; text-align: center; }
+.hostav .face { width: 104px; height: 82px; }
+.hostav .face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hostav .face img { height: 100%; width: auto; max-width: 100%; }
+.nm { display: inline-block; margin-top: 3px; background: var(--teal); color: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 0 9px; font-size: 12px; line-height: 17px; letter-spacing: .6px; text-transform: uppercase; text-shadow: 0 1px 0 rgba(59,47,74,.5); }
+.nm.rue { background: var(--pink); }
 .hostav img { width: 100%; height: 100%; object-fit: cover; border-radius: 24%; border: 3px solid var(--ink); display: block; }
 .talk { animation: talk .55s ease-out; }
 .wobble { animation: wobble .6s ease-out; }
+.bubble.up { max-width: none; margin: 12px 6px 6px; border-radius: 28px; }
+.bubble.up::before { left: calc(50% - 8px); top: -10px; bottom: auto; border: 0; border-left: 2.5px solid #8a79b8; border-top: 2.5px solid #8a79b8; transform: rotate(45deg); }
 .quote { font-size: 19px; margin: 8px 0 2px; }
 .who { display: inline-block; background: var(--teal); color: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 0 8px; margin-right: 7px; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; vertical-align: 2px; text-shadow: 0 1px 0 rgba(59, 47, 74, .5); }
 
@@ -650,14 +657,15 @@ function speak(kind, forceRue) {
   lastSay[key] = t;
   return { name: name, t: t, isRue: !g, face: function () { return g ? guestFace(g) : avatarMix(); } };
 }
+function nameTag(sp) { return '<span class="nm' + (sp.isRue ? ' rue' : '') + '">' + esc(sp.name) + '</span>'; }
 function whoTag(sp) { return '<span class="who' + (sp.isRue ? ' rue' : '') + '">' + esc(sp.name) + '</span>'; }
 function say(kind, mood, chance, forceRue) {
   if (!hostOn) return;
   if (chance !== undefined && Math.random() > chance) return;
   var sp = speak(kind, forceRue); if (!sp) return;
   var av = $('#hostAv');
-  $('#hostSay').innerHTML = whoTag(sp) + esc(sp.t);
-  av.innerHTML = sp.face();
+  $('#hostSay').textContent = sp.t;
+  av.innerHTML = '<div class="face">' + sp.face() + '</div>' + nameTag(sp);
   bump(av, mood === 'bad' ? 'wobble' : 'talk');
   lastAct = Date.now();
 }
@@ -665,8 +673,8 @@ function say(kind, mood, chance, forceRue) {
 function heroSay(fromTap) {
   if (!hostOn) return;
   var av = $('#heroAv'), sp = speak('welcome', !fromTap); if (!sp) return;
-  $('#heroSay').innerHTML = whoTag(sp) + esc(sp.t);
-  av.innerHTML = sp.isRue ? rueSvg(true) : sp.face();
+  $('#heroSay').textContent = sp.t;
+  av.innerHTML = (sp.isRue ? rueSvg(true) : sp.face()) + '<div style="text-align:center;margin-top:4px">' + nameTag(sp) + '</div>';
   bump(av, sp.isRue ? 'talk' : 'wobble');
 }
 setInterval(function () {
@@ -1039,7 +1047,7 @@ function win() {
   if (msg) h += '<p>' + nl(msg) + '</p>';
   if (hostOn) {
     var spk = speak('win');
-    if (spk) h += polaroid(spk.face(), spk.name + ' ✨') + '<p class="quote">' + esc(spk.t) + '</p>';
+    if (spk) h += polaroid(spk.face(), spk.name) + '<div class="bubble up">' + esc(spk.t) + '</div>';
   } else {
     h += '<div class="catpic">' + catHtml(cat) + '</div><p class="meta">' + esc(C.text.celebrate.replace('{name}', cat.name)) + (cat.line ? '<br>' + esc(cat.line) : '') + '</p>';
   }
@@ -1073,7 +1081,7 @@ function bindWin(isLast) {
 }
 function lose() {
   pauseTimer(); G.over = true; S.cur = null; persist(); sfx.lose();
-  $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? (function () { var sl = speak('lose'); return sl ? '<div class="catpic wobble" style="width:120px;height:120px">' + sl.face() + '</div><p class="quote">' + whoTag(sl) + esc(sl.t) + '</p>' : ''; })() : '') + '<p>' + esc(C.text.loseText) + '</p>' +
+  $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? (function () { var sl = speak('lose'); return sl ? '<div class="catpic wobble" style="width:120px;height:120px">' + sl.face() + '</div><div style="margin:2px 0 8px">' + nameTag(sl) + '</div><div class="bubble up">' + esc(sl.t) + '</div>' : ''; })() : '') + '<p>' + esc(C.text.loseText) + '</p>' +
     '<button class="btn" id="loseRetry">' + esc(C.text.retry) + '</button><button class="btn alt" id="loseBack">' + esc(C.text.backToLevels) + '</button>';
   setTimeout(function () {
     openOv('ovLose');
