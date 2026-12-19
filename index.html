@@ -109,23 +109,12 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .topbar .title { font-size: 22px; font-weight: 900; }
 .iconbtn { width: 44px; height: 44px; border-radius: 15px; font-size: 24px; display: flex; align-items: center; justify-content: center; background: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
 .iconbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.status { width: 100%; max-width: 560px; height: 54px; display: flex; align-items: center; justify-content: space-between; font-size: 28px; padding: 0 6px; margin: 6px 0 4px; }
-.status .lives { min-width: 120px; letter-spacing: 3px; }
-.status .lives .lost { opacity: .22; filter: grayscale(1); }
-.status .timer { font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 3px 18px; font-size: 22px; }
-.status .hintct { min-width: 120px; text-align: right; font-size: 22px; white-space: nowrap; }
-.status .hintct b { color: #ff7a2f; text-shadow: 0 2px 0 rgba(59,47,74,.25); }
-
-/* levels */
-#levels .grid { flex: 1 1 auto; min-height: 0; align-content: start; width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; overflow-y: auto; padding: 6px 6px 12px; }
-.lv { aspect-ratio: 1; border-radius: 22px; background: var(--c, #fff); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 30px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; color: #fff; text-shadow: 0 2px 0 rgba(59, 47, 74, .45); }
-.lv:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-.lv small { font-size: 13px; letter-spacing: 1px; color: var(--yellow); min-height: 15px; text-shadow: 0 1px 0 var(--ink); }
-.lv.locked { background: #d9d3e6; box-shadow: 0 5px 0 #8f86a3; border-color: #8f86a3; text-shadow: none; }
-.lv.current { animation: bounce 1.2s ease-in-out infinite; }
-
-/* game */
-#game { justify-content: flex-start; padding-left: 6px; padding-right: 6px; padding-top: calc(var(--sat) + 4px); }
+.status { width: 100%; max-width: 560px; height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; margin: 6px 0 4px; }
+.status .lives { display: flex; gap: 6px; font-size: 40px; line-height: 1; }
+.status .lives span { position: relative; display: inline-block; filter: drop-shadow(0 2px 0 rgba(59, 47, 74, .35)); }
+.status .lives .lost { opacity: .35; filter: grayscale(1); }
+.status .lives .lost::after { content: "\2715"; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-52%); text-align: center; font-size: 34px; font-weight: 900; color: #e0455f; opacity: 1; text-shadow: 0 2px 0 #fff; }
+.status .timer { font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 18px; padding: 3px 22px; font-size: 32px; font-weight: 900; box-shadow: 0 4px 0 var(--ink); }
 .boardwrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; width: 100%; gap: 0; }
 .frame { padding: 5px; border-radius: 24px; border: 3px solid var(--ink); background: linear-gradient(135deg, #ff7eb6, #ffa94d 28%, #ffd84d 50%, #3ddbc0 72%, #58c9ff 88%, #a07bff); box-shadow: 0 6px 0 var(--ink); }
 .board {
@@ -134,6 +123,8 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
   border-radius: 18px; overflow: hidden; background: #fff;
 }
 .cell { position: relative; display: flex; align-items: center; justify-content: center; font-size: calc(var(--bs) / var(--n) * .5); min-width: 0; min-height: 0; }
+.cell .x.bad { color: #e0455f; opacity: .9; }
+.cell.nope { animation: shake .35s; }
 .cell .x { color: var(--ink); opacity: .42; font-weight: 900; line-height: 1; }
 .cell .cat { width: 90%; height: 90%; display: block; animation: pop .32s ease-out; }
 .cell .cat svg, .cell .cat img { width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -217,7 +208,6 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .sheet .stars .st.off { opacity: .25; animation: none; }
 .sheet h2 { animation: titleSlam .55s cubic-bezier(.2, 1.5, .4, 1) both; }
 .who.rue { background: var(--pink); }
-.status .hintct b.hot { animation: bounce .6s ease-in-out infinite; display: inline-block; }
 @keyframes framePulse { 0% { transform: scale(1); filter: none; } 35% { transform: scale(1.03); filter: brightness(1.18) saturate(1.35); } 100% { transform: scale(1); filter: none; } }
 @keyframes shakeb { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-9px) rotate(-.6deg); } 35% { transform: translateX(8px) rotate(.5deg); } 55% { transform: translateX(-6px); } 75% { transform: translateX(4px); } }
 @keyframes glowfade { 0% { opacity: 0; } 30% { opacity: .95; } 100% { opacity: 0; } }
@@ -284,7 +274,6 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     <div class="status">
       <div class="lives" id="lives"></div>
       <div class="timer" id="timer">0:00</div>
-      <div class="hintct" id="hintct"></div>
     </div>
     <div class="boardwrap"><div class="hostbar" id="hostbar"><div class="hostav" id="hostAv"></div><div class="bubble" id="hostSay"></div></div><div class="frame"><div class="board" id="board"></div></div></div>
     <div class="tiptext" id="tip"></div>
@@ -313,7 +302,8 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v12';
+var BUILD = 'v13';
+var winWho = null, loseWho = null;
 (function () {
 'use strict';
 
@@ -340,7 +330,7 @@ var DEFAULTS = {
     { name: 'Cat Four', color: '#5a5a6e', image: '', sound: '', line: '' }
   ],
   photoShape: 'rounded',
-  rules: { allowDiagonalTouch: false, lives: 3, hints: 3, autoMarks: true, controls: 'cycle', unlockAll: false },
+  rules: { allowDiagonalTouch: false, lives: 3, hints: 1, hintCap: 3, autoMarks: true, controls: 'cycle', unlockAll: false },
   text: {
     play: 'Play', continueGame: 'Continue', daily: 'Daily puzzle', levels: 'Levels', settings: 'Settings', help: 'How to play', helpShort: 'Help',
     winTitle: 'Purrfect!', loseTitle: 'Out of fish!', loseText: 'That was a tough one. Give it another try.',
@@ -409,7 +399,7 @@ function candy(i) { var c = C.theme.candy; return c[i % c.length]; }
 })();
 
 /* ================= saved progress ================= */
-var S = { done: {}, daily: {}, sound: true, assist: !!C.rules.autoMarks, controls: C.rules.controls, cur: null };
+var S = { done: {}, daily: {}, bank: 0, sound: true, assist: !!C.rules.autoMarks, controls: C.rules.controls, cur: null };
 try { var raw = localStorage.getItem(SKEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { }
 function persist() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { } }
 
@@ -600,32 +590,53 @@ function playFile(path) {
     return true;
   } catch (e) { return false; }
 }
-var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760, 2093];
-function bell(f, d, v) { v = v || .16; blip(f, f, .55, 'sine', v, d || 0); blip(f * 2, f * 2, .32, 'triangle', v * .45, d || 0); blip(f * 3, f * 3, .16, 'sine', v * .2, d || 0); }
-function coin(d, f) { f = f || 988; blip(f, f, .06, 'square', .05, d || 0); blip(f * 1.335, f * 1.335, .3, 'square', .045, (d || 0) + .06); }
+var PENTA = [329.63, 369.99, 415.3, 493.88, 554.37, 659.25, 739.99, 880];
+function bell(f, d, v) { v = v || .16; blip(f, f, .5, 'sine', v, d || 0); blip(f * 2, f * 2, .28, 'triangle', v * .22, d || 0); }
+function coin(d, f) { f = f || 700; blip(f, f, .06, 'triangle', .04, d || 0); blip(f * 1.335, f * 1.335, .26, 'triangle', .035, (d || 0) + .06); }
 function buzz(p) { try { if (S.sound && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+var VOICES = { rue: [640, .5, 1.35], basil: [520, .55, 1.1], neil: [250, .85, .9], pip: [340, .42, 1.0] };
+function meow(who, sad) {
+  if (!S.sound) return;
+  var a = actx(); if (!a) return;
+  var V = VOICES[String(who).toLowerCase()] || VOICES.rue, base = V[0], d = V[1] * (sad ? 1.35 : 1), t = a.currentTime;
+  var o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  o.type = 'sawtooth';
+  if (sad) { o.frequency.setValueAtTime(base * 1.15, t); o.frequency.linearRampToValueAtTime(base * 1.0, t + d * .3); o.frequency.linearRampToValueAtTime(base * .6, t + d); }
+  else { o.frequency.setValueAtTime(base * .8, t); o.frequency.linearRampToValueAtTime(base * 1.25, t + d * .35); o.frequency.linearRampToValueAtTime(base * .7, t + d); }
+  f.type = 'bandpass'; f.Q.value = 4;
+  f.frequency.setValueAtTime(650, t); f.frequency.linearRampToValueAtTime(1700 * V[2], t + d * .4); f.frequency.linearRampToValueAtTime(800, t + d);
+  lfo.frequency.value = 6; lg.gain.value = base * .03; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .07); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(f); f.connect(g); g.connect(a.destination);
+  o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
+}
 var sfx = {
-  tap: function () { blip(640, 920, .05, 'sine', .05); },
+  tap: function () { blip(520, 760, .05, 'sine', .04); },
   mark: function () { blip(430, 300, 0.07, 'sine', 0.08); },
   cat: function (cat, combo) {
     if (!S.sound) return;
     combo = Math.max(1, combo || 1);
     var k = Math.min(combo - 1, PENTA.length - 1);
     playFile(cat && cat.sound);
-    bell(PENTA[k], 0, .17); coin(.05, 880 + k * 90);
-    if (combo >= 3) { for (var q = 1; q <= 3; q++) bell(PENTA[Math.min(k + q, PENTA.length - 1)], .07 * q, .08); }
-    if (combo >= 5) { for (var w = 0; w < 6; w++) coin(.25 + w * .045, 1300 + w * 160); }
+    bell(PENTA[k], 0, .17); coin(.05, 520 + k * 45);
+    if (combo >= 3) { for (var q = 1; q <= 2; q++) bell(PENTA[Math.min(k + q, PENTA.length - 1)], .08 * q, .07); }
+    if (combo >= 5) { for (var w = 0; w < 5; w++) coin(.25 + w * .05, 700 + w * 70); }
     buzz(combo >= 4 ? [25, 30, 25] : 22);
   },
-  ding: function (i) { bell(1046.5 * (1 + i * .26), 0, .2); coin(.05, 1500 + i * 250); },
-  hint: function () { bell(1568, 0, .1); bell(2093, .07, .1); bell(2637, .14, .08); },
+  ding: function (i) { bell(784 * (1 + i * .2), 0, .17); coin(.05, 900 + i * 150); },
+  hint: function () { bell(659.25, 0, .09); bell(784, .07, .09); bell(988, .14, .08); },
   undo: function () { blip(500, 340, .08, 'sine', .07); },
-  bad: function () { blip(170, 85, .22, 'sine', .15); blip(120, 70, .2, 'triangle', .1, .05); buzz([60, 40, 60]); },
+  bad: function (fresh) {
+    if (!S.sound) return;
+    if (fresh && Math.random() < .125) { meow(['rue', 'basil', 'neil', 'pip'][Math.floor(Math.random() * 4)], true); buzz([60, 40, 60]); return; }
+    blip(240, 165, .22, 'triangle', .17); blip(122, 105, .24, 'sine', .13); blip(244, 170, .2, 'sawtooth', .025);
+    buzz([60, 40, 60]);
+  },
   win: function () {
     if (!S.sound) return;
-    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { bell(f, i * .085, .14); });
-    [1046.5, 1318.5, 1568, 2093].forEach(function (f) { bell(f, .62, .1); });
-    for (var c = 0; c < 18; c++) coin(.75 + c * .06, 1100 + Math.random() * 1300);
+    [392, 493.88, 587.33, 783.99, 987.77].forEach(function (f, i) { bell(f, i * .09, .13); });
+    [783.99, 987.77, 1174.66].forEach(function (f) { bell(f, .6, .08); });
+    for (var c = 0; c < 14; c++) coin(.75 + c * .06, 650 + Math.random() * 450);
     buzz([40, 30, 40, 30, 90]);
   },
   lose: function () { [392, 330, 262].forEach(function (f, i) { blip(f, f * 0.97, 0.25, 'triangle', 0.13, i * 0.16); }); }
@@ -671,6 +682,7 @@ function say(kind, mood, chance, forceRue) {
   var sp = speak(kind, forceRue); if (!sp) return;
   var av = $('#hostAv');
   $('#hostSay').textContent = sp.t;
+  if (kind === 'start' || kind === 'daily') meow(sp.name);
   av.innerHTML = '<div class="face">' + sp.face() + '</div>' + nameTag(sp);
   bump(av, mood === 'bad' ? 'wobble' : 'talk');
   lastAct = Date.now();
@@ -680,6 +692,7 @@ function heroSay(fromTap) {
   if (!hostOn) return;
   var av = $('#heroAv'), sp = speak('welcome', !fromTap); if (!sp) return;
   $('#heroSay').textContent = sp.t;
+  if (fromTap) meow(sp.name);
   av.innerHTML = (sp.isRue ? rueSvg(true) : sp.face()) + '<div style="text-align:center;margin-top:4px">' + nameTag(sp) + '</div>';
   bump(av, sp.isRue ? 'talk' : 'wobble');
 }
@@ -808,8 +821,8 @@ function newGame(kind, id, puz, title, restore) {
   if (lv && lv.starter && puz.starter) { var si = puz.starter.r * n + puz.starter.c; cells[si] = 2; locked[si] = 1; }
   G = {
     kind: kind, id: id, puz: puz, title: title, cells: cells, locked: locked, history: [],
-    lives: C.rules.lives, hints: C.rules.hints, hintsUsed: 0, mistakes: 0,
-    elapsed: 0, t0: Date.now(), running: false, over: false, pendingTap: {}
+    lives: C.rules.lives, hints: Math.min(C.rules.hintCap || 3, (C.rules.hints || 1) + (S.bank || 0)), hintsUsed: 0, mistakes: 0,
+    elapsed: 0, t0: Date.now(), running: false, over: false, pendingTap: {}, combo: 0
   };
   if (restore && restore.cells && restore.cells.length === cells.length) {
     for (var i = 0; i < cells.length; i++) cells[i] = restore.cells[i];
@@ -817,6 +830,7 @@ function newGame(kind, id, puz, title, restore) {
     G.mistakes = restore.mistakes || 0; G.elapsed = restore.elapsed || 0;
   }
   buildBoard();
+  applyWrong();
   recomputeAuto();
   show('game');
   $('#gameTitle').textContent = title;
@@ -862,6 +876,7 @@ function paintCell(i) {
   if (s === 0) e.innerHTML = '';
   else if (s === 1) e.innerHTML = '<span class="x">' + esc(C.icons.mark) + '</span>';
   else if (s === 3) e.innerHTML = '<span class="x auto">' + esc(C.icons.mark) + '</span>';
+  else if (s === 4) e.innerHTML = '<span class="x bad">' + esc(C.icons.mark) + '</span>';
   else e.innerHTML = '<div class="cat">' + catHtml(catForRegion(G.puz.reg[Math.floor(i / n)][i % n])) + '</div>';
 }
 function repaintAll() { for (var i = 0; i < G.cells.length; i++) paintCell(i); }
@@ -918,10 +933,7 @@ function cannons() {
     setTimeout((function (x) { return function () { x.remove(); }; })(p), 3000);
   }
 }
-function updateHintct() {
-  var e = $('#hintct'); if (!e || !G) return;
-  e.innerHTML = (G.combo >= 2 ? '<b class="hot">🔥x' + G.combo + '</b> ' : '') + esc(C.icons.hint) + '<b>' + G.hints + '</b>';
-}
+function updateHintct() { }
 /* the game marks the squares a cat rules out. Recomputed from the cats on the board, so removing a cat removes only its marks. */
 function recomputeAuto() {
   var n = G.puz.n, want = {}, i, changed = [];
@@ -949,11 +961,15 @@ function updateStatus() {
 function updateHintBadge() { updateHintct();
    var b = $('#hintBadge'); if (b) { b.textContent = G.hints; b.style.display = G.hints > 0 ? '' : 'none'; } $('#btnHint').style.opacity = G.hints > 0 ? 1 : .5; }
 
+function applyWrong() {
+  if (!G.wrong) { G.wrong = []; for (var i = 0; i < G.cells.length; i++) if (G.cells[i] === 4) G.wrong.push(i); }
+  G.wrong.forEach(function (i) { if (G.cells[i] !== 2) { G.cells[i] = 4; if (typeof paintCell === 'function' && $('#board').children[i]) paintCell(i); } });
+}
 function snapshot() { G.history.push(new Uint8Array(G.cells)); if (G.history.length > 300) G.history.shift(); }
 function undo() {
   if (!G || G.over || !G.history.length) return;
   G.cells = G.history.pop();
-  recomputeAuto(); repaintAll(); saveCur(); sfx.undo();
+  applyWrong(); recomputeAuto(); repaintAll(); saveCur(); sfx.undo();
   say('undo', 'ok', 0.5);
 }
 
@@ -961,6 +977,7 @@ function undo() {
 function onCell(i) {
   if (!G || G.over || G.locked[i]) return;
   actx(); lastAct = Date.now();
+  if (G.cells[i] === 4) { sfx.bad(); anim(i, 'shake'); return; }
   if (S.controls === 'double') {
     var now = Date.now(), last = G.pendingTap;
     if (last.i === i && now - last.t < 300) {
@@ -1002,7 +1019,7 @@ function tryCat(i, free) {
     if (!free) say('place', 'ok', 0.4);
     checkWin();
   } else {
-    G.cells[i] = 1; paintCell(i); anim(i, 'shake'); sfx.bad(); frameFx('shakeb');
+    G.cells[i] = 4; (G.wrong = G.wrong || []).push(i); paintCell(i); anim(i, 'shake'); sfx.bad(true); frameFx('shakeb');
     G.mistakes++; G.combo = 0; updateHintct(); recomputeAuto();
     say('wrong', 'bad');
     if (C.rules.lives > 0) { G.lives--; updateStatus(); if (G.lives <= 0) { lose(); return; } }
@@ -1018,6 +1035,7 @@ function useHint() {
   for (var g = 0; g < n; g++) if (!has[g] && G.puz.sizes[g] < bs) { bs = G.puz.sizes[g]; best = g; }
   if (best < 0) return;
   for (var r = 0; r < n; r++) if (G.puz.reg[r][G.puz.sol[r]] === best) { i = r * n + G.puz.sol[r]; break; }
+  if (G.hints > (C.rules.hints || 1)) { S.bank = Math.max(0, (S.bank || 0) - 1); persist(); }
   G.hints--; G.hintsUsed++; updateHintBadge(); sfx.hint();
   say('hint');
   tryCat(i, true);
@@ -1033,6 +1051,7 @@ function stars() { return Math.max(1, 3 - (G.mistakes > 0 ? 1 : 0) - (G.hintsUse
 function win() {
   pauseTimer(); G.over = true;
   var t = Math.round(elapsed()), st = stars(), msg = '', img = '', isLast = false, nextLabel = '';
+  S.bank = Math.min((C.rules.hintCap || 3) - (C.rules.hints || 1), Math.max(0, G.hints - (C.rules.hints || 1) + (st === 3 ? 1 : 0))); persist();
   var cat = C.cats[(G.kind === 'level' ? G.id : dayNumber(G.id)) % C.cats.length];
   if (G.kind === 'level') {
     var lv = levelCfg(G.id); msg = lv.message; img = lv.image;
@@ -1053,7 +1072,7 @@ function win() {
   if (img) h += '<img class="winpic" src="' + esc(img) + '" alt="">';
   if (msg) h += '<p>' + nl(msg) + '</p>';
   if (hostOn) {
-    var spk = speak('win');
+    var spk = speak('win'); winWho = spk && spk.name;
     if (spk) h += polaroid(spk.face(), spk.name) + '<div class="bubble up">' + esc(spk.t) + '</div>';
   } else {
     h += '<div class="catpic">' + catHtml(cat) + '</div><p class="meta">' + esc(C.text.celebrate.replace('{name}', cat.name)) + (cat.line ? '<br>' + esc(cat.line) : '') + '</p>';
@@ -1066,7 +1085,7 @@ function win() {
   $('#winSheet').innerHTML = h;
   sfx.win(); confetti(); cannons(); screenFlash(); frameFx('pulse');
   setTimeout(function () {
-    openOv('ovWin'); bindWin(isLast);
+    openOv('ovWin'); bindWin(isLast); if (winWho) meow(winWho);
     for (var dk = 0; dk < st; dk++) setTimeout((function (q) { return function () { sfx.ding(q); }; })(dk), 560 + dk * 350);
     var t0 = Date.now(), el = $('#winTime');
     (function count() { var f = Math.min(1, (Date.now() - t0) / 900); if (el) el.textContent = fmt(t * f); if (f < 1) requestAnimationFrame(count); })();
@@ -1088,10 +1107,10 @@ function bindWin(isLast) {
 }
 function lose() {
   pauseTimer(); G.over = true; S.cur = null; persist(); sfx.lose();
-  $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? (function () { var sl = speak('lose'); return sl ? '<div class="catpic wobble" style="width:120px;height:120px">' + sl.face() + '</div><div style="margin:2px 0 8px">' + nameTag(sl) + '</div><div class="bubble up">' + esc(sl.t) + '</div>' : ''; })() : '') + '<p>' + esc(C.text.loseText) + '</p>' +
+  $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? (function () { var sl = speak('lose'); loseWho = sl && sl.name; return sl ? '<div class="catpic wobble" style="width:120px;height:120px">' + sl.face() + '</div><div style="margin:2px 0 8px">' + nameTag(sl) + '</div><div class="bubble up">' + esc(sl.t) + '</div>' : ''; })() : '') + '<p>' + esc(C.text.loseText) + '</p>' +
     '<button class="btn" id="loseRetry">' + esc(C.text.retry) + '</button><button class="btn alt" id="loseBack">' + esc(C.text.backToLevels) + '</button>';
   setTimeout(function () {
-    openOv('ovLose');
+    openOv('ovLose'); if (loseWho) meow(loseWho, true);
     $('#loseRetry').onclick = function () { closeOv('ovLose'); restartCurrent(); };
     $('#loseBack').onclick = function () { closeOv('ovLose'); show(G.kind === 'level' ? 'levels' : 'home'); };
   }, 350);

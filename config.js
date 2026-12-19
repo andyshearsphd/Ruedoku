@@ -344,7 +344,8 @@ window.CONFIG = {
   rules: {
     allowDiagonalTouch: false,   // false = cats may not touch, even at the corners (the classic rule)
     lives: 3,                    // wrong guesses allowed per level. 0 = unlimited
-    hints: 3,                    // hints per level
+    hints: 1,                    // free hints each level
+    hintCap: 3,                  // most hints you can hold (unused ones carry over; a 3 star clear earns one more)
     autoMarks: true,             // when a cat is placed, mark the cells it rules out. Can be toggled in Settings
     controls: "cycle",           // "cycle": tap = mark, tap again = cat, again = clear
                                  // "double": tap = mark, double tap = cat
