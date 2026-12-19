@@ -325,7 +325,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v18';
+var BUILD = 'v19';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -557,7 +557,7 @@ function tiddiesSvg(anim) {
     return '<g class="r-eye"><circle cx="' + cx + '" cy="52" r="11.6" fill="#e6c25a" ' + sw + '/><circle cx="' + cx + '" cy="52.5" r="7.2" fill="#14121a"/>' +
       '<circle cx="' + (cx - 3.4) + '" cy="48.2" r="3.2" fill="#fff"/><circle cx="' + (cx + 3.4) + '" cy="56.6" r="1.6" fill="#fff"/></g>';
   };
-  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' +
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><g class="r-head">' +
     '<g class="r-earL"><polygon points="17,56 9,3 47,27" fill="' + fur + '" ' + st + '/><polygon points="23,43 19,14 38,29" fill="#c77a93"/></g>' +
     '<g class="r-earR"><polygon points="83,56 91,3 53,27" fill="' + fur + '" ' + st + '/><polygon points="77,43 81,14 62,29" fill="#c77a93"/></g>' +
     '<path d="M20 54 Q20 27 50 26 Q80 27 80 54 Q79 70 65 83 Q58 93 50 94 Q42 93 35 83 Q21 70 20 54 Z" fill="' + fur + '" ' + st + '/>' +
