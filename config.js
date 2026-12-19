@@ -349,7 +349,7 @@ window.CONFIG = {
     autoMarks: true,             // when a cat is placed, mark the cells it rules out. Can be toggled in Settings
     controls: "cycle",           // "cycle": tap = mark, tap again = cat, again = clear
                                  // "double": tap = mark, double tap = cat
-    unlockAll: false             // true opens every level from the start
+    unlockAll: true              // TEMPORARY for testing, set back to false before gifting. true opens every level from the start
   },
 
   /* ---------- Words used around the game ---------- */
