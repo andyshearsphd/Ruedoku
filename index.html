@@ -187,7 +187,9 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .abouttext p { margin: 0 0 12px; } .abouttext p:last-child { margin-bottom: 0; }
 .aboutwrap .btn { max-width: 260px; }
 #finale { justify-content: center; text-align: center; overflow-y: auto; }
-#finale h1 { font-size: 36px; margin: 6px 0; font-weight: 900; color: var(--accent); text-shadow: 0 3px 0 var(--ink); -webkit-text-stroke: 1.5px var(--ink); }
+#finale .logo { font-size: clamp(46px, 16vw, 76px); margin: 22px 0 14px; }
+#finaleHost { width: min(78vw, 31dvh, 300px); height: min(78vw, 31dvh, 300px); margin: 0 auto 4px; flex: none; }
+#finaleSay { max-width: 340px; margin: 6px auto 4px; font-size: 19px; }
 #finale p { font-size: 19px; line-height: 1.4; max-width: 360px; }
 #finale img.fpic { width: 100%; max-width: 360px; max-height: 42vh; object-fit: cover; border-radius: 22px; border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); margin: 8px 0; }
 
@@ -322,10 +324,9 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     </div>
   </section>
   <section id="finale" class="screen">
-    <div class="heroav" id="finaleHost" style="width:150px;height:150px;margin:0 auto 6px;flex:none"></div>
-    <h1 id="finaleTitle"></h1>
-    <img class="fpic hidden" id="finalePic" alt="">
-    <p id="finaleText"></p>
+    <div class="heroav" id="finaleHost"></div>
+    <h1 class="logo" id="finaleTitle"></h1>
+    <div class="bubble up" id="finaleSay"></div>
     <button class="btn" id="finaleBack"></button>
   </section>
 
@@ -339,7 +340,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v27';
+var BUILD = 'v28';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -605,18 +606,17 @@ function tiddiesSvg(anim) {
 }
 function ollieSvg(anim) {
   var ink = '#2a2030', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
-  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><g transform="translate(0 -4)">' +
-    '<path d="M24 26 Q5 30 7 58 Q9 76 25 68 Q33 52 32 34 Z" fill="#7a4a2c" ' + st + '/>' +
-    '<path d="M76 26 Q95 30 93 58 Q91 76 75 68 Q67 52 68 34 Z" fill="#7a4a2c" ' + st + '/>' +
-    '<path d="M50 18 Q80 18 81 50 Q81 79 50 85 Q19 79 19 50 Q20 18 50 18 Z" fill="#cf9560" ' + st + '/>' +
-    '<path d="M50 20 Q59 30 58 52 L42 52 Q41 30 50 20 Z" fill="#fffaf2"/>' +
-    '<ellipse cx="62" cy="48" rx="11" ry="10.5" fill="#6b3f26"/>' +
-    '<ellipse cx="50" cy="68" rx="19" ry="15" fill="#fffaf2" ' + sw + '/>' +
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><g transform="translate(0 -2)">' +
+    '<path d="M36 30 Q26 8 18 8 Q12 10 8 22 Q16 20 20 30 Q22 38 28 44 Z" fill="#a8693a" ' + st + '/>' +
+    '<path d="M64 30 Q74 8 82 8 Q88 10 92 22 Q84 20 80 30 Q78 38 72 44 Z" fill="#a8693a" ' + st + '/>' +
+    '<path d="M50 20 Q80 20 81 50 Q81 79 50 85 Q19 79 19 50 Q20 20 50 20 Z" fill="#d9a066" ' + st + '/>' +
+    '<path d="M50 22 Q57 32 56 52 L44 52 Q43 32 50 22 Z" fill="#e8bd8a"/>' +
+    '<ellipse cx="50" cy="68" rx="19" ry="14.5" fill="#f4e4cc" ' + sw + '/>' +
+    '<ellipse cx="50" cy="73" rx="10" ry="6.5" fill="#fffaf2"/>' +
     '<g class="r-eye"><circle cx="37" cy="48" r="5.6" fill="#14121a"/><circle cx="35.2" cy="46" r="1.9" fill="#fff"/></g>' +
     '<g class="r-eye"><circle cx="63" cy="48" r="5.6" fill="#14121a"/><circle cx="61.2" cy="46" r="1.9" fill="#fff"/></g>' +
     '<ellipse cx="50" cy="60" rx="7" ry="5" fill="#1c1822"/><ellipse cx="48" cy="58.4" rx="2" ry="1.2" fill="#fff" opacity=".6"/>' +
     '<path d="M50 65 Q50 72 43 73 M50 65 Q50 72 57 73" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M46 73 Q50 82 54 73 Z" fill="#ff8fae" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
     '<path d="M27 84 Q50 96 73 84 L74 91 Q50 104 26 91 Z" fill="#ff7eb6" ' + st + '/>' +
     '<circle cx="50" cy="99" r="6" fill="#ffd84d" ' + sw + '/></g></svg>';
 }
@@ -921,7 +921,10 @@ function newGame(kind, id, puz, title, restore) {
   }
   if (!restore) {
     var forceO = FORCE === 'ollie'; if (forceO) FORCE = '';
-    if (forceO || Math.random() < .001) { G.ollie = Math.floor(Math.random() * n); ollieNew = true; }
+    if (forceO || Math.random() < .001) {
+      ollieNew = true; G.ollie = -2;
+      if (lv && lv.starter && puz.starter) { G.ollie = puz.reg[puz.starter.r][puz.starter.c]; G.ollieSaid = true; }
+    }
   }
   buildBoard();
   applyWrong();
@@ -938,12 +941,14 @@ function newGame(kind, id, puz, title, restore) {
   lastAct = Date.now();
   G.combo = 0; updateHintct();
   say(restore ? 'back' : (kind === 'daily' ? 'daily' : 'start'), undefined, undefined, !restore && kind === 'level' && id === 0);
-  if (ollieNew && hostOn) {
-    $('#hostSay').innerHTML = 'Ollie?! What are <b class="emph">you</b> doing here?!';
-    $('#hostAv').innerHTML = '<div class="face">' + avatarMix() + '</div><span class="nm rue">Rue</span>';
-    bump($('#hostAv'), 'wobble'); meow('rue');
-  }
+  if (ollieNew && G.ollieSaid) ollieSay();
   saveCur();
+}
+function ollieSay() {
+  if (!hostOn) return;
+  $('#hostSay').innerHTML = 'Ollie?! What are <b class="emph">you</b> doing here?!';
+  $('#hostAv').innerHTML = '<div class="face">' + avatarMix() + '</div><span class="nm rue">Rue</span>';
+  bump($('#hostAv'), 'wobble'); meow('rue'); lastAct = Date.now();
 }
 function saveCur() {
   if (!G || G.over) { S.cur = null; persist(); return; }
@@ -1106,6 +1111,8 @@ function isRight(i) { var n = G.puz.n; return G.puz.sol[Math.floor(i / n)] === i
 function tryCat(i, free) {
   snapshot();
   if (isRight(i)) {
+    var ollieNow = false;
+    if (G.ollie === -2) { G.ollie = G.puz.reg[Math.floor(i / G.puz.n)][i % G.puz.n]; ollieNow = true; }
     G.cells[i] = 2; paintCell(i);
     G.credit = G.credit || {};
     var first = !G.credit[i]; G.credit[i] = 1;
@@ -1119,6 +1126,7 @@ function tryCat(i, free) {
     if (free) anim(i, 'flash');
     saveCur();
     if (!free && first) say('place', 'ok', 0.4);
+    if (ollieNow) ollieSay();
     checkWin();
   } else {
     G.cells[i] = 4; (G.wrong = G.wrong || []).push(i); paintCell(i); anim(i, 'shake'); sfx.bad(true); frameFx('shakeb');
@@ -1231,14 +1239,19 @@ function confetti() {
 }
 
 /* finale */
+var finaleTimer = null;
 function openFinale() {
-  $('#finaleTitle').textContent = C.finale.title;
-  $('#finaleText').innerHTML = nl(C.finale.text || C.text.allDone);
-  var pic = $('#finalePic');
-  if (C.finale.image) { pic.src = C.finale.image; pic.classList.remove('hidden'); } else pic.classList.add('hidden');
+  var t = C.finale.title || 'You Won!', h = '';
+  for (var k = 0; k < t.length; k++) h += '<span style="--i:' + k + ';--c:' + candy(k) + '">' + (t[k] === ' ' ? '&nbsp;' : esc(t[k])) + '</span>';
+  $('#finaleTitle').innerHTML = h;
+  $('#finaleSay').textContent = C.finale.quote || "You're a winner, mama. But Andy won most at life when he met you.";
   $('#finaleBack').textContent = C.text.backToLevels;
   var fh = $('#finaleHost'); fh.innerHTML = hostOn ? rueSvg(true) : ''; fh.style.display = hostOn ? '' : 'none';
-  show('finale'); confetti();
+  $('#finaleSay').style.display = hostOn ? '' : 'none';
+  show('finale'); sfx.win(); cannons(); screenFlash();
+  for (var b = 0; b < 6; b++) setTimeout(confetti, b * 250);
+  clearInterval(finaleTimer);
+  finaleTimer = setInterval(function () { if (current !== 'finale') { clearInterval(finaleTimer); return; } confetti(); }, 650);
 }
 
 /* help and settings */
@@ -1390,6 +1403,7 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.btn, .lv, .iconbtn')) sfx.tap(); });
 show('home');
+if (FORCE === 'finale') { FORCE = ''; openFinale(); }
 })();
 </script>
 </body>
