@@ -86,9 +86,9 @@ window.CONFIG = {
     name: "Rue",
     images: [],   // cartoon only. To bring her photos back: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"]
     photoChance: 0.3,
+    rueChance: 0.45,   // how often Rue is the one talking. The guests split the rest evenly.
     /*
      * Guests: other cats who sometimes butt in and talk instead of Rue.
-     *   chance: 0 to 1, how often a guest speaks when Rue would have
      *   images: the guest's photos. The first is used as the face.
      *   lines:  same moments as Rue's lines. A moment with no lines is skipped.
      */
@@ -97,7 +97,6 @@ window.CONFIG = {
         name: "Neil",
         art: "neil",
         images: [],
-        chance: 0.12,
         lines: {
           welcome: [
             "Oh. Hi. Sorry. I am big. Hi.",
@@ -150,7 +149,6 @@ window.CONFIG = {
         name: "Basil",
         art: "basil",
         images: [],
-        chance: 0.12,
         lines: {
           welcome: [
             "Hi, sweetheart. Come sit. I will be warm.",
@@ -203,7 +201,6 @@ window.CONFIG = {
         name: "Pip",
         art: "pip",   // the built in cartoon Pip. Or use images: ["assets/pip.jpg"] for a photo
         images: [],
-        chance: 0.12,
         lines: {
           welcome: [
             "Bro. You are here. Pet me.",
