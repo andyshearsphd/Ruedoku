@@ -36,7 +36,7 @@ window.CONFIG = {
     ],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif',
     fontFile: "",          // optional custom font, for example "assets/MyFont.ttf"
-    icon: "assets/icon.png?v=20" // home screen icon, a 180x180 png
+    icon: "assets/icon.png?v=21" // home screen icon, a 180x180 png
   },
 
   icons: {
