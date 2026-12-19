@@ -188,7 +188,10 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .aboutwrap .btn { max-width: 260px; }
 #finale { justify-content: flex-start; padding-top: calc(var(--sat) + 14px); text-align: center; overflow-y: auto; }
 #finale .logo { font-size: clamp(46px, 16vw, 76px); margin: 4px 0 10px; }
-#finaleSay, #finaleBack { position: relative; z-index: 60; }
+#finaleSay, #finaleBack, #finaleLevels, #finaleMore, #finaleSub { position: relative; z-index: 60; }
+#finaleSub { font-size: 17px; font-weight: 800; color: var(--dim); margin: -4px 0 8px; }
+#finaleMore { font-size: 18px; font-weight: 800; margin: 8px 0 2px; }
+#finale .btn.alt { margin-top: 0; }
 #finaleHost { width: min(78vw, 31dvh, 300px); height: min(78vw, 31dvh, 300px); margin: 0 auto 4px; flex: none; }
 #finaleSay { max-width: 340px; margin: 6px auto 4px; font-size: 19px; }
 #finale p { font-size: 19px; line-height: 1.4; max-width: 360px; }
@@ -326,9 +329,12 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
   </section>
   <section id="finale" class="screen">
     <h1 class="logo" id="finaleTitle"></h1>
+    <div id="finaleSub"></div>
     <div class="heroav" id="finaleHost"></div>
     <div class="bubble up" id="finaleSay"></div>
+    <p id="finaleMore"></p>
     <button class="btn" id="finaleBack"></button>
+    <button class="btn alt" id="finaleLevels"></button>
   </section>
 
   <div class="overlay" id="ovWin"><div class="sheet" id="winSheet"></div></div>
@@ -341,7 +347,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v31';
+var BUILD = 'v32';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -802,7 +808,8 @@ function getPuzzle(key, size, o) {
   return p;
 }
 function levelCfg(i) {
-  return merge({ size: 6, starter: false, maxTier: 4, title: 'Level ' + (i + 1), message: '', image: '' }, C.levels[i] || {});
+  /* past the written levels the game makes more forever: 9x9 and 10x10 */
+  return merge({ size: i % 2 === 0 ? 10 : 9, starter: false, maxTier: 4, title: 'Level ' + (i + 1), message: '', image: '' }, C.levels[i] || {});
 }
 
 /* ================= screens ================= */
@@ -834,7 +841,7 @@ function renderHome() {
   $('#btnHelpHome').textContent = '? ' + (C.text.helpShort || C.text.help);
   $('#btnSettingsHome').textContent = '⚙ ' + C.text.settings;
   var cont = $('#btnContinue');
-  var curOk = S.cur && (S.cur.kind === 'level' ? !!C.levels[S.cur.idx] : S.cur.date === today);
+  var curOk = S.cur && (S.cur.kind === 'level' ? S.cur.idx >= 0 : S.cur.date === today);
   cont.classList.toggle('hidden', !curOk);
   cont.textContent = C.text.continueGame;
   var st = streak();
@@ -847,24 +854,26 @@ function streak() {
   return n;
 }
 function unlocked(i) { return C.rules.unlockAll || i === 0 || !!S.done[i - 1]; }
+function levelTotal() {
+  var mx = -1; for (var k in S.done) if (+k > mx) mx = +k;
+  var t = Math.max(C.levels.length, mx + 1 + 1 + 8);
+  return Math.ceil(t / 4) * 4;
+}
 function renderLevels() {
   $('#levelsTitle').textContent = C.text.levels;
-  var g = $('#levelGrid'), h = '', firstOpen = -1, allDone = true;
-  C.levels.forEach(function (lv, i) {
-    var d = S.done[i], un = unlocked(i);
-    if (!d) allDone = false;
-    if (!d && un && firstOpen < 0) firstOpen = i;
-  });
-  C.levels.forEach(function (lv, i) {
+  var g = $('#levelGrid'), h = '', firstOpen = -1, total = levelTotal(), i;
+  for (i = 0; i < total; i++) if (!S.done[i] && unlocked(i) && firstOpen < 0) firstOpen = i;
+  for (i = 0; i < total; i++) {
     var d = S.done[i], un = unlocked(i);
     var stars = d ? '★★★'.slice(0, d.stars) : '';
     h += '<button class="lv ' + (!un ? 'locked ' : '') + (i === firstOpen ? 'current' : '') + '" style="--c:' + candy(i) + '" data-i="' + i + '">' +
       (un ? (i + 1) : '🔒') + '<small>' + stars + '</small></button>';
-  });
+  }
   g.innerHTML = h;
-  var fb = $('#btnFinale');
+  var fb = $('#btnFinale'), top = 0; for (var m = 99; S.done[m]; m += 100) top = m + 1;
   fb.textContent = C.finale.buttonLabel;
-  fb.classList.toggle('hidden', !(allDone && C.levels.length > 0));
+  fb.classList.toggle('hidden', !top);
+  fb.dataset.n = top;
 }
 
 /* ================= game state ================= */
@@ -1082,7 +1091,7 @@ function onCell(i) {
     var now = Date.now(), last = G.pendingTap;
     if (last.i === i && now - last.t < 300) {
       clearTimeout(last.timer); G.pendingTap = {};
-      if (G.cells[i] === 2) setState(i, 0); else tryCat(i);
+      if (G.cells[i] === 2) sfx.tap(); else tryCat(i);
     } else {
       clearTimeout(last.timer);
       G.pendingTap = { i: i, t: now, timer: setTimeout(function () {
@@ -1096,7 +1105,7 @@ function onCell(i) {
   var s = G.cells[i];
   if (s === 0) setState(i, 1);
   else if (s === 1 || s === 3) tryCat(i);
-  else setState(i, 0);
+  else if (s === 2) sfx.tap();
 }
 function setState(i, v) {
   snapshot();
@@ -1171,7 +1180,7 @@ function win() {
     var lv = levelCfg(G.id); msg = lv.message; img = lv.image;
     var prev = S.done[G.id];
     if (!prev || st > prev.stars || (st === prev.stars && t < prev.t)) S.done[G.id] = { t: t, stars: Math.max(st, prev ? prev.stars : 0) };
-    isLast = G.id >= C.levels.length - 1;
+    isLast = (G.id + 1) % 100 === 0;
     nextLabel = isLast ? C.finale.buttonLabel : C.text.next;
   } else {
     var ms = C.daily.messages && C.daily.messages.length ? C.daily.messages : [''];
@@ -1201,7 +1210,7 @@ function win() {
     openOv('ovWin'); bindWin(isLast); if (winWho) meow(winWho);
     for (var dk = 0; dk < st; dk++) setTimeout((function (q) { return function () { sfx.ding(q); }; })(dk), 560 + dk * 350);
   }, 950);
-  if (G.kind === 'level' && !isLast) {
+  if (G.kind === 'level') {
     var nextIdx = G.id + 1;
     setTimeout(function () { var nl2 = levelCfg(nextIdx); try { getPuzzle('L' + nextIdx, nl2.size, { starter: nl2.starter, maxTier: nl2.maxTier }); } catch (e) { } }, 900);
   }
@@ -1210,7 +1219,7 @@ function bindWin(isLast) {
   var nx = $('#winNext'), lv = $('#winLevels'), hm = $('#winHome');
   if (nx) nx.onclick = function () {
     closeOv('ovWin');
-    if (isLast) { openFinale(); return; }
+    if (isLast) { openFinale(G.id + 1); return; }
     startLevel(G.id + 1);
   };
   if (lv) lv.onclick = function () { closeOv('ovWin'); show('levels'); };
@@ -1244,12 +1253,17 @@ function confetti(inFinale) {
 
 /* finale */
 var finaleTimer = null;
-function openFinale() {
+var finaleN = 100;
+function openFinale(n) {
+  finaleN = (typeof n === 'number' && n > 0) ? n : 100;
   var t = C.finale.title || 'You Won!', h = '';
   for (var k = 0; k < t.length; k++) h += '<span style="--i:' + k + ';--c:' + candy(k) + '">' + (t[k] === ' ' ? '&nbsp;' : esc(t[k])) + '</span>';
   $('#finaleTitle').innerHTML = h;
   $('#finaleSay').textContent = C.finale.quote || "You're a winner, mama. But Andy won most at life when he met you.";
-  $('#finaleBack').textContent = C.text.backToLevels;
+  $('#finaleSub').textContent = '(or at least you beat ' + finaleN + ' levels)';
+  $('#finaleMore').textContent = "I know you'll want to play more, overachiever";
+  $('#finaleBack').textContent = 'Play on';
+  $('#finaleLevels').textContent = C.text.backToLevels;
   var fh = $('#finaleHost'); fh.innerHTML = hostOn ? rueSvg(true) : ''; fh.style.display = hostOn ? '' : 'none';
   $('#finaleSay').style.display = hostOn ? '' : 'none';
   show('finale'); sfx.win(); cannons(); screenFlash();
@@ -1319,8 +1333,9 @@ $('#levelGrid').onclick = function (e) {
   var i = +b.dataset.i; if (!unlocked(i)) return;
   actx(); startLevel(i, S.cur && S.cur.kind === 'level' && S.cur.idx === i ? S.cur : null);
 };
-$('#btnFinale').onclick = openFinale;
-$('#finaleBack').onclick = function () { show('levels'); };
+$('#btnFinale').onclick = function () { openFinale(+($('#btnFinale').dataset.n) || 100); };
+$('#finaleBack').onclick = function () { clearInterval(finaleTimer); startLevel(finaleN); };
+$('#finaleLevels').onclick = function () { show('levels'); };
 $('#board').addEventListener('click', function (e) {
   if (swipedFlag) { swipedFlag = false; return; }
   var c = e.target.closest('.cell'); if (c) onCell(+c.dataset.i);
@@ -1407,7 +1422,7 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.btn, .lv, .iconbtn')) sfx.tap(); });
 show('home');
-if (FORCE === 'finale') { FORCE = ''; openFinale(); }
+if (FORCE === 'finale') { FORCE = ''; openFinale(100); }
 })();
 </script>
 </body>
