@@ -60,7 +60,7 @@ window.CONFIG = {
    */
   cats: [
     { name: "Rue",       art: "rue", color: "#fffdfa", image: "", sound: "", line: "" },   // art: "rue" is the built in cartoon Rue
-    { name: "Cat Two",   color: "#a9b6c4", image: "", sound: "", line: "" },
+    { name: "Pip",       color: "#a9a08c", image: "assets/pip_a.jpg", sound: "", line: "Bro. Nice." },
     { name: "Cat Three", color: "#ffe3b3", image: "", sound: "", line: "" },
     { name: "Cat Four",  color: "#5a5a6e", image: "", sound: "", line: "" }
   ],
@@ -84,6 +84,66 @@ window.CONFIG = {
     name: "Rue",
     images: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"],
     photoChance: 0.3,
+    /*
+     * Guests: other cats who sometimes butt in and talk instead of Rue.
+     *   chance: 0 to 1, how often a guest speaks when Rue would have
+     *   images: the guest's photos. The first is used as the face.
+     *   lines:  same moments as Rue's lines. A moment with no lines is skipped.
+     */
+    guests: [
+      {
+        name: "Pip",
+        images: ["assets/pip_a.jpg"],
+        chance: 0.2,
+        lines: {
+          welcome: [
+            "Bro. You are here. Pet me.",
+            "Sup. Rue is being weird again. Rue is always weird.",
+            "Where is Leah? Has anyone seen Leah?",
+            "Hey. Hey. Look at me. Look at me. Okay good."
+          ],
+          start: [
+            "Easy one. Probably. Do not ask Rue.",
+            "I could do this. I am choosing not to. Go on.",
+            "Put me on the board. I am the best cat. Put me first."
+          ],
+          daily: ["Daily puzzle, bro. Do it before Rue wakes up."],
+          back: ["Took you long enough. Pet me."],
+          place: [
+            "Look at that, a Pip. Great choice.",
+            "Nice one, bro.",
+            "Rue could not have done that. Just saying.",
+            "Yes. More of me on the board please."
+          ],
+          mark: ["X marks the spot. The spot is my spot."],
+          wrong: [
+            "Bro. No.",
+            "Rue would have gotten that wrong too, so, you are fine.",
+            "That was bad. I will not say it was bad. It was bad."
+          ],
+          hint: [
+            "Fine. I will help. Do not tell the others.",
+            "Here. You owe me a treat."
+          ],
+          undo: ["Undo it, bro. Nobody saw."],
+          idle: [
+            "Hey. Hey. Pay attention to me.",
+            "I will sit on the phone if you stop. I will do it.",
+            "Hand lotion? Hm? Anyone? Asking for a friend.",
+            "Where did Leah go? She is not here. Why is she not here?"
+          ],
+          win: [
+            "Solved. Because of me. Mostly.",
+            "That is what I am talking about, bro. Now pet me.",
+            "Good job. Rue did nothing. I did nothing too, but with style."
+          ],
+          lose: [
+            "Out of fish? I will take the fish. Thanks.",
+            "Rough. Try again. I believe in you. Slightly."
+          ]
+        }
+      }
+    ],
     lines: {
       welcome: [
         "Hi! I'm Rue. Your little shnundo. I am shiny and that is the whole deal.",
@@ -224,18 +284,54 @@ window.CONFIG = {
    * Add or remove levels freely.
    */
   levels: [
-    { size: 4,  starter: true,  maxTier: 2, title: "Level 1",  message: "Rue says you are very smart. Rue says a lot of things. Edit this message in config.js.", image: "" },
-    { size: 5,  starter: true,  maxTier: 2, title: "Level 2",  message: "Level 2 cleared.", image: "" },
-    { size: 5,  starter: true,  maxTier: 3, title: "Level 3",  message: "Level 3 cleared.", image: "" },
-    { size: 6,  starter: true,  maxTier: 3, title: "Level 4",  message: "Level 4 cleared.", image: "" },
-    { size: 6,  starter: false, maxTier: 3, title: "Level 5",  message: "Level 5 cleared.", image: "" },
-    { size: 7,  starter: false, maxTier: 4, title: "Level 6",  message: "Level 6 cleared.", image: "" },
-    { size: 7,  starter: false, maxTier: 4, title: "Level 7",  message: "Level 7 cleared.", image: "" },
-    { size: 8,  starter: false, maxTier: 4, title: "Level 8",  message: "Level 8 cleared.", image: "" },
-    { size: 8,  starter: false, maxTier: 4, title: "Level 9",  message: "Level 9 cleared.", image: "" },
-    { size: 9,  starter: false, maxTier: 4, title: "Level 10", message: "Level 10 cleared.", image: "" },
-    { size: 9,  starter: false, maxTier: 4, title: "Level 11", message: "Level 11 cleared.", image: "" },
-    { size: 10, starter: false, maxTier: 4, title: "Level 12", message: "The last level cleared.", image: "" }
+    { size: 4, starter: true, maxTier: 2, title: "Level 1", message: "Rue says you are very smart. Rue says a lot of things. Edit this message in config.js.", image: "" },
+    { size: 4, starter: true, maxTier: 2, title: "Level 2", message: "Level 2 cleared.", image: "" },
+    { size: 5, starter: true, maxTier: 2, title: "Level 3", message: "Level 3 cleared.", image: "" },
+    { size: 5, starter: true, maxTier: 3, title: "Level 4", message: "Level 4 cleared.", image: "" },
+    { size: 5, starter: true, maxTier: 3, title: "Level 5", message: "Level 5 cleared.", image: "" },
+    { size: 5, starter: true, maxTier: 3, title: "Level 6", message: "Level 6 cleared.", image: "" },
+    { size: 6, starter: true, maxTier: 3, title: "Level 7", message: "Level 7 cleared.", image: "" },
+    { size: 6, starter: true, maxTier: 3, title: "Level 8", message: "Level 8 cleared.", image: "" },
+    { size: 6, starter: true, maxTier: 4, title: "Level 9", message: "Level 9 cleared.", image: "" },
+    { size: 6, starter: true, maxTier: 4, title: "Level 10", message: "Level 10 cleared.", image: "" },
+    { size: 6, starter: false, maxTier: 4, title: "Level 11", message: "Level 11 cleared.", image: "" },
+    { size: 7, starter: false, maxTier: 4, title: "Level 12", message: "Level 12 cleared.", image: "" },
+    { size: 7, starter: false, maxTier: 4, title: "Level 13", message: "Level 13 cleared.", image: "" },
+    { size: 7, starter: false, maxTier: 4, title: "Level 14", message: "Level 14 cleared.", image: "" },
+    { size: 7, starter: false, maxTier: 4, title: "Level 15", message: "Level 15 cleared.", image: "" },
+    { size: 7, starter: false, maxTier: 4, title: "Level 16", message: "Level 16 cleared.", image: "" },
+    { size: 7, starter: false, maxTier: 4, title: "Level 17", message: "Level 17 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 18", message: "Level 18 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 19", message: "Level 19 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 20", message: "Level 20 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 21", message: "Level 21 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 22", message: "Level 22 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 23", message: "Level 23 cleared.", image: "" },
+    { size: 8, starter: false, maxTier: 4, title: "Level 24", message: "Level 24 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 25", message: "Level 25 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 26", message: "Level 26 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 27", message: "Level 27 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 28", message: "Level 28 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 29", message: "Level 29 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 30", message: "Level 30 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 31", message: "Level 31 cleared.", image: "" },
+    { size: 9, starter: false, maxTier: 4, title: "Level 32", message: "Level 32 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 33", message: "Level 33 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 34", message: "Level 34 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 35", message: "Level 35 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 36", message: "Level 36 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 37", message: "Level 37 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 38", message: "Level 38 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 39", message: "Level 39 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 40", message: "Level 40 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 41", message: "Level 41 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 42", message: "Level 42 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 43", message: "Level 43 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 44", message: "Level 44 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 45", message: "Level 45 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 46", message: "Level 46 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 47", message: "Level 47 cleared.", image: "" },
+    { size: 10, starter: false, maxTier: 4, title: "Level 48", message: "The last level cleared.", image: "" }
   ],
 
   /* ---------- Daily puzzle ---------- */

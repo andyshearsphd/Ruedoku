@@ -94,6 +94,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .talk { animation: talk .55s ease-out; }
 .wobble { animation: wobble .6s ease-out; }
 .quote { font-size: 19px; margin: 8px 0 2px; }
+.who { display: inline-block; background: var(--teal); color: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 0 8px; margin-right: 7px; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; vertical-align: 2px; text-shadow: 0 1px 0 rgba(59, 47, 74, .5); }
 
 /* top bar, status */
 .topbar { width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; height: 46px; }
@@ -107,7 +108,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .status .hintct { min-width: 110px; }
 
 /* levels */
-#levels .grid { width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; overflow-y: auto; padding: 6px 6px 12px; }
+#levels .grid { flex: 1 1 auto; min-height: 0; align-content: start; width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; overflow-y: auto; padding: 6px 6px 12px; }
 .lv { aspect-ratio: 1; border-radius: 22px; background: var(--c, #fff); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 30px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; color: #fff; text-shadow: 0 2px 0 rgba(59, 47, 74, .45); }
 .lv:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 .lv small { font-size: 13px; letter-spacing: 1px; color: var(--yellow); min-height: 15px; text-shadow: 0 1px 0 var(--ink); }
@@ -281,7 +282,7 @@ var DEFAULT_LEVELS = [];
 });
 var DEFAULTS = {
   title: 'Ruedoku', subtitle: 'Made just for you', seed: 'ruedoku-2026',
-  host: { enabled: false, name: 'Host', images: [], photoChance: 0.3, lines: {} },
+  host: { enabled: false, name: 'Host', images: [], photoChance: 0.3, lines: {}, guests: [] },
   theme: {
     background: '#fff1f8', ink: '#3b2f4a', accent: '#ff5fa2', accent2: '#ffd84d', card: '#ffffff',
     gradient: ['#fff1f8', '#f1ecff', '#e3f8ff'],
@@ -457,7 +458,8 @@ var sfx = {
 
 /* ================= the host (Rue) ================= */
 var H = C.host || {}, hostOn = !!H.enabled, lastSay = {}, lastAct = Date.now(), heroTaps = 0;
-var photos = H.images || [];
+var photos = H.images || [], guests = H.guests || [];
+guests.forEach(function (g) { (g.images || []).forEach(function (src) { var im = new Image(); im.src = src; }); });
 photos.forEach(function (src) { var im = new Image(); im.src = src; });
 function photoImg(i) { return '<img src="' + esc(photos[i % photos.length]) + '" alt="" draggable="false">'; }
 function randPhoto() { return Math.floor(Math.random() * Math.max(1, photos.length)); }
@@ -479,22 +481,48 @@ function pickLine(kind) {
   return t;
 }
 function bump(el, cls) { el.classList.remove('talk', 'wobble'); void el.offsetWidth; el.classList.add(cls); }
+/* a guest (like Pip) sometimes talks instead of Rue. Returns {g, t} or null. */
+function guestLine(kind, force) {
+  if (!guests.length) return null;
+  var order = guests.slice().sort(function () { return Math.random() - .5; });
+  for (var i = 0; i < order.length; i++) {
+    var g = order[i], arr = g.lines && g.lines[kind];
+    if (!arr || !arr.length) continue;
+    if (!force && Math.random() > (g.chance == null ? 0.2 : g.chance)) continue;
+    var key = 'g:' + g.name + ':' + kind, t, tries = 0;
+    do { t = arr[Math.floor(Math.random() * arr.length)]; } while (t === lastSay[key] && arr.length > 1 && ++tries < 6);
+    lastSay[key] = t;
+    return { g: g, t: t };
+  }
+  return null;
+}
+function guestFace(g) { return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
 function say(kind, mood, chance) {
   if (!hostOn) return;
   if (chance !== undefined && Math.random() > chance) return;
-  var t = pickLine(kind); if (!t) return;
-  $('#hostSay').textContent = t;
-  var av = $('#hostAv'); av.innerHTML = avatarMix();
+  var gl = guestLine(kind), av = $('#hostAv');
+  if (gl) {
+    $('#hostSay').innerHTML = '<span class="who">' + esc(gl.g.name) + '</span>' + esc(gl.t);
+    av.innerHTML = guestFace(gl.g);
+  } else {
+    var t = pickLine(kind); if (!t) return;
+    $('#hostSay').textContent = t;
+    av.innerHTML = avatarMix();
+  }
   bump(av, mood === 'bad' ? 'wobble' : 'talk');
   lastAct = Date.now();
 }
 /* home screen: big animated cartoon Rue. Tapping her gives a new line and, every other tap, a real photo. */
 function heroSay(fromTap) {
   if (!hostOn) return;
-  var t = pickLine('welcome'); if (!t) return;
-  $('#heroSay').textContent = t;
   var av = $('#heroAv');
   if (fromTap) heroTaps++;
+  if (fromTap && heroTaps % 5 === 0) {
+    var gl = guestLine('welcome', true);
+    if (gl) { $('#heroSay').innerHTML = '<span class="who">' + esc(gl.g.name) + '</span>' + esc(gl.t); av.innerHTML = guestFace(gl.g); bump(av, 'wobble'); return; }
+  }
+  var t = pickLine('welcome'); if (!t) return;
+  $('#heroSay').textContent = t;
   av.innerHTML = (fromTap && photos.length && heroTaps % 2 === 1) ? photoImg(heroTaps) : rueSvg(true);
   bump(av, 'talk');
 }
@@ -803,6 +831,8 @@ function win() {
   if (msg) h += '<p>' + nl(msg) + '</p>';
   if (hostOn) {
     h += polaroid((H.name || '') + ' ✨') + '<p class="quote">' + esc(pickLine('win')) + '</p>';
+    var gw = guestLine('win');
+    if (gw) h += '<p class="quote"><span class="who">' + esc(gw.g.name) + '</span>' + esc(gw.t) + '</p>';
   } else {
     h += '<div class="catpic">' + catHtml(cat) + '</div><p class="meta">' + esc(C.text.celebrate.replace('{name}', cat.name)) + (cat.line ? '<br>' + esc(cat.line) : '') + '</p>';
   }
@@ -831,7 +861,7 @@ function bindWin(isLast) {
 }
 function lose() {
   pauseTimer(); G.over = true; S.cur = null; persist(); sfx.lose();
-  $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? '<div class="catpic wobble" style="width:120px;height:120px">' + rueSvg(true) + '</div><p class="quote">' + esc(pickLine('lose')) + '</p>' : '') + '<p>' + esc(C.text.loseText) + '</p>' +
+  $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? '<div class="catpic wobble" style="width:120px;height:120px">' + rueSvg(true) + '</div><p class="quote">' + esc(pickLine('lose')) + '</p>' + (function () { var gl = guestLine('lose'); return gl ? '<p class="quote"><span class="who">' + esc(gl.g.name) + '</span>' + esc(gl.t) + '</p>' : ''; })() : '') + '<p>' + esc(C.text.loseText) + '</p>' +
     '<button class="btn" id="loseRetry">' + esc(C.text.retry) + '</button><button class="btn alt" id="loseBack">' + esc(C.text.backToLevels) + '</button>';
   setTimeout(function () {
     openOv('ovLose');
