@@ -31,7 +31,8 @@ html, body {
 body { position: fixed; inset: 0; overflow: hidden; }
 #app { position: absolute; inset: 0; }
 #bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-#bg span { position: absolute; opacity: .4; animation: floaty 9s ease-in-out infinite alternate; }
+#bg span.bgc svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#bg span { position: absolute; opacity: .3; animation: floaty 9s ease-in-out infinite alternate; }
 .screen {
   position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; z-index: 1;
   padding: calc(var(--sat) + 10px) 16px calc(var(--sab) + 14px);
@@ -188,7 +189,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .aboutwrap .btn { max-width: 260px; }
 #finale { justify-content: flex-start; padding-top: calc(var(--sat) + 14px); text-align: center; overflow-y: auto; }
 #finale .logo { font-size: clamp(46px, 16vw, 76px); margin: 4px 0 10px; }
-#finaleSay, #finaleBack, #finaleLevels, #finaleMore, #finaleSub { position: relative; z-index: 60; }
+#finaleSay, #finaleBack, #finaleLevels, #finaleMore, #finaleSub, #finaleWho { position: relative; z-index: 60; }
 #finaleSub { font-size: 17px; font-weight: 800; color: var(--dim); margin: -4px 0 8px; }
 #finaleMore { font-size: 18px; font-weight: 800; margin: 8px 0 2px; }
 #finale .btn.alt { margin-top: 0; }
@@ -331,6 +332,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     <h1 class="logo" id="finaleTitle"></h1>
     <div id="finaleSub"></div>
     <div class="heroav" id="finaleHost"></div>
+    <div id="finaleWho"></div>
     <div class="bubble up" id="finaleSay"></div>
     <p id="finaleMore"></p>
     <button class="btn" id="finaleBack"></button>
@@ -347,7 +349,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v32';
+var BUILD = 'v33';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -457,9 +459,15 @@ function candy(i) { var c = C.theme.candy; return c[i % c.length]; }
 /* floating background decorations */
 (function makeBg() {
   var set = C.icons.floaters && C.icons.floaters.length ? C.icons.floaters : ['✨'], h = '';
-  for (var i = 0; i < 16; i++) {
-    var x = Math.round((i * 37 + 8) % 96), y = Math.round((i * 53 + 5) % 92);
-    h += '<span style="left:' + x + '%;top:' + y + '%;font-size:' + (18 + (i * 7) % 18) + 'px;animation-duration:' + (7 + (i * 3) % 7) + 's;animation-delay:-' + (i % 6) + 's">' + esc(set[i % set.length]) + '</span>';
+  var faces = [rueSvg, pipSvg, basilSvg, neilSvg, cuntySvg, tiddiesSvg];
+  for (var i = 0; i < 32; i++) {
+    var x = Math.round((i * 37 + 8) % 96), y = Math.round((i * 53 + 5) % 92), dur = (7 + (i * 3) % 7) + 's', dl = '-' + (i % 6) + 's';
+    if (i % 5 === 1 || i % 5 === 3) {
+      var sz = 34 + (i * 5) % 20;
+      h += '<span class="bgc" style="left:' + x + '%;top:' + y + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + dur + ';animation-delay:' + dl + '">' + faces[(i * 7) % faces.length](false) + '</span>';
+    } else {
+      h += '<span style="left:' + x + '%;top:' + y + '%;font-size:' + (18 + (i * 7) % 18) + 'px;animation-duration:' + dur + ';animation-delay:' + dl + '">' + esc(set[i % set.length]) + '</span>';
+    }
   }
   $('#bg').innerHTML = h;
 })();
@@ -571,6 +579,30 @@ function neilSvg(anim) {
     '<path d="M42 96 L42 90 L50 85 L58 90 L58 96 Z" fill="#ffd84d" ' + sw + ' transform="translate(0,3)"/>' +
     '</g></svg>';
 }
+/* Shelly: Neil's wide faced cousin. Paler fur, big cheek fluff, white muzzle, little heart collar. */
+function shellySvg(anim) {
+  var ink = '#3b2f4a', fur = '#f6b567', dark = '#d98a3c', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
+  var eye = function (cx) {
+    return '<g class="r-eye"><ellipse cx="' + cx + '" cy="52" rx="8.8" ry="9" fill="#d9e07a" ' + sw + '/><ellipse cx="' + cx + '" cy="54" rx="3.8" ry="6.2" fill="#1d1d22"/>' +
+      '<circle cx="' + (cx - 2) + '" cy="50.4" r="2" fill="#fff"/>' +
+      '<path d="M' + (cx - 9.6) + ' 52 A9.6 9.6 0 0 1 ' + (cx + 9.6) + ' 52 Z" fill="' + fur + '" ' + sw + ' transform="translate(0,-2)"/></g>';
+  };
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><g class="r-head">' +
+    '<g class="r-earL"><polygon points="12,48 14,12 40,29" fill="' + fur + '" ' + st + '/><polygon points="19,40 20,22 32,30" fill="#f4a9a0"/></g>' +
+    '<g class="r-earR"><polygon points="88,48 86,12 60,29" fill="' + fur + '" ' + st + '/><polygon points="81,40 80,22 68,30" fill="#f4a9a0"/></g>' +
+    '<path d="M3 62 L10 54 L8 66 L2 74 L14 72 L10 82 Q50 100 90 82 L86 72 L98 74 L92 66 L90 54 L97 62 Q99 40 80 28 Q50 20 20 28 Q1 40 3 62 Z" fill="' + fur + '" ' + st + '/>' +
+    '<path d="M50 24 L50 38 M39 26 L41 38 M61 26 L59 38 M30 30 L33 39 M70 30 L67 39" stroke="' + dark + '" stroke-width="3.4" stroke-linecap="round" fill="none"/>' +
+    '<path d="M9 60 L20 61 M10 69 L21 67 M91 60 L80 61 M90 69 L79 67" stroke="' + dark + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<ellipse cx="50" cy="71" rx="19" ry="12" fill="#fffaf0"/>' +
+    '<ellipse cx="18" cy="69" rx="6.5" ry="4.2" fill="#ff8fb0" opacity=".5"/><ellipse cx="82" cy="69" rx="6.5" ry="4.2" fill="#ff8fb0" opacity=".5"/>' +
+    eye(31) + eye(69) +
+    '<polygon points="45.5,64 54.5,64 50,69" fill="#f08e8e" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M50 69 Q46 76 40 73 M50 69 Q54 76 60 73" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M20 68 L3 63 M20 74 L4 77 M80 68 L97 63 M80 74 L96 77" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M16 88 Q50 101 84 88 L82 95 Q50 108 18 95 Z" fill="#ff6f9f" ' + sw + '/>' +
+    '<path d="M50 104 C44 98 42 94 46 92 C48 91 50 93 50 94 C50 93 52 91 54 92 C58 94 56 98 50 104 Z" fill="#ffd84d" ' + sw + '/>' +
+    '</g></svg>';
+}
 /* Cunty: black and white tuxedo with a white blaze and a permanent scowl. Board icon only. */
 function cuntySvg(anim) {
   var ink = '#241f2e', blk = '#2c2836', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
@@ -628,6 +660,7 @@ function ollieSvg(anim) {
     '<circle cx="50" cy="99" r="6" fill="#ffd84d" ' + sw + '/></g></svg>';
 }
 function catHtml(cat) {
+  if (cat.art === 'shelly') return shellySvg(false);
   if (cat.art === 'ollie') return ollieSvg(false);
   if (cat.art === 'tiddies') return tiddiesSvg(false);
   if (cat.art === 'cunty') return cuntySvg(false);
@@ -1259,13 +1292,15 @@ function openFinale(n) {
   var t = C.finale.title || 'You Won!', h = '';
   for (var k = 0; k < t.length; k++) h += '<span style="--i:' + k + ';--c:' + candy(k) + '">' + (t[k] === ' ' ? '&nbsp;' : esc(t[k])) + '</span>';
   $('#finaleTitle').innerHTML = h;
-  $('#finaleSay').textContent = C.finale.quote || "You're a winner, mama. But Andy won most at life when he met you.";
+  var shelly = finaleN % 1000 === 0;
+  $('#finaleSay').textContent = shelly ? "I'm proud of you, Mama! Thank you for giving me a wonderful life and being the best cat mom ever. I love you and I miss you. \u2764\uFE0F" : (C.finale.quote || "You're a winner, mama. But Andy won most at life when he met you.");
+  $('#finaleWho').innerHTML = shelly ? '<span class="nm">Shelly</span>' : '';
   $('#finaleSub').textContent = '(or at least you beat ' + finaleN + ' levels)';
   $('#finaleMore').textContent = "I know you'll want to play more, overachiever";
   $('#finaleBack').textContent = 'Play on';
   $('#finaleLevels').textContent = C.text.backToLevels;
-  var fh = $('#finaleHost'); fh.innerHTML = hostOn ? rueSvg(true) : ''; fh.style.display = hostOn ? '' : 'none';
-  $('#finaleSay').style.display = hostOn ? '' : 'none';
+  var fh = $('#finaleHost'); fh.innerHTML = (hostOn || shelly) ? (shelly ? shellySvg(true) : rueSvg(true)) : ''; fh.style.display = (hostOn || shelly) ? '' : 'none';
+  $('#finaleSay').style.display = (hostOn || shelly) ? '' : 'none';
   show('finale'); sfx.win(); cannons(); screenFlash();
   for (var b = 0; b < 6; b++) setTimeout(function () { confetti(true); }, b * 250);
   clearInterval(finaleTimer);
@@ -1423,6 +1458,7 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.btn, .lv, .iconbtn')) sfx.tap(); });
 show('home');
 if (FORCE === 'finale') { FORCE = ''; openFinale(100); }
+if (FORCE === 'shelly') { FORCE = ''; openFinale(1000); }
 })();
 </script>
 </body>
