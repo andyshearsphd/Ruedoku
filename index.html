@@ -185,7 +185,8 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .polaroid { position: relative; width: 244px; margin: 8px auto 2px; padding: 9px 9px 32px; background: #fff; border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); transform: rotate(-3deg); border-radius: 6px; }
 .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border: 2px solid var(--ink); }
 .polaroid .cap { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: 18px; }
-#winLevels { width: auto; min-width: 0; padding: 7px 22px; font-size: 15px; border-radius: 14px; box-shadow: 0 3px 0 var(--ink); margin: 10px auto 0; display: block; }
+#winLevels, #winRedo { flex: 1; width: auto; min-width: 0; padding: 9px 8px; font-size: 16px; border-radius: 14px; box-shadow: 0 3px 0 var(--ink); margin: 0; display: block; }
+.winrow { display: flex; gap: 10px; margin: 10px 0 0; }
 .ver { position: absolute; left: 0; right: 0; bottom: calc(var(--sab) + 6px); text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--dim); opacity: .75; pointer-events: none; }
 .herostage { margin-bottom: 6px; }
 .polaroid .sp { font-size: 22px; }
@@ -368,7 +369,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v39';
+var BUILD = 'v40';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -1253,7 +1254,7 @@ function win() {
     h += '<div class="catpic">' + catHtml(cat) + '</div><p class="meta">' + esc(C.text.celebrate.replace('{name}', cat.name)) + (cat.line ? '<br>' + esc(cat.line) : '') + '</p>';
   }
   if (G.kind === 'level') {
-    h += '<button class="btn" id="winNext">' + esc(nextLabel) + '</button><button class="btn alt" id="winLevels">All levels</button>';
+    h += '<button class="btn" id="winNext">' + esc(nextLabel) + '</button><div class="winrow"><button class="btn alt" id="winRedo">Redo level</button><button class="btn alt" id="winLevels">All levels</button></div>';
   } else {
     h += '<button class="btn" id="winHome">OK</button>';
   }
@@ -1269,7 +1270,8 @@ function win() {
   }
 }
 function bindWin(isLast) {
-  var nx = $('#winNext'), lv = $('#winLevels'), hm = $('#winHome');
+  var nx = $('#winNext'), lv = $('#winLevels'), hm = $('#winHome'), rd = $('#winRedo');
+  if (rd) rd.onclick = function () { var id = G.id; closeOv('ovWin'); startLevel(id); };
   if (nx) nx.onclick = function () {
     closeOv('ovWin');
     if (isLast) { openFinale(G.id + 1); return; }
