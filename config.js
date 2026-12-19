@@ -62,7 +62,8 @@ window.CONFIG = {
     { name: "Rue",       art: "rue", color: "#fffdfa", image: "", sound: "", line: "" },   // art: "rue" is the built in cartoon Rue
     { name: "Pip",       art: "pip", color: "#a39a85", image: "", sound: "", line: "Bro. Nice." },   // art: "pip" is the built in cartoon Pip
     { name: "Basil",     art: "basil", color: "#3a3547", image: "", sound: "", line: "Purr. Can I sit on you?" },   // art: "basil" is the built in cartoon Basil
-    { name: "Neil",      art: "neil", color: "#f2a14e", image: "", sound: "", line: "Is that salmon?" }   // art: "neil" is the built in cartoon Neil
+    { name: "Neil",      art: "neil", color: "#f2a14e", image: "", sound: "", line: "Is that salmon?" },   // art: "neil" is the built in cartoon Neil
+    { name: "Cunty",     art: "cunty", color: "#2c2836", image: "", sound: "", line: "" }   // board only: no cameo lines
   ],
   photoShape: "rounded",   // "circle" or "rounded" for photos
 

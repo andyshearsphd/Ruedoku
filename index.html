@@ -474,7 +474,30 @@ function neilSvg(anim) {
     '<path d="M42 96 L42 90 L50 85 L58 90 L58 96 Z" fill="#ffd84d" ' + sw + ' transform="translate(0,3)"/>' +
     '</g></svg>';
 }
+/* Cunty: black and white tuxedo with a white blaze and a permanent scowl. Board icon only. */
+function cuntySvg(anim) {
+  var ink = '#241f2e', blk = '#2c2836', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
+  var eye = function (cx, s) {
+    return '<g class="r-eye"><ellipse cx="' + cx + '" cy="55" rx="8.6" ry="8.2" fill="#cfe070" ' + sw + '/><ellipse cx="' + cx + '" cy="56.5" rx="4.4" ry="5.6" fill="#14121a"/>' +
+      '<circle cx="' + (cx - 1.8) + '" cy="54" r="1.7" fill="#fff"/>' +
+      '<path d="M' + (cx - 10.5) + ' ' + (s > 0 ? 45 : 52) + ' L' + (cx + 10.5) + ' ' + (s > 0 ? 52 : 45) + ' L' + (cx + 10.5) + ' 38 L' + (cx - 10.5) + ' 38 Z" fill="' + blk + '"/>' +
+      '<path d="M' + (cx - 10.5) + ' ' + (s > 0 ? 45 : 52) + ' L' + (cx + 10.5) + ' ' + (s > 0 ? 52 : 45) + '" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/></g>';
+  };
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' +
+    '<g class="r-earL"><polygon points="12,48 16,8 44,28" fill="' + blk + '" ' + st + '/><polygon points="20,38 22,19 35,29" fill="#c77a93"/></g>' +
+    '<g class="r-earR"><polygon points="88,48 84,8 56,28" fill="' + blk + '" ' + st + '/><polygon points="80,38 78,19 65,29" fill="#c77a93"/></g>' +
+    '<ellipse cx="50" cy="56" rx="39" ry="33" fill="#fffdfa" ' + st + '/>' +
+    '<path d="M11 54 Q9 24 32 23 L42 22 Q50 30 58 22 L68 23 Q91 24 89 54 Q86 42 74 38 Q64 36 58 40 L50 46 L42 40 Q36 36 26 38 Q14 42 11 54 Z" fill="' + blk + '"/>' +
+    '<path d="M41 23 Q50 34 59 23 Q56 40 52 54 L48 54 Q44 40 41 23 Z" fill="#fffdfa"/>' +
+    '<ellipse cx="50" cy="56" rx="39" ry="33" fill="none" ' + st + '/>' +
+    eye(34, 1) + eye(66, -1) +
+    '<polygon points="45.5,66 54.5,66 50,71" fill="#f29bb0" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M42 79 Q50 71 58 79" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M24 68 L6 64 M24 73 L7 76 M76 68 L94 64 M76 73 L93 76" stroke="#8d88a0" stroke-width="2" stroke-linecap="round"/>' +
+    '</g></svg>';
+}
 function catHtml(cat) {
+  if (cat.art === 'cunty') return cuntySvg(false);
   if (cat.art === 'neil') return neilSvg(false);
   if (cat.art === 'basil') return basilSvg(false);
   if (cat.art === 'pip') return pipSvg(false);
