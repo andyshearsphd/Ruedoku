@@ -450,7 +450,32 @@ function basilSvg(anim) {
     '<path d="M50 95 l-6 -6 a4 4 0 0 1 6 -4 a4 4 0 0 1 6 4 z" fill="#ff7eb6" ' + sw + ' transform="translate(0,3)"/>' +
     '</g></svg>';
 }
+/* Neil: huge, gentle, goofy orange tabby with a green collar and a house shaped tag. */
+function neilSvg(anim) {
+  var ink = '#3b2f4a', fur = '#f2a14e', dark = '#c9702a', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
+  var eye = function (cx) {
+    return '<g class="r-eye"><ellipse cx="' + cx + '" cy="52" rx="8.6" ry="8.8" fill="#e3e58a" ' + sw + '/><ellipse cx="' + cx + '" cy="54" rx="3.4" ry="6" fill="#1d1d22"/>' +
+      '<circle cx="' + (cx - 2) + '" cy="50.6" r="1.9" fill="#fff"/>' +
+      '<path d="M' + (cx - 9.4) + ' 52 A9.4 9.4 0 0 1 ' + (cx + 9.4) + ' 52 Z" fill="' + fur + '" ' + sw + ' transform="translate(0,-3.5)"/></g>';
+  };
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' +
+    '<g class="r-earL"><polygon points="10,50 14,10 42,29" fill="' + fur + '" ' + st + '/><polygon points="18,40 20,21 33,30" fill="#f4a9a0"/></g>' +
+    '<g class="r-earR"><polygon points="90,50 86,10 58,29" fill="' + fur + '" ' + st + '/><polygon points="82,40 80,21 67,30" fill="#f4a9a0"/></g>' +
+    '<ellipse cx="50" cy="57" rx="45" ry="34" fill="' + fur + '" ' + st + '/>' +
+    '<path d="M50 24 L50 38 M40 26 L42 38 M60 26 L58 38" stroke="' + dark + '" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
+    '<path d="M7 56 L19 58 M8 65 L20 64 M93 56 L81 58 M92 65 L80 64" stroke="' + dark + '" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<ellipse cx="50" cy="71" rx="17" ry="11" fill="#fbd9a6"/>' +
+    '<ellipse cx="19" cy="68" rx="6.5" ry="4.2" fill="#ff8fb0" opacity=".5"/><ellipse cx="81" cy="68" rx="6.5" ry="4.2" fill="#ff8fb0" opacity=".5"/>' +
+    eye(34) + eye(66) +
+    '<polygon points="45.5,65 54.5,65 50,70" fill="#f08e8e" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M50 70 Q46 76 40 73 M50 70 Q54 76 60 73" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M22 68 L5 64 M22 73 L6 76 M78 68 L95 64 M78 73 L94 76" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M16 86 Q50 99 84 86 L82 93 Q50 106 18 93 Z" fill="#35b864" ' + sw + '/>' +
+    '<path d="M42 96 L42 90 L50 85 L58 90 L58 96 Z" fill="#ffd84d" ' + sw + ' transform="translate(0,3)"/>' +
+    '</g></svg>';
+}
 function catHtml(cat) {
+  if (cat.art === 'neil') return neilSvg(false);
   if (cat.art === 'basil') return basilSvg(false);
   if (cat.art === 'pip') return pipSvg(false);
   if (cat.art === 'rue') return rueSvg(false);
@@ -541,7 +566,7 @@ function guestLine(kind, force) {
   }
   return null;
 }
-function guestFace(g) { if (g.art === 'pip') return pipSvg(true); if (g.art === 'basil') return basilSvg(true); return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
+function guestFace(g) { if (g.art === 'pip') return pipSvg(true); if (g.art === 'basil') return basilSvg(true); if (g.art === 'neil') return neilSvg(true); return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
 function say(kind, mood, chance) {
   if (!hostOn) return;
   if (chance !== undefined && Math.random() > chance) return;

@@ -62,7 +62,7 @@ window.CONFIG = {
     { name: "Rue",       art: "rue", color: "#fffdfa", image: "", sound: "", line: "" },   // art: "rue" is the built in cartoon Rue
     { name: "Pip",       art: "pip", color: "#a39a85", image: "", sound: "", line: "Bro. Nice." },   // art: "pip" is the built in cartoon Pip
     { name: "Basil",     art: "basil", color: "#3a3547", image: "", sound: "", line: "Purr. Can I sit on you?" },   // art: "basil" is the built in cartoon Basil
-    { name: "Cat Four",  color: "#5a5a6e", image: "", sound: "", line: "" }
+    { name: "Neil",      art: "neil", color: "#f2a14e", image: "", sound: "", line: "Is that salmon?" }   // art: "neil" is the built in cartoon Neil
   ],
   photoShape: "rounded",   // "circle" or "rounded" for photos
 
@@ -92,10 +92,63 @@ window.CONFIG = {
      */
     guests: [
       {
+        name: "Neil",
+        art: "neil",
+        images: [],
+        chance: 0.12,
+        lines: {
+          welcome: [
+            "Oh. Hi. Sorry. I am big. Hi.",
+            "Is it dinner? Is something being eaten? Asking gently.",
+            "Hello. I would love to be on the screen. Is there room? There is not. Okay.",
+            "I smell salmon. I do not. But I hope."
+          ],
+          start: [
+            "Okay. I will watch. Quietly. Because I am big.",
+            "Good luck. I will sit here and be big for you.",
+            "Is this a food puzzle? It looks like a food puzzle."
+          ],
+          daily: ["A daily puzzle? Like a daily snack? Please say yes."],
+          back: ["You came back! I stayed right here. I am too big to move."],
+          place: [
+            "Oh nice. That is a good cat. Is it a fat cat? I like those.",
+            "Yay. Sorry. Yay.",
+            "That was good! I think! I am not sure what is happening, but good!",
+            "Wow. You are so smart. I walked into a door earlier."
+          ],
+          mark: ["X. Like a treasure map. Is the treasure salmon?"],
+          wrong: [
+            "Oh no. It is okay. I do that all the time.",
+            "Oops! I bumped the board. Sorry. Did I do that? Maybe I did that.",
+            "That is okay. You are doing great. I am proud of you. Gently."
+          ],
+          hint: [
+            "I do not know the answer but I will lean on it. Maybe that helps.",
+            "Here. I think. Sorry if I am wrong. I usually am."
+          ],
+          undo: ["Undo is good. I wish I could undo that sandwich I ate. Kidding. I do not."],
+          idle: [
+            "Still thinking? Can we think about snacks? Just for a second?",
+            "I am not begging. I am just sitting here, near the food. Hoping.",
+            "Is that a table? Can I come to the table?",
+            "I am big. I am here. I am very quiet. Please remember me."
+          ],
+          win: [
+            "You did it! I am so happy. Is there cake? Is this a cake thing?",
+            "Hooray! That is better than salmon. Almost. Not really. Okay, maybe.",
+            "You won! Nobody tell me how. I will just clap with my big paws."
+          ],
+          lose: [
+            "Aw. It is okay. Want to share my snack? I ate it already. Sorry.",
+            "No more fish. That is my worst nightmare. Oh, it is yours too. Hug?"
+          ]
+        }
+      },
+      {
         name: "Basil",
         art: "basil",
         images: [],
-        chance: 0.15,
+        chance: 0.12,
         lines: {
           welcome: [
             "Hi, sweetheart. Come sit. I will be warm.",
@@ -148,7 +201,7 @@ window.CONFIG = {
         name: "Pip",
         art: "pip",   // the built in cartoon Pip. Or use images: ["assets/pip.jpg"] for a photo
         images: [],
-        chance: 0.15,
+        chance: 0.12,
         lines: {
           welcome: [
             "Bro. You are here. Pet me.",
