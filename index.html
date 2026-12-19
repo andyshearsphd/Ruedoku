@@ -407,7 +407,30 @@ function rueSvg(anim) {
     '<circle cx="60" cy="88" r="3.4" fill="#f6b8cc" ' + sw + '/><circle cx="60" cy="94" r="3.4" fill="#f6b8cc" ' + sw + '/>' +
     '</g>' + (anim ? star(90, 14, 1.2) + star(8, 24, .9) : '') + '</svg>';
 }
+/* Pip: gray tabby, forehead stripes, tan muzzle, smug half lidded eyes. A broseph. */
+function pipSvg(anim) {
+  var ink = '#3b2f4a', fur = '#a39a85', dark = '#52493c', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
+  var eye = function (cx) {
+    return '<g class="r-eye"><ellipse cx="' + cx + '" cy="54" rx="8.6" ry="8.6" fill="#e8d36a" ' + sw + '/><ellipse cx="' + cx + '" cy="55" rx="3" ry="6.2" fill="#1d1d22"/>' +
+      '<circle cx="' + (cx - 2) + '" cy="52" r="1.6" fill="#fff"/>' +
+      '<path d="M' + (cx - 9.6) + ' 54 A9.6 9.6 0 0 1 ' + (cx + 9.6) + ' 54 Z" fill="' + fur + '" ' + sw + '/></g>';
+  };
+  return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' +
+    '<g class="r-earL"><polygon points="12,48 16,8 44,28" fill="' + fur + '" ' + st + '/><polygon points="20,38 22,19 35,29" fill="#e9a3b1"/></g>' +
+    '<g class="r-earR"><polygon points="88,48 84,8 56,28" fill="' + fur + '" ' + st + '/><polygon points="80,38 78,19 65,29" fill="#e9a3b1"/></g>' +
+    '<ellipse cx="50" cy="56" rx="40" ry="34" fill="' + fur + '" ' + st + '/>' +
+    '<path d="M50 24 L50 40 M40 26 L42 40 M60 26 L58 40" stroke="' + dark + '" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+    '<path d="M11 56 L22 58 M12 66 L23 65 M89 56 L78 58 M88 66 L77 65" stroke="' + dark + '" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<ellipse cx="50" cy="70" rx="16" ry="11" fill="#e3c99b"/>' +
+    eye(34) + eye(66) +
+    '<path d="M24 45 L44 48 M76 45 L56 48" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<polygon points="45.5,64 54.5,64 50,69" fill="#d98a8a" stroke="' + ink + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M50 69 Q47 75 41 72 M50 69 Q55 74 62 70" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M24 66 L6 62 M24 71 L7 74 M76 66 L94 62 M76 71 L93 74" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
+    '</g></svg>';
+}
 function catHtml(cat) {
+  if (cat.art === 'pip') return pipSvg(false);
   if (cat.art === 'rue') return rueSvg(false);
   if (cat.image) return '<img class="' + esc(C.photoShape === 'rounded' ? 'rounded' : 'circle') + '" src="' + esc(cat.image) + '" alt="" draggable="false">';
   return svgCat(cat.color || '#ffb36b');
@@ -469,7 +492,7 @@ function avatarMix() {
   return rueSvg(true);
 }
 function polaroid(caption) {
-  var inner = photos.length ? photoImg(randPhoto()) : '<div style="width:100%;aspect-ratio:1">' + rueSvg(false) + '</div>';
+  var inner = photos.length ? photoImg(randPhoto()) : '<div style="width:100%;aspect-ratio:1;background:#fff1f8;border:2px solid var(--ink)">' + rueSvg(true) + '</div>';
   return '<div class="polaroid">' + inner + '<div class="cap">' + esc(caption || '') + '</div><i class="sp s1">✨</i><i class="sp s2">⭐</i></div>';
 }
 function pickLine(kind) {
@@ -496,7 +519,7 @@ function guestLine(kind, force) {
   }
   return null;
 }
-function guestFace(g) { return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
+function guestFace(g) { if (g.art === 'pip') return pipSvg(true); return (g.images && g.images.length) ? '<img src="' + esc(g.images[0]) + '" alt="" draggable="false">' : ''; }
 function say(kind, mood, chance) {
   if (!hostOn) return;
   if (chance !== undefined && Math.random() > chance) return;

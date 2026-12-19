@@ -60,7 +60,7 @@ window.CONFIG = {
    */
   cats: [
     { name: "Rue",       art: "rue", color: "#fffdfa", image: "", sound: "", line: "" },   // art: "rue" is the built in cartoon Rue
-    { name: "Pip",       color: "#a9a08c", image: "assets/pip_a.jpg", sound: "", line: "Bro. Nice." },
+    { name: "Pip",       art: "pip", color: "#a39a85", image: "", sound: "", line: "Bro. Nice." },   // art: "pip" is the built in cartoon Pip
     { name: "Cat Three", color: "#ffe3b3", image: "", sound: "", line: "" },
     { name: "Cat Four",  color: "#5a5a6e", image: "", sound: "", line: "" }
   ],
@@ -82,7 +82,7 @@ window.CONFIG = {
   host: {
     enabled: true,
     name: "Rue",
-    images: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"],
+    images: [],   // cartoon only. To bring her photos back: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"]
     photoChance: 0.3,
     /*
      * Guests: other cats who sometimes butt in and talk instead of Rue.
@@ -93,7 +93,8 @@ window.CONFIG = {
     guests: [
       {
         name: "Pip",
-        images: ["assets/pip_a.jpg"],
+        art: "pip",   // the built in cartoon Pip. Or use images: ["assets/pip.jpg"] for a photo
+        images: [],
         chance: 0.2,
         lines: {
           welcome: [
