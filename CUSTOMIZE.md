@@ -2,9 +2,10 @@
 
 ## The files
 
-- `index.html` is the game. You never need to edit it.
-- `engine.js` makes the puzzles. You never need to edit it.
-- `config.js` is the settings file. This is the only file you edit.
+- `index.html` is the page shell. You only edit it for the title and link preview tags.
+- `engine/` is a pinned copy of doku-engine (the game and the puzzle maker). You never edit it here.
+- `config.js` is the settings file. This is the file you edit most.
+- `critters.js` holds the cartoon drawings, one function per critter.
 - `assets/` holds your photos and sounds.
 
 ## Customizing
@@ -25,7 +26,10 @@ What you can change in `config.js`:
 - Whether cats may touch diagonally
 - Every level: board size, free starter cat, difficulty, win message, win picture
 - The daily puzzle size and its list of daily messages
-- The final screen after the last level: title, text, picture
+- The milestone screens: every 100 levels (title, subtitle, quote, buttons) and bigger ones like Shelly at 1000
+- Cameos (chance critters that pop up after a round), the rare board critter, and the sound voices
+- The About page text and photo
+- The combo words and the how to play rules text
 - All the button words
 
 Tips:

@@ -12,6 +12,9 @@
  */
 window.CONFIG = {
 
+  /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
+  build: "v41",
+
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
   subtitle: "Hosted by Rue, our little shnundo",
@@ -84,9 +87,10 @@ window.CONFIG = {
   host: {
     enabled: true,
     name: "Rue",
+    art: "rue",   // which drawing from critters.js is the host
     images: [],   // cartoon only. To bring her photos back: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"]
     photoChance: 0.3,
-    rueChance: 0.45,   // how often Rue is the one talking. The guests split the rest evenly.
+    hostChance: 0.45,   // how often the host is the one talking. The guests split the rest evenly.
     /*
      * Guests: other cats who sometimes butt in and talk instead of Rue.
      *   images: the guest's photos. The first is used as the face.
@@ -376,6 +380,65 @@ window.CONFIG = {
       "Place exactly one cat in every column.",
       "Place exactly one cat in every colored region.",
       "Tap a square to mark where a cat can not be. Tap again to place a cat."
+    ],
+    noTouch: "Cats can not touch each other, not even at the corners.",
+    tipCycle: "Tap to mark {mark}, tap again for a cat",
+    tipDouble: "Tap to mark {mark}, double tap to place a cat",
+    /* The pop-up words when you chain placements. The number is the combo count. */
+    combo: ["", "", "Nice!", "Great!", "Awesome!", "Purrfect!", "Amazing!", "UNREAL!"]
+  },
+
+  /* ---------- Sounds ---------- */
+  /*
+   * Each critter's meow is synthesized from these numbers. Keys are lowercase names.
+   *   f: pitch in Hz   d: length in seconds   g: loudness   bend: how far the pitch swoops
+   * sadVoices: who sometimes meows when you place a wrong cat.
+   */
+  audio: {
+    voices: {
+      rue:     { f: 780, d: 0.34, g: 0.9,  bend: 1.32 },
+      basil:   { f: 560, d: 0.46, g: 1.15, bend: 1.26 },
+      neil:    { f: 300, d: 0.70, g: 2.1,  bend: 1.18 },
+      pip:     { f: 470, d: 0.24, g: 1.3,  bend: 1.2 },
+      cunty:   { f: 360, d: 0.5,  g: 1.7,  bend: 1.22 },
+      tiddies: { f: 430, d: 0.55, g: 1.5,  bend: 1.24 }
+    },
+    sadVoices: ["rue", "basil", "neil", "pip"]
+  },
+
+  /* ---------- Cameos ---------- */
+  /*
+   * After a round, each cameo has this chance (0.01 = 1 percent) to take over the speech bubble.
+   * Test one by opening the page with #hash on the end, for example index.html#cunty
+   */
+  cameos: [
+    { name: "Cunty",   art: "cunty",   chance: 0.01, hash: "cunty",   line: "I'm not even supposed to be here today!" },
+    { name: "Tiddies", art: "tiddies", chance: 0.01, hash: "tiddies", line: "Have you checked your garage for abandoned kittens lately?" }
+  ],
+
+  /* ---------- Rare critter on the board ---------- */
+  /*
+   * Very rarely a region shows this critter instead of a cat. It is never the first or the last
+   * one found. The host reacts with "line". Words between stars come out bold and underlined.
+   */
+  rare: {
+    enabled: true,
+    name: "Ollie",
+    art: "ollie",
+    color: "#cf9560",
+    chance: 0.001,   // 0.1 percent of puzzles
+    hash: "ollie",
+    line: "Ollie?! What are *you* doing here?!"
+  },
+
+  /* ---------- About page (opened from the title screen) ---------- */
+  about: {
+    photo: "assets/rue-photo.jpg",
+    caption: "Rue",
+    paragraphs: [
+      "Ruedoku is a tribute to Meowdoku featuring Rue, our very special shiny nundo of a cat. She\u2019s such a fun and sweet girl, but there\u2019s just not a lot up top.",
+      "But really, Ruedoku was made for my beloved perfect life partner on the occasion of our second Christmas together and our second anniversary.",
+      "I love you so fucking much."
     ]
   },
 
@@ -499,8 +562,24 @@ window.CONFIG = {
 
   /* ---------- Final screen after the last level ---------- */
   finale: {
+    every: 100,                          // a milestone screen after every 100 levels
+    hash: "finale",                      // open index.html#finale to preview it
     buttonLabel: "A little something",
     title: "You Won!",
-    quote: "You're a winner, mama. But Andy won most at life when he met you."
-  }
+    sub: "(or at least you beat {n} levels)",
+    quote: "You're a winner, mama. But Andy won most at life when he met you.",
+    more: "I know you'll want to play more, overachiever",
+    playOn: "Play on"
+  },
+
+  /*
+   * Bigger milestones override the finale screen. The biggest "every" that divides the level count wins.
+   * Each can change any finale field and also set art (a critter from critters.js) and name.
+   */
+  milestones: [
+    {
+      every: 1000, hash: "shelly", art: "shelly", name: "Shelly",
+      quote: "I'm proud of you, Mama! Thank you for giving me a wonderful life and being the best cat mom ever. I love you and I miss you. \u2764\uFE0F"
+    }
+  ]
 };
