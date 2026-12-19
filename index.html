@@ -178,6 +178,13 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 #loading { background: linear-gradient(160deg, #fff1f8, #f1ecff 50%, #e3f8ff); z-index: 40; font-size: 20px; color: var(--dim); text-align: center; }
 
 /* finale */
+#about { justify-content: flex-start; overflow-y: auto; }
+.aboutwrap { width: 100%; max-width: 420px; margin: auto; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 12px; }
+.aboutwrap .polaroid { width: min(86vw, 330px); margin: 14px auto 18px; }
+.aboutwrap .polaroid img { aspect-ratio: 4 / 3; }
+.abouttext { background: #fffbe8; border: 2.5px solid #8a79b8; border-radius: 26px; padding: 16px 18px; box-shadow: 0 8px 18px rgba(120, 95, 190, .22); font-size: 17px; line-height: 1.45; font-weight: 700; color: #4b3d72; text-align: left; margin-bottom: 16px; }
+.abouttext p { margin: 0 0 12px; } .abouttext p:last-child { margin-bottom: 0; }
+.aboutwrap .btn { max-width: 260px; }
 #finale { justify-content: center; text-align: center; overflow-y: auto; }
 #finale h1 { font-size: 36px; margin: 6px 0; font-weight: 900; color: var(--accent); text-shadow: 0 3px 0 var(--ink); -webkit-text-stroke: 1.5px var(--ink); }
 #finale p { font-size: 19px; line-height: 1.4; max-width: 360px; }
@@ -205,7 +212,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 @keyframes wobble { 0%, 100% { transform: none; } 15% { transform: rotate(-10deg) translateY(2px); } 40% { transform: rotate(9deg); } 65% { transform: rotate(-6deg); } 85% { transform: rotate(3deg); } }
 
 /* colorblind patterns, drawn per square so they tile seamlessly */
-.pats .cell { --T: calc(var(--bs) / var(--n) / 3); --pc: rgba(59, 47, 74, .34); }
+.pats .cell { --T: calc(var(--bs) / var(--n) / 3); --pc: rgba(59, 47, 74, .16); }
 .pats .p1 { background-image: linear-gradient(135deg, var(--pc) 25%, transparent 25%, transparent 50%, var(--pc) 50%, var(--pc) 75%, transparent 75%); background-size: var(--T) var(--T); }
 .pats .p2 { background-image: linear-gradient(45deg, var(--pc) 25%, transparent 25%, transparent 50%, var(--pc) 50%, var(--pc) 75%, transparent 75%); background-size: var(--T) var(--T); }
 .pats .p3 { background-image: linear-gradient(transparent 55%, var(--pc) 55%); background-size: var(--T) var(--T); }
@@ -277,6 +284,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     <div class="homelinks">
       <button class="btn alt small" id="btnHelpHome"></button>
       <button class="btn alt small" id="btnSettingsHome"></button>
+      <button class="btn alt small" id="btnAboutHome">About</button>
     </div>
   </section>
 
@@ -305,6 +313,13 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
     </div>
   </section>
 
+  <section id="about" class="screen">
+    <div class="aboutwrap">
+      <div class="polaroid"><img id="aboutPic" alt="Rue"><div class="cap" id="aboutCap"></div><i class="sp s1">✨</i><i class="sp s2">⭐</i></div>
+      <div class="abouttext" id="aboutText"></div>
+      <button class="btn" id="aboutBack">Back</button>
+    </div>
+  </section>
   <section id="finale" class="screen">
     <div class="heroav" id="finaleHost" style="width:150px;height:150px;margin:0 auto 6px;flex:none"></div>
     <h1 id="finaleTitle"></h1>
@@ -323,7 +338,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v24';
+var BUILD = 'v25';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -352,6 +367,13 @@ var DEFAULTS = {
   ],
   photoShape: 'rounded',
   rules: { allowDiagonalTouch: false, lives: 3, hints: 1, hintCap: 3, autoMarks: false, controls: 'cycle', unlockAll: false },
+  about: {
+    photo: 'assets/rue-photo.jpg', caption: 'Rue',
+    paragraphs: [
+      'Ruedoku is a special tribute to Meowdoku featuring Rue, our very special shiny nundo of a cat. She\u2019s such a fun and sweet girl, but there\u2019s just not a lot up top.',
+      'But really, Ruedoku was made for my precious Rosie, my dearest Erin, my beloved perfect life partner, on the occasion of our second Christmas together and our second anniversary.'
+    ]
+  },
   text: {
     play: 'Play', continueGame: 'Continue', daily: 'Daily puzzle', levels: 'Levels', settings: 'Settings', help: 'How to play', helpShort: 'Help',
     winTitle: 'Purrfect!', loseTitle: 'Out of fish!', loseText: 'That was a tough one. Give it another try.',
@@ -756,7 +778,7 @@ function levelCfg(i) {
 /* ================= screens ================= */
 var current = 'home';
 function show(id) {
-  ['home', 'levels', 'game', 'finale'].forEach(function (s) { $('#' + s).classList.toggle('active', s === id); });
+  ['home', 'levels', 'game', 'finale', 'about'].forEach(function (s) { $('#' + s).classList.toggle('active', s === id); });
   current = id;
   if (id === 'home') renderHome();
   if (id === 'levels') renderLevels();
@@ -1226,6 +1248,13 @@ $('#btnContinue').onclick = function () {
 };
 $('#btnHelpHome').onclick = openHelp;
 $('#btnSettingsHome').onclick = openSettings;
+$('#btnAboutHome').onclick = function () {
+  var A = C.about || DEFAULTS.about;
+  $('#aboutPic').src = A.photo; $('#aboutCap').textContent = A.caption || '';
+  $('#aboutText').innerHTML = (A.paragraphs || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+  show('about'); sfx.tap();
+};
+$('#aboutBack').onclick = function () { show('home'); sfx.tap(); };
 $('#btnHelpGame').onclick = openHelp;
 $('#levelsBack').onclick = function () { show('home'); };
 $('#gameBack').onclick = function () { saveCur(); pauseTimer(); show(G && G.kind === 'level' ? 'levels' : 'home'); };
