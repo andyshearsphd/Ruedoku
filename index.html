@@ -132,7 +132,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 .board {
   display: grid; width: var(--bs); height: var(--bs);
   grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
-  border-radius: 0; overflow: hidden; background: #fff;
+  border-radius: 0; overflow: hidden; background: #fff; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .cell { position: relative; display: flex; align-items: center; justify-content: center; font-size: calc(var(--bs) / var(--n) * .5); min-width: 0; min-height: 0; }
 .cell .x.bad { color: #e0455f; opacity: .9; }
@@ -327,7 +327,7 @@ button { font-family: inherit; font-weight: 800; color: inherit; border: 0; back
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script>
-var BUILD = 'v16';
+var BUILD = 'v17';
 var winWho = null, loseWho = null;
 (function () {
 'use strict';
@@ -639,6 +639,9 @@ var sfx = {
   tap: function () { blip(520, 760, .05, 'sine', .04); },
   mark: function () { blip(760, 520, .05, 'triangle', .1); blip(1500, 1100, .03, 'square', .02); },
   unmark: function () { blip(420, 300, .05, 'sine', .06); },
+  swMark: function (k) { var f = [440, 494, 554, 659, 740, 880, 988, 1109][Math.min(k, 7)]; blip(f, f * 1.03, .07, 'triangle', .075); blip(f * 2, f * 2, .04, 'sine', .015); },
+  swErase: function (k) { var f = [700, 620, 555, 495, 440, 392, 350, 330][Math.min(k, 7)]; blip(f, f * .96, .06, 'sine', .05); },
+  swEnd: function (up) { blip(up ? 380 : 620, up ? 900 : 300, .16, 'sine', .03); },
   cat: function (cat, combo) {
     if (!S.sound) return;
     combo = Math.max(1, combo || 1);
@@ -1224,8 +1227,70 @@ $('#levelGrid').onclick = function (e) {
 $('#btnFinale').onclick = openFinale;
 $('#finaleBack').onclick = function () { show('levels'); };
 $('#board').addEventListener('click', function (e) {
+  if (swipedFlag) { swipedFlag = false; return; }
   var c = e.target.closest('.cell'); if (c) onCell(+c.dataset.i);
 });
+/* swipe across squares to mark or clear X's */
+var sw = null, swipedFlag = false;
+(function () {
+  var b = $('#board');
+  function cellAt(x, y) {
+    var r = b.getBoundingClientRect(), n = G.puz.n, cs = r.width / n, cx = Math.floor((x - r.left) / cs), cy = Math.floor((y - r.top) / cs);
+    if (cx < 0 || cy < 0 || cx >= n || cy >= n) return -1;
+    return cy * n + cx;
+  }
+  function visit(i) {
+    if (i < 0 || sw.seen[i]) return;
+    sw.seen[i] = 1;
+    var s = G.cells[i];
+    if (G.locked[i]) return;
+    if (sw.mode === 'mark' && (s === 0 || s === 3)) {
+      if (!sw.snapped) { snapshot(); sw.snapped = true; }
+      G.cells[i] = 1; paintCell(i); if (S.auto) recomputeAuto();
+      var now = Date.now(); if (now - sw.lastSnd > 26) { sfx.swMark(sw.count); sw.lastSnd = now; }
+      sw.count++;
+    } else if (sw.mode === 'erase' && s === 1) {
+      if (!sw.snapped) { snapshot(); sw.snapped = true; }
+      G.cells[i] = 0; paintCell(i); if (S.auto) recomputeAuto();
+      var now2 = Date.now(); if (now2 - sw.lastSnd > 26) { sfx.swErase(sw.count); sw.lastSnd = now2; }
+      sw.count++;
+    }
+  }
+  b.addEventListener('pointerdown', function (e) {
+    swipedFlag = false; sw = null;
+    if (!G || G.over || e.button > 0) return;
+    var i = cellAt(e.clientX, e.clientY); if (i < 0) return;
+    var s = G.cells[i], mode = (s === 0 || s === 3) ? 'mark' : (s === 1 ? 'erase' : null);
+    if (!mode || G.locked[i]) return;
+    sw = { start: i, mode: mode, x: e.clientX, y: e.clientY, active: false, seen: {}, count: 0, snapped: false, lastSnd: 0, id: e.pointerId };
+  });
+  b.addEventListener('pointermove', function (e) {
+    if (!sw || !G || G.over) return;
+    var i = cellAt(e.clientX, e.clientY);
+    if (!sw.active) {
+      if (i < 0 || i === sw.start) return;
+      sw.active = true; swipedFlag = true; actx(); lastAct = Date.now();
+      try { b.setPointerCapture(sw.id); } catch (err) { }
+      visit(sw.start);
+    }
+    // walk the straight line from the last point so fast swipes skip nothing
+    var r = b.getBoundingClientRect(), cs = r.width / G.puz.n, dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    var steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / (cs / 3)));
+    for (var k = 1; k <= steps; k++) visit(cellAt(sw.x + dx * k / steps, sw.y + dy * k / steps));
+    sw.x = e.clientX; sw.y = e.clientY;
+    e.preventDefault();
+  });
+  function end() {
+    if (!sw) return;
+    if (sw.active) {
+      if (sw.count >= 5) sfx.swEnd(sw.mode === 'mark');
+      if (sw.count > 0) saveCur();
+    }
+    sw = null;
+  }
+  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+})();
+
 $('#btnUndo').onclick = undo;
 $('#btnHint').onclick = useHint;
 var restartArmed = null;
