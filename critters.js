@@ -160,8 +160,8 @@ function tiddiesSvg(anim) {
 function ollieSvg(anim) {
   var ink = '#2a2030', st = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', sw = 'stroke="' + ink + '" stroke-width="1.8"';
   return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" style="overflow:visible" aria-hidden="true"><g transform="translate(0 -2)">' +
-    '<path d="M36 30 Q26 8 18 8 Q12 10 8 22 Q16 20 20 30 Q22 38 28 44 Z" fill="#a8693a" ' + st + '/>' +
-    '<path d="M64 30 Q74 8 82 8 Q88 10 92 22 Q84 20 80 30 Q78 38 72 44 Z" fill="#a8693a" ' + st + '/>' +
+    '<path d="M32 30 Q18 20 6 26 Q-1 32 3 40 Q11 47 24 47 Z" fill="#a8693a" ' + st + '/>' +
+    '<path d="M68 30 Q82 20 94 26 Q101 32 97 40 Q89 47 76 47 Z" fill="#a8693a" ' + st + '/>' +
     '<path d="M50 20 Q80 20 81 50 Q81 79 50 85 Q19 79 19 50 Q20 20 50 20 Z" fill="#d9a066" ' + st + '/>' +
     '<path d="M50 22 Q57 32 56 52 L44 52 Q43 32 50 22 Z" fill="#e8bd8a"/>' +
     '<ellipse cx="50" cy="68" rx="19" ry="14.5" fill="#f4e4cc" ' + sw + '/>' +
