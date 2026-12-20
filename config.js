@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v44",
+  build: "v45",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -351,10 +351,8 @@ window.CONFIG = {
     hints: 1,                    // free hints each level
     hintCap: 3,                  // most hints you can hold (unused ones carry over; a 3 star clear earns one more)
     autoMarks: true,             // when a cat is placed, mark the cells it rules out. Can be toggled in Settings
-    controls: "cycle",           // "cycle": tap = mark, tap again = cat, again = clear
-                                 // "double": tap = mark, double tap = cat
     unlockAll: false,            // true opens every level from the start
-    doubleTapMs: 220             // double tap mode: how fast the second tap must come to place a cat
+    doubleTapMs: 220             // tap = mark X, a second tap this fast (ms) places a cat
   },
 
   /* ---------- Words used around the game ---------- */
@@ -380,10 +378,9 @@ window.CONFIG = {
       "Place exactly one cat in every row.",
       "Place exactly one cat in every column.",
       "Place exactly one cat in every colored region.",
-      "Tap a square to mark where a cat can not be. Tap again to place a cat."
+      "Tap a square to mark where a cat can not be. Double tap to place a cat."
     ],
     noTouch: "Cats can not touch each other, not even at the corners.",
-    tipCycle: "Tap to mark {mark}, tap again for a cat",
     tipDouble: "Tap to mark {mark}, double tap to place a cat",
     /* The pop-up words when you chain placements. The number is the combo count. */
     smartWrap: true,   // keeps short words with the next word and breaks between sentences
