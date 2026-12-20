@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v61",
+  build: "v62",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -465,7 +465,7 @@ window.CONFIG = {
     paragraphs: [
       "Ruedoku is a tribute to Meowdoku featuring Rue, our very special shiny nundo of a cat. She\u2019s such a fun and sweet girl, but there\u2019s just not a lot up top.",
       "But really, Ruedoku was made for my beloved perfect life partner on the occasion of our second Christmas together and our second anniversary.",
-      "I love you so fucking much."
+      "I love you so fucking much, Erin. My Rosie."
     ]
   },
 
