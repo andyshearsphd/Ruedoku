@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v48",
+  build: "v49",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
