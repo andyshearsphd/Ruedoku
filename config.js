@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v64",
+  build: "v65",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -181,12 +181,22 @@ window.CONFIG = {
             "You did it! I'm so happy. Is there cake? Is this a cake thing?",
             "Hooray! That's better than salmon. Almost. Not really.",
             "You won! I'm clapping with my big old paws.",
-            "You won! Is this a salmon occasion? I think it's a salmon occasion."
+            "You won! Is this a salmon occasion? I think it's a salmon occasion.",
+            "Mama, you did it! Is that salmon-level good? It's almost salmon-level good.",
+            "Hooray! You're so smart, mama. I'm so big, and you're so smart.",
+            "Yay! You did it, mama. I'm so happy I might fall asleep.",
+            "Mama won! I'm clapping slowly. Gently. A big, quiet clap.",
+            "You did it! Can I have a bite of your victory? Just a little.",
+            "Hooray! Nobody solves things like you do. Nobody. Except me, a little."
           ],
           lose: [
             "Aw, no more fish. I'd give you mine, but I ate it. Sorry.",
             "No more fish. That's my worst nightmare. Oh, it's yours too? Hug!",
-            "Aw. Sad. Fireplace on, salmon out, try again? Gently."
+            "Aw. Sad. Fireplace on, salmon out, try again? Gently.",
+            "Aw. Out of fish. I'm sorry, mama. It's my fault. Probably.",
+            "Out of tries, mama. I still love you. Fireplace? Salmon? Both? Okay, just one.",
+            "No more fish. I'll wait by the snacks until the next puzzle. Hoping.",
+            "Lost it! It's okay. You're still the smartest one here, mama."
           ]
         }
       },
@@ -260,11 +270,23 @@ window.CONFIG = {
           win: [
             "I knew you could do it. Now, cuddle?",
             "Wonderful! You're so clever. Almost as clever as me.",
-            "Solved. I'm so proud. Pet me, please."
+            "Solved. I'm so proud. Pet me, please.",
+            "Solved! I knew you could do it. I knew it the whole time, mama.",
+            "You did it, mama. Now cuddle? Cuddle now.",
+            "Wonderful! I'll sit on your lap and be proud.",
+            "That's my mama! Smart like a cat. Smart like me.",
+            "You did it! I'll burrow in your armpit to celebrate.",
+            "Yay! Puzzle won. The other cats are jealous. Mostly Pip. Pip is always jealous."
           ],
           lose: [
             "Aw. Come here. We will try again after a snuggle.",
-            "It's okay. Out of fish, not out of love."
+            "It's okay. Out of fish, not out of love.",
+            "Oh, mama. That one was tricky. Come sit with me and we'll try again.",
+            "It's okay. The puzzle will still be here. Cuddles won't go anywhere.",
+            "Not solved. But you're still my favorite person in the whole house. Mostly you.",
+            "Mama, that's okay. Let's pretend we won and cuddle anyway.",
+            "Oh no. The puzzle got the better of us. Come be cozy with me.",
+            "Lost. I'll burrow under the blanket until you feel better."
           ]
         }
       },
@@ -341,11 +363,21 @@ window.CONFIG = {
           win: [
             "Solved. Because of me. Mostly.",
             "That's what I'm talking about, lady. Now pet me.",
-            "Good job. Rue did nothing. I did nothing too, but with style."
+            "Good job. Rue did nothing. I did nothing too, but with style.",
+            "Solved. Because of me, lady. Pet me now.",
+            "Lady won! Give me a treat, then pet me. In that order.",
+            "Puzzle done. I helped. I didn't help. I was on it, though.",
+            "Lady, you did it. Rub some lotion on your hand and I'll celebrate.",
+            "Yes! Win! Now you have to pet me for ten minutes. Ten."
           ],
           lose: [
             "Out of fish? I'll take the fish. Thanks.",
-            "Rough. Try again. I believe in you. Slightly."
+            "Rough. Try again. I believe in you. Slightly.",
+            "Lady, we lost. Pet me anyway. I'm still the best cat.",
+            "Out of fish? Out of tries? Out of patience. Pet me.",
+            "Lady, you lost. That's fine. Rue lost too. Rue loses everything.",
+            "I didn't want to win anyway. I wanted the treat. Did you bring a treat?",
+            "Lost. Okay. Lady, rub some lotion on your hand. That helps me feel better."
           ]
         }
       }
@@ -374,11 +406,21 @@ window.CONFIG = {
       daily: [
         "Daily puzzle! A new one every day, like breakfast!",
         "Today's puzzle! Same cats, different boxes.",
-        "A daily puzzle! I love routines. Wake up, eat, nap, puzzle. In that order. Mostly."
+        "A daily puzzle! I love routines. Wake up, eat, nap, puzzle. In that order. Mostly.",
+        "Today's puzzle! I'm the shnundo. I'll do it. Probably with my nose.",
+        "A new puzzle every day. I'm so proud of me for remembering that.",
+        "Daily puzzle! I kicked my soccer ball down the hall to get ready. Go, puzzle!",
+        "Daily puzzle! I already forgot yesterday's. That means I get to do it again!"
       ],
       back: [
         "You came back! I didn't move. I fell asleep right here.",
-        "Welcome back! I saved your spot. By sitting on it."
+        "Welcome back! I saved your spot. By sitting on it.",
+        "Hi! I looked everywhere for you. I even looked under the couch. Not in there.",
+        "Back! I'm so happy. I didn't sneak out. Hardly at all.",
+        "You came back! I was looking for you. I found the puzzle instead. That's okay.",
+        "You're back! Did you bring my ball? It's the plastic one. I kick it in the hall.",
+        "Back! I'm the shnundo, and I missed you. I'm not very good at missing, though.",
+        "Oh! You came back! Like a boomerang. Boomerangs are a kind of cat."
       ],
       place: [
         "Meow! That one looks right! Or left. Right.",
@@ -392,7 +434,14 @@ window.CONFIG = {
       mark: [
         "An X! Like treasure!",
         "I also like to mark things. With my face.",
-        "No cat there. Got it. Got what? Oh, the X."
+        "No cat there. Got it. Got what? Oh, the X.",
+        "X! I made an X. It's shiny. Like me.",
+        "My eyes are crossed, so my X is crossed too. Pretty.",
+        "Here's my X! I drew it real big. Real big is the best kind.",
+        "An X! Is this where the cat goes? Maybe. I'm going to say yes.",
+        "I'm very good at X. I'm very good at everything except math.",
+        "I marked it! Now the board knows I was here. Hi, board.",
+        "X! My plastic ball is over there. Kick! Oh, no kick. Just an X."
       ],
       wrong: [
         "Oops! Wrong cat. I'd have done it too.",
@@ -411,7 +460,12 @@ window.CONFIG = {
       ],
       undo: [
         "Undo! Back in time! Like a zoomie, but sideways.",
-        "Whoops, we never did that. Shhh."
+        "Whoops, we never did that. Shhh.",
+        "Undo! Oops. I'm shiny but not smart. Shnundo can undo things.",
+        "I did it. Undo! It was a silly move, and I'm a silly cat.",
+        "Oops! I'll take it back. Nobody has to know. Shhh.",
+        "Undo is the best. It's like a do-over, and I love do-overs. I'm great at those.",
+        "Undo! I'm sorry. I'll be careful now. Right after my nap."
       ],
       idle: [
         "Are you thinking? I think about naps.",
@@ -428,14 +482,24 @@ window.CONFIG = {
         "Hooray! I can't do math but I can do cheering!",
         "We solved it! Mostly you! Okay, all you. I cheered.",
         "Hooray! I'm so proud. I forgot why. Hooray anyway!",
-        "The shnundo is so proud. The shnundo is also hungry."
+        "The shnundo is so proud. The shnundo is also hungry.",
+        "Hooray! I cheered so hard I fell over. Good cheering, though.",
+        "YAY! We did it! Did I do it? I did the cheering part.",
+        "You solved it! I'm the shnundo, so I'm very, very proud of you.",
+        "Hooray! Is a snack a win? A snack is a win. Snack time!",
+        "Solved! I watched the whole time. Really hard. With my eyes crossed.",
+        "You won! Let's do a victory dance. My victory dance is just spinning."
       ],
       lose: [
         "Oh no. Out of fish. Can we get more fish?",
         "That's okay! Everybody makes mistakes. I make them on purpose. Sometimes.",
         "Try again! I'll believe in you really loudly.",
         "No more fish. This is the saddest day. Until snack time.",
-        "The shnundo is sad. The shnundo needs a snack."
+        "The shnundo is sad. The shnundo needs a snack.",
+        "Lost! I'm not sad. I'm just a little sad. Shnundo-sized sad.",
+        "Try again? I'll be your helper and cheer really loud. Louder than ever.",
+        "That's okay! Losing is just winning with a different snack.",
+        "No more puzzle. Can we do a snack instead? Please? Pretty please with fish."
       ]
     }
   },
