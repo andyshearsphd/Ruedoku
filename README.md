@@ -4,7 +4,7 @@ A cat logic puzzle for iPhone, hosted by Rue.
 
 Place one cat in every row, every column and every colored region. No two cats may touch, not even at the corners. Every puzzle has exactly one answer and can be solved with logic.
 
-**Version:** v43, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) v1.2.0. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/version.js`.
+**Version:** v44, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.2.1. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
 
 ## Run it
 
@@ -20,7 +20,7 @@ Everything personal lives in `config.js`, `critters.js` and the `assets` folder.
 - `config.js` settings, cats, Rue's lines, cameos, milestone screens, level messages
 - `critters.js` the cartoon drawings: Rue, Pip, Basil, Neil, Shelly, Cunty, Tiddies, Ollie
 - `assets/` photos, icon, link preview image
-- `engine/` a pinned copy of doku-engine (puzzle generator, game, styles, page markup). Do not edit it here. To change engine behavior, change doku-engine, release a new tag, and update this copy on purpose with doku-engine's `tools/update-engine.sh`.
+- `engine/` a pinned copy of doku-engine (puzzle generator, game, styles, page markup). Do not edit it here. To change engine behavior, change doku-engine, release a new version there, and update this copy on purpose with doku-engine's `tools/sync.sh`.
 
 ## Version history
 
