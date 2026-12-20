@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v60",
+  build: "v61",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -444,7 +444,7 @@ window.CONFIG = {
     name: "Ollie",
     art: "ollie",
     color: "#cf9560",
-    chance: 0.001,   // 0.1 percent of puzzles
+    chance: 0.01,    // 1 percent of puzzles
     hash: "ollie",
     line: "Ollie?! What are *you* doing here?!",
     winLines: [                          // Ollie speaks on the win screen of a level he showed up in
