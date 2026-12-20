@@ -4,7 +4,7 @@ A cat logic puzzle for iPhone, hosted by Rue.
 
 Place one cat in every row, every column and every colored region. No two cats may touch, not even at the corners. Every puzzle has exactly one answer and can be solved with logic.
 
-**Version:** v53, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.6.4. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
+**Version:** v54, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.7.0. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
 
 ## Run it
 
