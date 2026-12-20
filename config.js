@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v49",
+  build: "v50",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -376,13 +376,13 @@ window.CONFIG = {
     celebrate: "{name} approves.",
     /* Shown in the How to play popup. The no touch rule is added automatically. */
     howTo: [
-      "Place exactly one cat in every row.",
-      "Place exactly one cat in every column.",
-      "Place exactly one cat in every colored region.",
-      "Tap a square to mark where a cat can not be. Double tap to place a cat."
+      "Every row gets exactly one cat.",
+      "Every column gets one too.",
+      "So does every colored region.",
+      "Tap a square to put an X where a cat can't go. Double tap to place a cat there."
     ],
-    noTouch: "Cats can not touch each other, not even at the corners.",
-    tipDouble: "Tap to mark {mark}, double tap to place a cat",
+    noTouch: "No two cats can sit next to each other, not even diagonally.",
+    tipDouble: "Tap to mark {mark}, double tap for a cat",
     /* The pop-up words when you chain placements. The number is the combo count. */
     smartWrap: true,   // keeps short words with the next word and breaks between sentences
     combo: ["", "", "Nice!", "Great!", "Awesome!", "Purrfect!", "Amazing!", "UNREAL!"]
