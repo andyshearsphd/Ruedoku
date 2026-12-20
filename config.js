@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v45",
+  build: "v46",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -329,7 +329,7 @@ window.CONFIG = {
       win: [
         "You did it! I helped! Mostly by watching!",
         "YAY! Is it treat time now?",
-        "Purrfect! I can't do math but I can do cheering!",
+        "Hooray! I can't do math but I can do cheering!",
         "We solved it! Mostly you! Okay, all you. I cheered.",
         "Hooray! I'm so proud. I forgot why. Hooray anyway!",
         "The shnundo is so proud. The shnundo is also hungry."
@@ -364,6 +364,7 @@ window.CONFIG = {
     settings: "Settings",
     help: "How to play",
     winTitle: "Purrfect!",
+    winTitles: ["You made it!", "You did it!", "Purrfect!"],   // 1, 2 and 3 stars
     loseTitle: "Out of fish!",
     loseText: "",
     next: "Next level",
