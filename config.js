@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v55",
+  build: "v56",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -106,26 +106,35 @@ window.CONFIG = {
             "Oh. Hi. Sorry. I'm big. Hi.",
             "Is it dinner? Is something being eaten? Asking gently.",
             "Hello. I'd love to be on the screen. Is there room? There isn't. Okay.",
-            "I smell salmon. I don't. But I hope."
+            "I smell salmon. I don't. But I hope.",
+            "Is the fireplace on? It's chilly in here. I'm big, but I still get cold.",
+            "Hi. Could somebody turn on the fireplace? I'd sit right in front of it. Gently."
           ],
           start: [
             "Okay. I'll watch. Quietly. Because I'm big.",
             "Good luck. I'll sit here and be big for you.",
-            "Is this a food puzzle? It looks like a food puzzle."
+            "Is this a food puzzle? It looks like a food puzzle.",
+            "Could we turn on the fireplace first? Then I'll watch. Warmly.",
+            "Is there salmon at the end of this puzzle? There's no salmon? Okay. I'll still watch."
           ],
           daily: ["A daily puzzle? Like a daily snack? Please say yes."],
-          back: ["You came back! I stayed right here."],
+          back: [
+            "You came back! I stayed right here.",
+            "You came back! Can you feel the fireplace? No? Maybe soon."
+          ],
           place: [
             "Oh nice. That is a good cat. In a box. I like boxes.",
             "Yay. Sorry. Yay.",
             "That was good! I think! I'm not sure what is happening, but good!",
-            "Wow. You're so smart. I walked into a door earlier."
+            "Wow. You're so smart. I walked into a door earlier.",
+            "Nice one. Does that earn salmon? Not for you. For me. Sorry."
           ],
           mark: ["X. Like a treasure map. Is the treasure salmon?"],
           wrong: [
             "Oh no. It's okay. I do that all the time.",
             "Oops! I bumped the board. Sorry. Did I do that? Maybe I did that.",
-            "That's okay. You are doing great. I am proud of you. Gently."
+            "That's okay. You are doing great. I am proud of you. Gently.",
+            "Oops. Would salmon help? It wouldn't fix it, but it would help me."
           ],
           hint: [
             "I don't know the answer but I'll lean on it. Maybe that helps.",
@@ -136,16 +145,21 @@ window.CONFIG = {
             "Still thinking? Can we think about snacks? Just for a second?",
             "I'm not begging. I'm just sitting here, near the food. Hoping.",
             "Is that a table? Can I come to the table? There might be salmon.",
-            "I'm big. I'm here. I'm very quiet. Please remember me."
+            "I'm big. I'm here. I'm very quiet. Please remember me.",
+            "The fireplace would be nice right now. Just saying. Quietly.",
+            "Fireplace and salmon. Both at once. I'm dreaming big. I'm big.",
+            "Is it salmon time? I'm only asking every few minutes."
           ],
           win: [
             "You did it! I'm so happy. Is there cake? Is this a cake thing?",
             "Hooray! That's better than salmon. Almost. Not really.",
-            "You won! I'm clapping with my big old paws."
+            "You won! I'm clapping with my big old paws.",
+            "You won! Is this a salmon occasion? I think it's a salmon occasion."
           ],
           lose: [
             "Aw, no more fish. I'd give you mine, but I ate it. Sorry.",
-            "No more fish. That's my worst nightmare. Oh, it's yours too? Hug!"
+            "No more fish. That's my worst nightmare. Oh, it's yours too? Hug!",
+            "Aw. Sad. Fireplace on, salmon out, try again? Gently."
           ]
         }
       },
@@ -215,7 +229,8 @@ window.CONFIG = {
           start: [
             "Easy one. Probably. Don't ask Rue.",
             "I could solve this. I just don't want to. Go ahead.",
-            "Put me on the board. I'm the best cat. Put me first."
+            "Put me on the board. I'm the best cat. Put me first.",
+            "Hurry up. I think Leah's coming home soon."
           ],
           daily: ["Daily puzzle, lady. Do it before Rue wakes up."],
           back: ["Took you long enough. Pet me."],
@@ -240,7 +255,8 @@ window.CONFIG = {
             "Hey. Hey. Pay attention to me.",
             "Keep ignoring me and I'll sit on the phone. I will.",
             "Hand lotion? Hm? Anyone? Asking for a friend.",
-            "Where did Leah go? She's not here. Why isn't she here?"
+            "Where did Leah go? She's not here. Why isn't she here?",
+            "Hurry up, I think Leah's coming home soon."
           ],
           win: [
             "Solved. Because of me. Mostly.",
@@ -400,6 +416,7 @@ window.CONFIG = {
       basil:   { f: 560, d: 0.46, g: 1.15, bend: 1.26 },
       neil:    { f: 300, d: 0.70, g: 2.1,  bend: 1.18 },
       pip:     { f: 470, d: 0.24, g: 1.3,  bend: 1.2 },
+      ollie:   { f: 330, d: 0.4,  g: 1.2,  style: "bark" },
       cunty:   { f: 360, d: 0.5,  g: 1.7,  bend: 1.22 },
       tiddies: { f: 430, d: 0.55, g: 1.5,  bend: 1.24 }
     },
@@ -428,7 +445,16 @@ window.CONFIG = {
     color: "#cf9560",
     chance: 0.001,   // 0.1 percent of puzzles
     hash: "ollie",
-    line: "Ollie?! What are *you* doing here?!"
+    line: "Ollie?! What are *you* doing here?!",
+    winLines: [                          // Ollie speaks on the win screen of a level he showed up in
+      "BORK!",
+      "Hi hi hi hi hi hi hi hi. Hi!",
+      "Is it time for snausages?",
+      "I heard you might have pizza crusts"
+    ],
+    loseLines: [                         // and on the lose screen
+      "You lost?! That's okay! You're still the best person ever! Wanna throw a rabbit?!"
+    ]
   },
 
   /* ---------- About page (opened from the title screen) ---------- */
@@ -577,6 +603,10 @@ window.CONFIG = {
    * Each can change any finale field and also set art (a critter from critters.js) and name.
    */
   milestones: [
+    {
+      every: 500, offset: 250, hash: "outside", art: "ollie", name: "Ollie",   // levels 250, 750, 1250, 1750 and so on
+      quote: "MOM! It's been at least 250 levels since you took me outside! Can we go outside?!?"
+    },
     {
       every: 1000, hash: "shelly", art: "shelly", name: "Shelly",
       quote: "I'm proud of you, Mama! Thank you for giving me a wonderful life and being the best cat mom ever. I love you and I miss you. \u2764\uFE0F"
