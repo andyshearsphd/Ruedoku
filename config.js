@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v41",
+  build: "v42",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -353,7 +353,8 @@ window.CONFIG = {
     autoMarks: true,             // when a cat is placed, mark the cells it rules out. Can be toggled in Settings
     controls: "cycle",           // "cycle": tap = mark, tap again = cat, again = clear
                                  // "double": tap = mark, double tap = cat
-    unlockAll: false             // true opens every level from the start
+    unlockAll: false,            // true opens every level from the start
+    doubleTapMs: 220             // double tap mode: how fast the second tap must come to place a cat
   },
 
   /* ---------- Words used around the game ---------- */
