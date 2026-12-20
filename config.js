@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v46",
+  build: "v47",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -352,7 +352,7 @@ window.CONFIG = {
     hintCap: 3,                  // most hints you can hold (unused ones carry over; a 3 star clear earns one more)
     autoMarks: true,             // when a cat is placed, mark the cells it rules out. Can be toggled in Settings
     unlockAll: false,            // true opens every level from the start
-    doubleTapMs: 220             // tap = mark X, a second tap this fast (ms) places a cat
+    doubleTapMs: 350             // tap = mark X, a second tap this fast (ms) places a cat
   },
 
   /* ---------- Words used around the game ---------- */
