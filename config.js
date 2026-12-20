@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v42",
+  build: "v43",
 
   /* ---------- Words on the title screen ---------- */
   title: "Ruedoku",
@@ -386,6 +386,7 @@ window.CONFIG = {
     tipCycle: "Tap to mark {mark}, tap again for a cat",
     tipDouble: "Tap to mark {mark}, double tap to place a cat",
     /* The pop-up words when you chain placements. The number is the combo count. */
+    smartWrap: true,   // keeps short words with the next word and breaks between sentences
     combo: ["", "", "Nice!", "Great!", "Awesome!", "Purrfect!", "Amazing!", "UNREAL!"]
   },
 
