@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound test</title>
+<style>
+body{font:16px -apple-system,system-ui,sans-serif;margin:0;padding:16px;background:#fff7fb;color:#2b2233}
+h1{font-size:20px;margin:0 0 8px}
+p{margin:6px 0 12px}
+button{display:block;width:100%;font:600 17px inherit;padding:14px;margin:8px 0;border:2px solid #2b2233;border-radius:14px;background:#ffd6ea}
+pre{white-space:pre-wrap;background:#fff;border:2px solid #2b2233;border-radius:12px;padding:10px;font-size:13px;min-height:120px}
+</style></head><body>
+<h1>Sound test</h1>
+<p>Turn the volume up. Tap each button once, then tell Andy's helper which buttons made a sound.</p>
+<button id="b1">1. Plain Web Audio</button>
+<button id="b2">2. Web Audio + "playback" session (what the game does now)</button>
+<button id="b3">3. Web Audio + "ambient" session</button>
+<button id="b4">4. Web Audio, wait for resume first</button>
+<button id="b5">5. HTML audio element</button>
+<button id="b6">6. Game sound call (same code path as the game)</button>
+<pre id="log">Log:</pre>
+<script>
+var logEl = document.getElementById('log');
+function log(s) { logEl.textContent += '\n' + s; }
+log('audioSession API: ' + (navigator.audioSession ? 'yes, type=' + navigator.audioSession.type : 'no'));
+log('UA: ' + navigator.userAgent.replace(/\s+/g, ' ').slice(0, 110));
+function setSession(t) { try { if (navigator.audioSession) { navigator.audioSession.type = t; return 'session=' + navigator.audioSession.type; } return 'no audioSession API'; } catch (e) { return 'session error ' + e; } }
+function beep(ac, tag) {
+  var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.35);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.45);
+  log(tag + ': beep scheduled, ctx.state=' + ac.state + ', currentTime=' + t.toFixed(3));
+  setTimeout(function () { log(tag + ': 600 ms later state=' + ac.state + ', currentTime=' + ac.currentTime.toFixed(3)); }, 600);
+}
+function ctx() { var A = window.AudioContext || window.webkitAudioContext; return new A(); }
+document.getElementById('b1').onclick = function () { try { var ac = ctx(); if (ac.state === 'suspended') ac.resume(); beep(ac, '1'); } catch (e) { log('1 error ' + e); } };
+document.getElementById('b2').onclick = function () { try { log('2: ' + setSession('playback')); var ac = ctx(); if (ac.state === 'suspended') ac.resume(); beep(ac, '2'); } catch (e) { log('2 error ' + e); } };
+document.getElementById('b3').onclick = function () { try { log('3: ' + setSession('ambient')); var ac = ctx(); if (ac.state === 'suspended') ac.resume(); beep(ac, '3'); } catch (e) { log('3 error ' + e); } };
+document.getElementById('b4').onclick = function () { try { var ac = ctx(); var p = ac.resume(); log('4: resume called, state=' + ac.state); (p && p.then ? p : Promise.resolve()).then(function () { beep(ac, '4'); }, function (e) { log('4 resume error ' + e); }); } catch (e) { log('4 error ' + e); } };
+function wav() {
+  var rate = 22050, n = Math.floor(rate * 0.4), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  function s(o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); }
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+  for (var i = 0; i < n; i++) { var e = Math.sin(Math.PI * i / n); v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * 660 * i / rate) * 12000 * e, true); }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+document.getElementById('b5').onclick = function () { try { var a = new Audio(URL.createObjectURL(wav())); var p = a.play(); log('5: play() called'); if (p && p.then) p.then(function () { log('5: play started'); }, function (e) { log('5 play rejected: ' + e); }); } catch (e) { log('5 error ' + e); } };
+/* 6: same steps as the game's actx() and blip(): audioSession set, one shared context, resume if suspended, then a beep */
+var shared = null;
+document.getElementById('b6').onclick = function () {
+  try { log('6: ' + setSession('playback')); if (!shared) shared = ctx(); if (shared.state === 'suspended') shared.resume(); beep(shared, '6'); } catch (e) { log('6 error ' + e); }
+};
+</script></body></html>
