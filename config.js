@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v65",
+  build: "v66",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -737,7 +737,13 @@ window.CONFIG = {
     buttonLabel: "A little something",
     title: "You Won!",
     sub: "(or at least you beat {n} levels)",
-    quote: "You're a winner, mama. But Andy won most at life when he met you.",
+    quote: [
+          "You made it to 100. Somewhere, a cat is very proud of you.",
+          "You did 100 levels, and you still have room in your heart for silly cats. Impressive.",
+          "Hundred levels down. Keep going.",
+          "A hundred levels, mama. Every one of them was a little love letter.",
+          "You made it all the way to 100. I'm so proud I could burst. Please don't burst."
+        ],
     more: "I know you'll want to play more, overachiever",
     playOn: "Play on"
   },
@@ -749,7 +755,11 @@ window.CONFIG = {
   milestones: [
     {
       every: 500, offset: 250, hash: "outside", art: "ollie", name: "Ollie",   // levels 250, 750, 1250, 1750 and so on
-      quote: "MOM! It's been at least 250 levels since you took me outside! Can we go outside?!?"
+      quote: [
+      "Is it outside time? Is it? Please say outside. Bork!",
+      "BORK! Levels! BORK! Outside! BORK! Pizza crusts?",
+      "Mom, 250 levels is a lot of puzzles. Puzzles are not outside. Please, outside."
+    ]
     },
     {
       every: 1000, hash: "shelly", art: "shelly", name: "Shelly",
