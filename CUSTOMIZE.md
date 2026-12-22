@@ -19,6 +19,7 @@ What you can change in `config.js`:
 
 - Title and subtitle on the home screen
 - Colors, region palette, font, home screen icon
+- Dark mode colors (`theme.dark`) and the starting look (`theme.mode`, light by default). Players switch it in Settings
 - Cats: name, photo, fur color for the cartoon version, sound, and a line shown in the win popup. The first cat is Rue, drawn as a cartoon (`art: "rue"`)
 - The host, Rue: her photos, her name, and everything she says (see below)
 - The icons for lives, hints and confetti

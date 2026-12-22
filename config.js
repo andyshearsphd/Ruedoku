@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v66",
+  build: "v67",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -40,7 +40,26 @@ window.CONFIG = {
     ],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif',
     fontFile: "",          // optional custom font, for example "assets/MyFont.ttf"
-    icon: "assets/icon.png?v=21" // home screen icon, a 180x180 png
+    icon: "assets/icon.png?v=21", // home screen icon, a 180x180 png
+
+    /* Dark mode. "mode" is the look a new player starts with: "light" or "dark".
+       Settings has a Dark mode switch and the phone remembers the choice.
+       The dark block lists only the colors that differ from the ones above. */
+    mode: "light",
+    dark: {
+      background: "#1b1a33",
+      ink: "#0f0d1f",
+      accent: "#ff8fc0",
+      accent2: "#e8b94a",
+      card: "#352546",
+      gradient: ["#1f1a36", "#2a1f44", "#172a40"],
+      candy: ["#f57fb0", "#f2a05c", "#efc24f", "#45c4ad", "#5fb0ea", "#a58aec"],
+      palette: [
+        "#d4607c", "#d98645", "#dcbc55", "#4c9a68", "#46b3b3",
+        "#4a74c4", "#8259c2", "#c26bb8", "#94654e", "#a3bd62"
+      ],
+      floaters: ["⭐", "🐱", "🌙", "✨", "🐟"]
+    }
   },
 
   icons: {
