@@ -4,7 +4,7 @@ A cat logic puzzle for iPhone, hosted by Rue.
 
 Place one cat in every row, every column and every colored region. No two cats may touch, not even at the corners. Every puzzle has exactly one answer and can be solved with logic.
 
-**Version:** v75, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.18.0. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
+**Version:** v76, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.26.0. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
 
 ## Run it
 
@@ -13,6 +13,16 @@ It is plain HTML, CSS and JavaScript with no build step. Open `index.html` in a 
 ## Customize it
 
 Everything personal lives in `config.js`, `critters.js` and the `assets` folder. See `CUSTOMIZE.md`.
+
+## Special screens
+
+Put one of these after the web address to look at it early. Nothing is given or saved, apart from a rescue or hints that a round would give anyway.
+
+- `#update`: the note about v76, once. `#christmas`: every December 25, with snow.
+- `#anniversary`: the 2026 one with Andy's letter and photo, from December 31, 2026. `#anniversary2`: every December 31 after that.
+- `#birthday`: July 28. `#mothersday`: the second Sunday of May.
+- `#streak`: every 7 days in a row. `#parade`: ten rounds in a row with three stars. `#takeover`: Pip or Ollie, in a level. `#outsiderue`: Rue gets outside.
+- `#finale` (every 100 levels), `#outside` (250, 750 and so on), `#shelly` (every 1000). A rescue follows every 50 levels.
 
 ## Files
 

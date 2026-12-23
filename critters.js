@@ -174,8 +174,53 @@ function ollieSvg(anim) {
     '<circle cx="50" cy="99" r="6" fill="#ffd84d" ' + sw + '/></g></svg>';
 }
 
+/* Gene, visiting from Boobadoku: he closes the parade */
+var ink = '#3b2f4a', ST = 'stroke="' + ink + '" stroke-width="3.2" stroke-linejoin="round"', SW = 'stroke="' + ink + '" stroke-width="1.8"';
+function svg(anim, s) { return '<svg' + (anim ? ' class="rue-anim"' : '') + ' viewBox="0 0 100 100" aria-hidden="true"><g class="r-head">' + s + '</g></svg>'; }
+function geneFace(yell) {
+  var tan = '#c58f55', ear = '#33241f', mask = '#4a352c', muz = '#5a5156', white = '#f7f2ea';
+  var head = 'M13 48 Q13 16 50 15 Q87 16 87 48 Q89 66 86 74 Q82 92 62 95 Q50 98 38 95 Q18 92 14 74 Q11 66 13 48 Z';
+  var s = '';
+  var e = '<path d="M27 21 Q10 12 3 25 Q-4 40 3 56 Q8 62 13 52 Q15 38 30 31 Z" fill="' + ear + '" ' + ST + '/><path d="M20 22 Q8 24 6 40" stroke="#6a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  var eL = '<g class="r-earL">' + e + '</g>', eR = '<g transform="translate(100 0) scale(-1 1)">' + e + '</g>';
+  s += '<path d="' + head + '" fill="' + tan + '"/><clipPath id="hc-gene' + (yell ? 'y' : '') + '"><path d="' + head + '"/></clipPath><g clip-path="url(#hc-gene' + (yell ? 'y' : '') + ')">';
+  /* dark mask around the eyes */
+  s += '<path d="M19 46 Q23 30 38 34 Q46 40 44 54 Q40 66 28 64 Q17 60 19 46 Z M81 46 Q77 30 62 34 Q54 40 56 54 Q60 66 72 64 Q83 60 81 46 Z" fill="' + mask + '"/>';
+  /* blaze */
+  s += '<path d="M49 15 Q51 30 47 42 Q45 52 39 62 L61 62 Q55 52 53 42 Q49 30 52 15 Z" fill="' + white + '"/>';
+  s += '</g><path d="' + head + '" fill="none" ' + ST + '/>' + eL + eR;
+  /* furrowed forehead */
+  s += '<path d="M42 24 Q45 29 43 34 M58 24 Q55 29 57 34" stroke="#8a5c34" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  /* muzzle: white rim, grizzled centre */
+  s += '<path d="M50 54 Q64 53 71 64 Q82 76 75 87 Q64 93 50 86 Q36 93 25 87 Q18 76 29 64 Q36 53 50 54 Z" fill="' + white + '"/>';
+  s += '<path d="M50 60 Q62 58 69 68 Q79 80 72 86 Q62 90 50 83 Q38 90 28 86 Q21 80 31 68 Q38 58 50 60 Z" fill="' + muz + '"/>';
+  /* big round eyes, looking up */
+  [31, 69].forEach(function (x) {
+    s += '<g class="r-eye"><ellipse cx="' + x + '" cy="47" rx="7.4" ry="7" fill="#fff"/><circle cx="' + x + '" cy="45.8" r="6" fill="#2b1710"/><circle cx="' + (x - 2) + '" cy="43.6" r="2.1" fill="#fff"/></g>';
+  });
+  s += '<path d="M22 37 Q30 31 41 38 M78 37 Q70 31 59 38" stroke="#2c1d18" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  if (yell) {
+    s += '<path d="M33 79 Q50 75 67 79 Q65 99 50 99 Q35 99 33 79 Z" fill="#4a1520" ' + ST + '/><g class="r-tongue"><path d="M41 93 Q50 83 59 93 Q50 100 41 93 Z" fill="#ef8196"/></g><path d="M38 79 l3.4 6.5 l3.4 -6.5 M55 79 l3.4 6.5 l3.4 -6.5" fill="#fff6d8"/>';
+  } else {
+    s += '<path d="M32 86 Q50 80 68 86 Q66 96 50 97 Q34 96 32 86 Z" fill="#3a2a30" ' + ST + '/>';
+    /* the underbite: two little teeth */
+    s += '<path d="M43 87 h6 v-5 q-3 -2 -6 0 Z M51 87 h6 v-5 q-3 -2 -6 0 Z" fill="#fff6d8" stroke="' + ink + '" stroke-width="1"/>';
+    s += '<path d="M33 87 Q50 83 67 87" stroke="#b86a7c" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }
+  /* very large nose */
+  s += '<path d="M33 61 Q37 53 50 54 Q63 53 67 61 Q68 73 58 76 Q53 77 50 73 Q47 77 42 76 Q32 73 33 61 Z" fill="#17131a"/><ellipse cx="41" cy="67" rx="3.6" ry="4.4" fill="#000"/><ellipse cx="59" cy="67" rx="3.6" ry="4.4" fill="#000"/><ellipse cx="44" cy="58" rx="6" ry="2" fill="#fff" opacity=".35"/><path d="M50 73 V81" stroke="#17131a" stroke-width="2"/>';
+  s += '<path d="M29 74 L9 70 M29 79 L10 83 M71 74 L91 70 M71 79 L90 83" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+  return function (anim) { return svg(anim, s); };
+}
+/* Rue in a Santa hat, for Christmas Day */
+function rueSantaSvg(anim) {
+  var s = rueSvg(anim), at = s.lastIndexOf('</g>');
+  return s.slice(0, at) + '<g transform="translate(50 25) rotate(-6)"><path d="M-21 2 Q-17 -24 6 -27 Q26 -28 31 -8 Q22 -17 14 -14 Q20 -6 21 2 Z" fill="#d6304a" ' + ST + '/><circle cx="31" cy="-5" r="6.4" fill="#fffdfa" ' + SW + '/>' +
+    '<rect x="-26" y="-2" width="52" height="11" rx="5.5" fill="#fffdfa" ' + ST + '/></g>' + s.slice(at);
+}
+
 window.CRITTERS = {
-  art: { rue: rueSvg, pip: pipSvg, basil: basilSvg, neil: neilSvg, shelly: shellySvg, cunty: cuntySvg, tiddies: tiddiesSvg, ollie: ollieSvg },
+  art: { rue: rueSvg, pip: pipSvg, basil: basilSvg, neil: neilSvg, shelly: shellySvg, cunty: cuntySvg, tiddies: tiddiesSvg, ollie: ollieSvg, gene: geneFace(true), ruesanta: rueSantaSvg },
   /* the faces that drift around in the background, in order */
   background: ['rue', 'pip', 'basil', 'neil', 'cunty', 'tiddies']
 };

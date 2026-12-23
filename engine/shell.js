@@ -26,6 +26,7 @@
     <div class="homelinks">
       <button class="btn alt small" id="btnHelpHome"></button>
       <button class="btn alt small" id="btnSettingsHome"></button>
+      <button class="btn alt small hidden" id="btnAlbumHome"></button>
       <button class="btn alt small" id="btnAboutHome">About</button>
     </div>
   </section>
@@ -63,6 +64,16 @@
       <button class="btn" id="aboutBack">Back</button>
     </div>
   </section>
+  <section id="album" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" id="albumBack">‹</button>
+      <div class="title" id="albumTitle"></div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="sub" id="albumSub"></div>
+    <div class="replays"><button class="btn small hidden" id="btnGrand"></button><button class="btn small hidden" id="btnShow"></button></div>
+    <div id="albumGrid"></div>
+  </section>
   <section id="finale" class="screen">
     <h1 class="logo" id="finaleTitle"></h1>
     <div id="finaleSub"></div>
@@ -79,9 +90,10 @@
   <div class="overlay" id="ovHelp"><div class="sheet" id="helpSheet"></div></div>
   <div class="overlay" id="ovSettings"><div class="sheet" id="settingsSheet"></div></div>
   <div class="overlay" id="ovNote"><div class="sheet" id="noteSheet"></div></div>
+  <div class="overlay" id="ovParade"></div>
+  <div class="overlay" id="ovChase"></div>
   <div class="overlay" id="loading"><div id="loadingText"></div></div>
   <div id="takeover" aria-hidden="true"></div>
-  <div id="parade" aria-hidden="true"></div>
   <div id="toast" role="status"></div>
   <div id="turn"></div>
 </div>

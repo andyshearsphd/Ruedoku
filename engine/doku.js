@@ -48,6 +48,7 @@ var DEFAULTS = {
     next: 'Next level', retry: 'Try again', backToLevels: 'Levels', loading: 'Setting up the board...',
     allDone: 'You finished every level!', celebrate: '{name} approves.',
     howTo: ['Every row gets exactly one critter.', 'Every column gets one too.', 'So does every colored region.', 'Tap a square to put an X where a critter can\'t go. Double tap to place one there.'],
+    noTouchAt: 3,   /* how many points of howTo come before noTouch */
     noTouch: 'No two critters can sit next to each other, not even diagonally.',
     tipDouble: 'Tap to mark {mark}, double tap for a critter',
     smartWrap: true,
@@ -60,17 +61,48 @@ var DEFAULTS = {
     every: 100, hash: 'finale', buttonLabel: 'A little something', title: 'You Won!',
     sub: '(or at least you beat {n} levels)', quote: '', more: '', playOn: 'Play on', art: '', name: ''
   },
+  /* a milestone may have a show, which comes before its screen: a roast, then a letter with a photo, then the credits. Any part can be left out.
+     show: { replay, roast: { title, skip, end, desk: [{name, art}, {name, art}], script: [{name, art, line, soft}] },
+             note: { title, photo, text, button }, credits: { title, skip, end, roll: [{role, who, name}], last: {role, name, photo} } }
+     In the script, a line with an art that is not at the desk is a guest who steps up to the microphone. soft: true means no drum
+     after it. In the roll, who is a drawing id or a party's id, and name replaces the critter's own name. replay is the button on
+     the album page once the show has been seen. */
   milestones: [],
   /* notes: a popup on the home screen. Each one: { id, hash, art, name, title, text, button, from, until, on }.
      With no "on" it shows once, the first time the game is opened (between the dates from and until, if set).
+     then: another note that follows as soon as this one is closed, such as a letter with a photo { title, photo, text, button }.
+     pieces: what falls while it is open, over and over (["\u2744\uFE0F", "\uD83C\uDF84"]). Without it, one shower of the usual confetti.
      on: "07-09" (month and day) or "mothersday" shows it once every year on that day. */
   notes: [],
-  /* streak: a popup after the daily puzzle, every N days in a row. text may be a list, taken in turn. {n} is the count. */
-  streak: { every: 0, art: '', name: '', title: '{n} days in a row!', text: '', button: 'OK', hash: 'streak' },
-  /* parade: the critters march across the win screen after every N rounds in a row with three stars */
-  parade: { every: 0, title: '{n} in a row!', hash: 'parade' },
-  /* takeover: very rarely someone barges across the screen in the middle of a round, shouts a line and leaves */
-  takeover: { enabled: false, name: '', art: '', chance: 0.04, hash: 'takeover', lines: [] },
+  /* streak: a popup after the daily puzzle, every N days in a row. text, name and art may be lists, taken in turn together. {n} is the count. */
+  /* gifts: a note or the streak can hand over presents. gift: { hints: 3, rescues: 1 }. For the streak, gifts is a list taken
+     in turn. Gift hints are used after the round's own hints and are kept until used. */
+  streak: { every: 0, gifts: [], art: '', name: '', title: '{n} days in a row!', text: '', button: 'OK', hash: 'streak' },
+  /* parade: the critters march past after every N rounds in a row with three stars. lead goes first. extra: drawings of guests who
+     are not on the board. last: a drawing that comes at the very end. A small crowd walks in one row. */
+  parade: { every: 0, title: '{n} in a row!', text: 'We threw you a parade!', lead: '', extra: [], last: '', button: 'Take a bow', hash: 'parade' },
+  /* rescue: a present after every N levels (0 = off). When the lives run out, a saved rescue gives one back and the round goes on.
+     from: who hands it over, taken in turn [{name, art, line}]. used: what they say when it saves the day. */
+  rescue: { every: 0, icon: '\uD83D\uDEDF', label: 'Rescue', title: 'You got a rescue!', button: 'Thanks', from: [], used: [], hash: 'rescue' },
+  /* parties: every N levels, a level with its own cast and nobody else: critters with tier "party" and this party's id.
+     { id, every, size, place, title, hash, say: {name, art, line} } */
+  parties: [],
+  /* album: a page of everyone, filled in as the player finds them. first and last: note popups (see notes) for the last one found */
+  /* groups (optional): sections of the page, in order, [{ id, title }]. A critter with group: 'x' goes under id 'x', the rest under the
+     section without an id. Everyone is in alphabetical order inside a section. */
+  album: { enabled: false, button: 'Album', title: 'Family album', text: '{n} of {all} found', unknown: '???', groups: [], foot: '' /* a line under the last picture */, done: null,
+    /* parade (optional): everyone in the game marches past while two hosts call it from a desk. { title, hash, replay, skip, end,
+       desk: [{name, art}, {name, art}], script: [{name, line, at}] }. at is the drawing id of a critter, or a party's id: that line
+       is said as they go by. The first at leads the march and the last one closes it, stopping in the middle. */
+    parade: null },
+  /* chase: rarely, after a win, somebody gets loose. Tap them often enough before they are gone for good.
+     catches out of tries. up: how long
+     they show, in milliseconds, at first and at the end. fake: how often they sit still, wait for the tap, and bolt. gift: what a catch is worth. taunts are said between hops. */
+  chase: { enabled: false, name: '', art: '', places: [], chance: 0.1, catches: 6, tries: 11, up: [740, 400], fake: 0.4, size: 88, hash: 'chase', title: '', text: '', button: 'Go!', skip: 'Not now', taunts: [],
+    caughtTitle: 'Got them!', caught: '', escapedTitle: 'Gone!', escaped: '', gift: null },
+  /* takeover: very rarely someone barges across the screen in the middle of a round, shouts a line and leaves.
+     who: [{ name, art, lines }] for more than one of them, picked at random */
+  takeover: { enabled: false, name: '', art: '', chance: 0.04, hash: 'takeover', lines: [], who: [] },
   /* turn: the screen that covers the game while a phone is held sideways. No art means the host. */
   turn: { art: '', title: 'Turn me back!', text: 'This game only plays standing up.' }
 };
@@ -233,8 +265,8 @@ function cleanSave(o) {
   out.cur = isObj(c) && Array.isArray(c.cells) && c.kind === 'level' && num(c.idx, -1) >= 0 ? c : null;
   if (o.mode !== 'light' && o.mode !== 'dark') delete out.mode;
   if (!isObj(o.said)) delete out.said;
-  if (!isObj(o.seen)) delete out.seen;
-  out.hot = Math.max(0, Math.round(num(o.hot, 0)));
+  if (!isObj(o.seen)) delete out.seen; if (!isObj(o.met)) delete out.met; if (!isObj(o.opened)) delete out.opened;
+  out.hot = Math.max(0, Math.round(num(o.hot, 0))); out.gift = Math.max(0, Math.round(num(o.gift, 0))); out.rescues = Math.max(0, Math.round(num(o.rescues, 0)));
   return out;
 }
 function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -330,7 +362,9 @@ C.cats.forEach(function (c) { if (c.image) { var im = new Image(); im.src = c.im
 /* places (optional): levels take them in turn, each with its own background scenes from CRITTERS.scenes */
 var PLACES = C.places || [];
 function roundNo(kind, id) { return kind === 'level' ? id : dayNumber(id); }
-function placeFor(kind, id) { return PLACES.length ? PLACES[roundNo(kind, id) % PLACES.length] : null; }
+/* the party on this level, if any */
+function partyFor(kind, id) { return kind === 'level' ? C.parties.filter(function (p) { return p.every > 0 && (id + 1) % p.every === 0; })[0] : null; }
+function placeFor(kind, id) { var y = partyFor(kind, id), at = y && PLACES.filter(function (p) { return p.id === y.place; })[0]; if (at) return at; return PLACES.length ? PLACES[roundNo(kind, id) % PLACES.length] : null; }
 function inPlace(x) { return !x.places || !G || !G.place || x.places.indexOf(G.place) >= 0; }
 function seededShuffle(a, sig) {
   var r = Engine.rng(Engine.hashString(C.seed + '|' + sig)), i, j, t;
@@ -343,8 +377,9 @@ function seededShuffle(a, sig) {
 var TIERS = ['fave', 'good', 'rare'];
 function mixFor(n) { var m = C.casting.mix || {}; while (n > 0 && !m[n]) n--; return m[n] || [0, 0, 0]; }
 function castDeal(kind, id, n) {
-  var place = placeFor(kind, id), pid = place ? place.id : '', out = [], here = [], i, j;
-  C.cats.forEach(function (c, k) { if (!pid || !c.places || c.places.indexOf(pid) >= 0) here.push(k); });
+  var place = placeFor(kind, id), pid = place ? place.id : '', out = [], here = [], i, j, y = partyFor(kind, id);
+  if (y) { C.cats.forEach(function (c, k) { if (c.tier === 'party' && c.party === y.id) out.push(k); }); return seededShuffle(out, 'seat|' + kind + '|' + id); }
+  C.cats.forEach(function (c, k) { if (c.tier !== 'party') if (!pid || !c.places || c.places.indexOf(pid) >= 0) here.push(k); });
   here.forEach(function (k) { if (C.cats[k].tier === 'always' && out.length < n) out.push(k); });
   TIERS.forEach(function (tier, t) {
     var deck = seededShuffle(here.filter(function (k) { return C.cats[k].tier === tier; }), 'deck|' + pid + '|' + tier);
@@ -359,7 +394,7 @@ function castDeal(kind, id, n) {
 }
 /* a critter's own lines take turns: every line is heard once before any comes back */
 function nextLine(c) {
-  var key = c.art || c.name, n = c.lines.length;
+  var key = c.linesKey || c.art || c.name, n = c.lines.length;   /* linesKey: critters who share one list of lines */
   S.said = S.said || {};
   var at = S.said[key] || 0; S.said[key] = at + 1; persist();
   var order = []; for (var i = 0; i < n; i++) order.push(i);
@@ -385,7 +420,7 @@ function placeSay(i, starter) {
   var n = G.puz.n, c = catForRegion(G.puz.reg[Math.floor(i / n)][i % n]), all = C.casting.enabled && C.casting.everyoneSpeaks;
   if (!c.lines || !c.lines.length) return false;
   if (all && (c.tier === 'always' || starter)) return !(starter && c.tier === 'always') && sayCritter(c);
-  var quiet = Math.random() > (C.casting.placeChance == null ? 1 : C.casting.placeChance);
+  var quiet = c.tier !== 'party' && Math.random() > (C.casting.placeChance == null ? 1 : C.casting.placeChance);
   if (!all) return !quiet && sayCritter(c);
   var last = Array.prototype.filter.call(G.cells, function (v) { return v === 2; }).length === n;   /* the win popup is about to cover the bubble */
   if (!quiet && !last) return sayCritter(c);
@@ -409,6 +444,7 @@ function owedSay(mood) {
 /* a critter that was on the board from the start says hi once the host has had a word */
 function starterSay(i) {
   var game = G;
+  meet(catForRegion(G.puz.reg[Math.floor(i / G.puz.n)][i % G.puz.n]));
   /* a guest who was already on the board is owed a turn until it has spoken */
   if (C.casting.enabled && C.casting.everyoneSpeaks) { var c = catForRegion(G.puz.reg[Math.floor(i / G.puz.n)][i % G.puz.n]); if (c.tier !== 'always' && c.lines && c.lines.length) (G.owed = G.owed || {})[catKey(c)] = 1; }
   setTimeout(function () { if (G === game && current === 'game' && !G.over && !G.hold) placeSay(i, true); }, 2600);
@@ -417,7 +453,7 @@ function starterSay(i) {
    if there is neither, the hosts have it. */
 function silentWin() {
   var left = Object.keys(G.owed || {}).map(catByKey).filter(Boolean), pick = [];
-  ['rare', 'good'].forEach(function (tier) { if (!pick.length) pick = left.filter(function (c) { return c.tier === tier; }); });
+  ['party', 'rare', 'good'].forEach(function (tier) { if (!pick.length) pick = left.filter(function (c) { return c.tier === tier; }); });
   if (!pick.length) return null;
   var c = pick[Math.floor(Math.random() * pick.length)], w = c.winLines || [], sp = critterSpeaker(c), k = Math.floor(Math.random() * (w.length + 1));
   if (w[k]) sp.t = w[k];
@@ -457,7 +493,7 @@ function paintScene(kind, id) {
   var el = $('#scene'), place = placeFor(kind, id), list = place && place.scenes, h = '';
   if (list && list.length && CR.scenes) {
     var sid = list[Math.floor(roundNo(kind, id) / PLACES.length) % list.length], f = CR.scenes[sid], lab = C.sceneLabels[sid];
-    try { if (f) h = f(); } catch (e) { console.error(e); }
+    try { if (f) h = f(darkOn); } catch (e) { console.error(e); }
     if (h && lab) h += '<div class="scenelabel">' + esc(lab) + '</div>';
   }
   el.innerHTML = h;
@@ -703,6 +739,7 @@ function showSay(sp, kind, mood) {
   av.innerHTML = '<div class="face">' + sp.face() + '</div>' + nameTag(sp);
   bump(av, mood === 'bad' ? 'wobble' : 'talk');
   lastAct = Date.now();
+  fitScene();   /* a longer line moves the board */
 }
 /* home screen: big animated cartoon Rue. Tapping her gives a new line and, every other tap, a real photo. */
 function heroSay(fromTap) {
@@ -771,16 +808,19 @@ function getPuzzle(key, size, o, fresh) {
 }
 function levelCfg(i) {
   /* past the written levels the game makes more forever: 9x9 and 10x10 */
-  return merge({ size: i % 2 === 0 ? 10 : 9, starter: false, maxTier: 4, title: 'Level ' + (i + 1), message: '', image: '' }, C.levels[i] || {});
+  var y = partyFor('level', i);
+  return merge(merge({ size: i % 2 === 0 ? 10 : 9, starter: false, maxTier: 4, title: 'Level ' + (i + 1), message: '', image: '' }, C.levels[i] || {}), y ? { size: y.size, starter: false, title: y.title } : {});
 }
 
 /* ================= screens ================= */
 var current = 'home';
 function show(id) {
-  ['home', 'levels', 'game', 'finale', 'about'].forEach(function (s) { $('#' + s).classList.toggle('active', s === id); });
+  ['home', 'levels', 'game', 'finale', 'about', 'album'].forEach(function (s) { $('#' + s).classList.toggle('active', s === id); });
   var from = current; current = id;
   if (id === 'home') renderHome();
+  if (id === 'album') renderAlbum();
   if (id === 'levels') { renderLevels(); scrollLevels(from === 'game' && G && G.kind === 'level' ? G.id : firstOpen()); }
+  if (id !== 'game') previewing = false;
   if (id === 'home') { applyUpdate(); maybeNote(); }
 }
 
@@ -822,6 +862,7 @@ function renderHome() {
   $('#btnPlay').textContent = C.text.play;
   $('#btnHelpHome').textContent = '? ' + (C.text.helpShort || C.text.help);
   $('#btnSettingsHome').textContent = '⚙ ' + C.text.settings;
+  $('#btnAlbumHome').textContent = C.album.button; $('#btnAlbumHome').classList.toggle('hidden', !C.album.enabled); $('.homelinks').classList.toggle('four', !!C.album.enabled);
   paintHome();
 }
 /* the parts of the home screen that depend on the day and the saved game. Also redrawn when the app comes back to the front. */
@@ -852,7 +893,7 @@ function firstOpen() { var i = 0; while (S.done[i]) i++; return i; }
 function savedFor(i) { return S.cur && S.cur.idx === i ? S.cur : null; }
 function savedDay(date) { return S.curDay && S.curDay.date === date ? S.curDay : null; }
 function toContinue() { return S.cur || savedDay(dateKey()); }
-function setSlot(kind, v) { S[kind === 'daily' ? 'curDay' : 'cur'] = v; }
+function setSlot(kind, v) { if (!previewing) S[kind === 'daily' ? 'curDay' : 'cur'] = v; }
 function levelTotal() {
   var mx = lastDone();
   var t = Math.max(C.levels.length, mx + 1 + 1 + 8);
@@ -868,9 +909,9 @@ function renderLevels() {
       (un ? (i + 1) : '🔒') + '<small>' + stars + '</small></button>';
   }
   g.innerHTML = h;
-  /* the button for the last milestone the player reached */
+  /* a milestone that was reached but never opened, the latest first. Once opened it is gone. */
   var fb = $('#btnFinale'), top = 0, fd = null;
-  for (var m = lastDone() + 1; m > 0 && !top; m--) if (S.done[m - 1] && (fd = finaleDef(m))) top = m;
+  for (var m = lastDone() + 1; m > 0 && !top; m--) if (S.done[m - 1] && !(S.opened || {})[m] && (fd = finaleDef(m))) top = m;
   fb.textContent = (fd && fd.buttonLabel) || C.finale.buttonLabel;
   fb.classList.toggle('hidden', !top);
   fb.dataset.n = top;
@@ -958,6 +999,7 @@ function fits(save, puz) {
   return save.cells.every(function (v, i) { return v !== 2 || puz.sol[Math.floor(i / n)] === i % n; });
 }
 function tipText() { return C.text.tipDouble.replace('{mark}', C.icons.mark); }
+var previewing = false;   /* a level opened with a test hash: nothing about it is saved */
 function newGame(kind, id, puz, title, restore) {
   if (restore && !fits(restore, puz)) { restore = null; setSlot(kind, null); }
   clearTimeout(banterT); sw = null; saveWarned = false;   /* nothing from the last round carries over */
@@ -965,7 +1007,7 @@ function newGame(kind, id, puz, title, restore) {
   var lv = kind === 'level' ? levelCfg(id) : null;
   if (lv && lv.starter && puz.starter) { var si = puz.starter.r * n + puz.starter.c; cells[si] = 2; locked[si] = 1; }
   G = {
-    kind: kind, id: id, puz: puz, title: title, cells: cells, locked: locked, history: [],
+    preview: previewing, kind: kind, id: id, puz: puz, title: title, cells: cells, locked: locked, history: [],
     lives: C.rules.lives, hints: Math.min(capHints(), baseHints() + (S.bank || 0)), hintsUsed: 0, mistakes: 0,
     elapsed: 0, t0: Date.now(), running: false, over: false, pendingTap: {}, combo: 0, ollie: -1, pz: puzId(puz)
   };
@@ -1003,7 +1045,9 @@ function newGame(kind, id, puz, title, restore) {
   lastAct = Date.now();
   G.combo = 0;
   fitScene();
-  say(restore ? 'back' : (kind === 'daily' ? 'daily' : 'start'), undefined, undefined, !restore && kind === 'level' && id === 0);
+  var fest = !restore && hostOn && (partyFor(kind, id) || {}).say;
+  if (fest) { showSay({ name: fest.name, t: fest.line, voice: fest.art, isRue: fest.art === HOST_ART, face: function () { return art(fest.art, true); } }, 'start', ''); G.hold = Date.now() + 4000; }
+  else say(restore ? 'back' : (kind === 'daily' ? 'daily' : 'start'), undefined, undefined, !restore && kind === 'level' && id === 0);
   if (!restore && lv && lv.starter && puz.starter) starterSay(puz.starter.r * n + puz.starter.c);
   saveCur();
   planTakeover();
@@ -1015,7 +1059,7 @@ function ollieSay() {
   bump($('#hostAv'), 'wobble'); meow(H.name); lastAct = Date.now();
 }
 function saveCur() {
-  if (!G) return;   /* nothing loaded yet: leave the saved game alone */
+  if (!G || G.preview) return;   /* nothing loaded yet, or only a look: leave the saved game alone */
   if (G.over) { setSlot(G.kind, null); persist(); return; }
   setSlot(G.kind, { pz: G.pz, kind: G.kind, idx: G.kind === 'level' ? G.id : undefined, date: G.kind === 'daily' ? G.id : undefined,
     cells: Array.prototype.slice.call(G.cells), lives: G.lives, hints: G.hints, hintsUsed: G.hintsUsed, mistakes: G.mistakes, elapsed: elapsed(), credit: G.credit, ollie: G.ollie, owed: G.owed });
@@ -1139,8 +1183,12 @@ function updateStatus() {
     lv.innerHTML = h;
   } else lv.innerHTML = '';
 }
+function hintsLeft() { return G.hints + (S.gift || 0); }
 function updateHintBadge() {
-   var b = $('#hintBadge'); if (b) { b.textContent = G.hints; b.style.display = G.hints > 0 ? '' : 'none'; } $('#btnHint').style.opacity = G.hints > 0 ? 1 : .5; }
+  var b = $('#hintBadge'), n = hintsLeft();
+  if (b) { b.textContent = n; b.style.display = n > 0 ? '' : 'none'; }
+  $('#btnHint').style.opacity = n > 0 ? 1 : .5;
+}
 
 function applyWrong() {
   if (!G.wrong) { G.wrong = []; for (var i = 0; i < G.cells.length; i++) if (G.cells[i] === 4) G.wrong.push(i); }
@@ -1211,6 +1259,7 @@ function tryCat(i, free) {
     if (free) anim(i, 'flash');
     saveCur();
     if (first && !placeSay(i) && !free) say('place', 'ok', 0.4);
+    if (first) meet(catForRegion(G.puz.reg[Math.floor(i / G.puz.n)][i % G.puz.n]));
     if (first && G.owed) saveCur();
     if (ollieNow) ollieSay();
     checkWin();
@@ -1223,7 +1272,7 @@ function tryCat(i, free) {
   }
 }
 function useHint() {
-  if (!G || G.over || G.hints <= 0) return;
+  if (!G || G.over || hintsLeft() <= 0) return;
   actx();
   var n = G.puz.n, has = {}, i;
   for (i = 0; i < G.cells.length; i++) if (G.cells[i] === 2) has[G.puz.reg[Math.floor(i / n)][i % n]] = 1;
@@ -1231,8 +1280,9 @@ function useHint() {
   for (var g = 0; g < n; g++) if (!has[g] && G.puz.sizes[g] < bs) { bs = G.puz.sizes[g]; best = g; }
   if (best < 0) return;
   for (var r = 0; r < n; r++) if (G.puz.reg[r][G.puz.sol[r]] === best) { i = r * n + G.puz.sol[r]; break; }
-  if (G.hints > baseHints()) { S.bank = Math.max(0, (S.bank || 0) - 1); persist(); }
-  G.hints--; G.hintsUsed++; updateHintBadge(); sfx.hint();
+  if (G.hints <= 0) { if (!previewing) { S.gift--; persist(); } }   /* a present, once the round's own hints are gone */
+  else { if (G.hints > baseHints()) { S.bank = Math.max(0, (S.bank || 0) - 1); persist(); } G.hints--; }
+  G.hintsUsed++; updateHintBadge(); sfx.hint();
   say('hint');
   tryCat(i, true);
 }
@@ -1247,13 +1297,17 @@ function stars() { return Math.max(1, 3 - (G.mistakes > 0 ? 1 : 0) - (G.hintsUse
 function win() {
   pauseTimer(); G.over = true;
   var t = Math.round(elapsed()), st = stars(), msg = '', img = '', isLast = false, nextLabel = '';
+  streakWon = 0; rescueWon = paradeWon = chaseWon = false;
+  if (G.preview) { isLast = !!finaleDef(G.id + 1); nextLabel = isLast ? C.finale.buttonLabel : 'OK'; }
+  else {
   S.bank = Math.min(capHints() - baseHints(), S.bank + (st === 3 ? 1 : 0)); persist();   /* spent hints already came out of the bank */
   var cat = C.cats[(G.kind === 'level' ? G.id : dayNumber(G.id)) % C.cats.length];
   if (G.kind === 'level') {
     var lv = levelCfg(G.id); msg = lv.message; img = lv.image;
     var prev = S.done[G.id];
     if (!prev || st > prev.stars || (st === prev.stars && t < prev.t)) S.done[G.id] = { t: t, stars: Math.max(st, prev ? prev.stars : 0) };
-    isLast = !!finaleDef(G.id + 1);
+    if (!prev && C.rescue.every > 0 && (G.id + 1) % C.rescue.every === 0) { rescueWon = true; S.rescues++; }
+    isLast = !!finaleDef(G.id + 1) && !(S.opened || {})[G.id + 1];   /* a present is only a present once */
     nextLabel = isLast ? (finaleDef(G.id + 1).buttonLabel || C.finale.buttonLabel) : C.text.next;
   } else {
     var ms = C.daily.messages && C.daily.messages.length ? C.daily.messages : [''];
@@ -1261,14 +1315,16 @@ function win() {
     streakWon = S.daily[G.id] ? 0 : 1;
     S.daily[G.id] = { t: t, stars: st };
     var run = streak(); streakWon = streakWon && C.streak.every > 0 && run > 0 && run % C.streak.every === 0 ? run : 0;
+    if (streakWon) giveGift(streakGift(run));
   }
   S.hot = st === 3 ? (S.hot || 0) + 1 : 0;
-  var march = C.parade.every > 0 && S.hot > 0 && S.hot % C.parade.every === 0;
-  if (FORCE && FORCE === String(C.parade.hash).toLowerCase()) { march = true; S.hot = C.parade.every || 10; FORCE = ''; }
+  chaseWon = chaseDue();
+  paradeWon = C.parade.every > 0 && S.hot > 0 && S.hot % C.parade.every === 0;
   setSlot(G.kind, null); persist(); backup();
+  }
   var starsH = '';
   for (var sk = 0; sk < 3; sk++) starsH += '<span class="st' + (sk < st ? '' : ' off') + '" style="--d:' + (0.45 + sk * 0.35) + 's">★</span>';
-  var wt = march ? C.parade.title.replace('{n}', S.hot) : (C.text.winTitles && C.text.winTitles[st - 1]) || C.text.winTitle;
+  var wt = (C.text.winTitles && C.text.winTitles[st - 1]) || C.text.winTitle;
   var h = '<h2>' + esc(wt) + '</h2><div class="stars">' + starsH + '</div>';
   if (img) h += '<img class="winpic" src="' + esc(img) + '" alt="">';
   if (msg) h += '<p>' + swrap(msg) + '</p>';
@@ -1290,7 +1346,7 @@ function win() {
   var game = G;
   setTimeout(function () {
     if (G !== game || current !== 'game') return;   /* the player moved on */
-    openOv('ovWin'); confetti('win'); bindWin(isLast); if (winWho) meow(winWho); if (march) parade();
+    openOv('ovWin'); confetti('win'); bindWin(isLast); if (winWho) meow(winWho);
     for (var dk = 0; dk < st; dk++) setTimeout((function (q) { return function () { sfx.ding(q); }; })(dk), 560 + dk * 350);
   }, 2200);  /* long enough to read the host's reaction to the last square */
   if (G.kind === 'level') {
@@ -1300,52 +1356,86 @@ function win() {
 }
 function bindWin(isLast) {
   var nx = $('#winNext'), lv = $('#winLevels'), hm = $('#winHome'), rd = $('#winRedo');
-  if (rd) rd.onclick = function () { var id = G.id; closeOv('ovWin'); startLevel(id); };
+  /* presents and parades come between the popup and wherever the player goes next */
+  if (rd) rd.onclick = function () { var id = G.id; closeOv('ovWin'); celebrate(true, function () { startLevel(id); }); };
   if (nx) nx.onclick = function () {
-    closeOv('ovWin');
-    if (isLast) { openFinale(G.id + 1, true); return; }
-    startLevel(G.id + 1);
+    var id = G.id, look = G.preview; closeOv('ovWin');
+    if (isLast) { celebrate(false, function () { openFinale(id + 1, !look); }); return; }
+    celebrate(true, function () { if (look) show('home'); else startLevel(id + 1); });
   };
-  if (lv) lv.onclick = function () { closeOv('ovWin'); show('levels'); };
-  if (hm) hm.onclick = function () { closeOv('ovWin'); var run = streakWon; streakWon = 0; if (run) streakNote(run); show('home'); };
+  if (lv) lv.onclick = function () { closeOv('ovWin'); celebrate(true, function () { show('levels'); }); };
+  if (hm) hm.onclick = function () { closeOv('ovWin'); celebrate(true, function () { show('home'); }); };
 }
 function lose() {
-  pauseTimer(); G.over = true; S.hot = 0; setSlot(G.kind, null); persist(); sfx.lose();
+  pauseTimer(); G.over = true; if (!previewing) S.hot = 0; setSlot(G.kind, null); persist(); sfx.lose();
   $('#loseSheet').innerHTML = '<h2>' + esc(C.text.loseTitle) + '</h2>' + (hostOn ? (function () { var sl = rareSpeaker('lose') || eggRoll() || speak('lose'); loseWho = sl && (sl.voice || sl.name); return sl ? '<div class="catpic wobble" style="width:120px;height:120px">' + sl.face() + '</div><div style="margin:2px 0 8px">' + nameTag(sl) + '</div><div class="bubble up">' + swrap(sl.t) + '</div>' : ''; })() : '') + (C.text.loseText ? '<p>' + esc(C.text.loseText) + '</p>' : '') +
-    '<button class="btn" id="loseRetry">' + esc(C.text.retry) + '</button><button class="btn alt" id="loseBack">' + esc(C.text.backToLevels) + '</button>';
+    '<div class="loserow"><button class="btn" id="loseRetry">' + esc(C.text.retry) + '</button>' + (S.rescues > 0 && C.rescue.every > 0 ? '<button class="btn sky" id="loseRescue">' + esc(C.rescue.icon + ' ' + C.rescue.label) + '<span class="badge">' + S.rescues + '</span></button>' : '') + '</div><button class="btn alt" id="loseBack">' + esc(C.text.backToLevels) + '</button>';
   var game = G;
   setTimeout(function () {
     if (G !== game || current !== 'game') return;
     openOv('ovLose'); if (loseWho) meow(loseWho, true);
     $('#loseRetry').onclick = function () { closeOv('ovLose'); restartCurrent(); };
+    if ($('#loseRescue')) $('#loseRescue').onclick = useRescue;
     $('#loseBack').onclick = function () { closeOv('ovLose'); show(G.kind === 'level' ? 'levels' : 'home'); };
   }, 350);
+}
+/* one life back, and the round goes on from where it stopped. The slips still count against the stars. */
+function useRescue() {
+  if (!G || !G.over || !(S.rescues > 0)) return;
+  if (!previewing) S.rescues--;
+  G.over = false; G.lives = 1; G.history = []; G.pendingTap = {};
+  closeOv('ovLose'); updateStatus(); saveCur(); persist(); backup(); sfx.hint(); frameFx('pulse');
+  var u = C.rescue.used, p = u[Math.floor(Math.random() * u.length)];
+  if (hostOn && p) { showSay({ name: p.name, t: p.line, voice: p.art, isRue: p.art === HOST_ART, face: function () { return art(p.art, true); } }, 'back', 'ok'); G.hold = Date.now() + 4000; meow(p.art); }
 }
 function restartCurrent() {
   if (G.kind === 'level') startLevel(G.id); else startDaily(G.id);
 }
 /* confetti(inFinale, count): falling icons. inFinale is true on a milestone screen, 'win' on the win popup, 'note' on a note. */
-function confetti(inFinale, count) {
-  var set = C.icons.confetti && C.icons.confetti.length ? C.icons.confetti : ['✨'];
+function confetti(inFinale, count, pieces) {
+  var set = pieces && pieces.length ? pieces : C.icons.confetti && C.icons.confetti.length ? C.icons.confetti : ['✨'];
   for (var i = 0; i < (count || 30); i++) {
     var s = document.createElement('span');
     s.className = 'confetti' + (inFinale ? ' fin' : ''); s.textContent = set[i % set.length];
     s.style.left = (Math.random() * 100) + 'vw';
     s.style.animationDuration = (2 + Math.random() * 2.2) + 's';
     s.style.animationDelay = (Math.random() * .6) + 's';
-    (inFinale === true ? $('#finale') : inFinale === 'win' ? $('#ovWin') : inFinale === 'note' ? $('#ovNote') : document.body).appendChild(s);
+    (inFinale === true ? $('#finale') : inFinale === 'win' ? $('#ovWin') : inFinale === 'note' ? $('#ovNote') : inFinale === 'parade' ? $('#ovParade') : document.body).appendChild(s);
     setTimeout((function (x) { return function () { x.remove(); }; })(s), 5200);
   }
 }
 
 /* ================= special events: notes, streaks, the parade, the takeover ================= */
-var noteOpen = null, streakWon = 0;
-function openNote(d, n, done) {
+var noteOpen = null, streakWon = 0, rescueWon = false, paradeWon = false, chaseWon = false;
+function streakGift(n) { var g = C.streak.gifts || []; return g.length ? g[(n / C.streak.every - 1) % g.length] : null; }
+function giveGift(g) { if (!g) return; S.gift = (S.gift || 0) + (g.hints || 0); S.rescues = (S.rescues || 0) + (g.rescues || 0); }
+function giftHtml(g) {
+  if (!g) return '';
+  var a = []; if (g.hints) a.push('+' + g.hints + ' hint' + (g.hints > 1 ? 's' : '') + ' ' + C.icons.hint); if (g.rescues) a.push('+' + g.rescues + ' rescue' + (g.rescues > 1 ? 's' : '') + ' ' + C.rescue.icon);
+  return '<div class="gift">' + a.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+}
+/* what is due after a win, one thing at a time, then next(). all = false leaves the rescue for after the milestone screen. */
+function celebrate(all, next) {
+  if (paradeWon) { paradeWon = false; openParade(S.hot, function () { celebrate(all, next); }); return; }
+  if (chaseWon) { chaseWon = false; openChase(function () { celebrate(all, next); }); return; }
+  if (all && S.albumDue) { albumEnd(function () { celebrate(all, next); }); return; }
+  if (all && rescueWon) { rescueWon = false; rescueNote(function () { celebrate(all, next); }); return; }
+  if (all && streakWon) { var n = streakWon; streakWon = 0; openNote(C.streak, n, null, streakGift(n), function () { celebrate(all, next); }); sfx.win(); return; }
+  next();
+}
+/* only the popup: the win has already counted the rescue, and a look with the test hash gives nothing */
+function rescueNote(after) {
+  var F = C.rescue.from, k = (S.said = S.said || {}).rescue || 0, p = F[k % F.length] || {}; S.said.rescue = k + 1; persist();
+  openNote({ title: C.rescue.title, art: p.art || HOST_ART, name: p.name, text: p.line || '', button: C.rescue.button }, 0, null, { rescues: 1 }, after); sfx.win();
+}
+/* done runs before the note closes (to save that it was seen), after runs once it has closed */
+function openNote(d, n, done, gift, after) {
   var put = function (t) { if (Array.isArray(t)) t = t.length ? t[(n ? n / (C.streak.every || 1) - 1 : 0) % t.length] || t[0] : ''; return String(t || '').replace(/\{n\}/g, n || ''); };
-  $('#noteSheet').innerHTML = '<h2>' + esc(put(d.title)) + '</h2>' + (d.art ? '<div class="notepic">' + art(d.art, true) + '</div>' : '') + (d.name ? '<span class="nm">' + esc(d.name) + '</span>' : '') +
-    '<div class="bubble up">' + swrap(put(d.text)) + '</div><button class="btn" id="noteOk">' + esc(d.button || 'OK') + '</button>';
-  noteOpen = d; openOv('ovNote'); confetti('note');
-  $('#noteOk').onclick = function () { noteOpen = null; if (done) done(); closeOv('ovNote'); sfx.win(); cannons(); applyUpdate(); };
+  $('#noteSheet').innerHTML = '<h2>' + esc(put(d.title)) + '</h2>' + (d.art ? '<div class="notepic">' + art(put(d.art), true) + '</div>' : '') + (d.photo ? '<div class="snapshot"><img src="' + esc(d.photo) + '" alt="" draggable="false"></div>' : '') + (d.name ? '<span class="nm">' + esc(put(d.name)) + '</span>' : '') +
+    (d.photo ? '<div class="letter">' + String(d.text || '').split('\n').map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '<div class="bubble up">' + swrap(put(d.text)) + '</div>') + giftHtml(gift || d.gift) + '<button class="btn" id="noteOk">' + esc(d.button || 'OK') + '</button>';
+  noteOpen = d; openOv('ovNote'); confetti('note', 0, d.pieces);
+  if (d.pieces) { var fall = setInterval(function () { if (noteOpen !== d) { clearInterval(fall); return; } if (!document.hidden && !resting) confetti('note', 9, d.pieces); }, 800); }
+  $('#noteOk').onclick = function () { noteOpen = null; if (done) done(); closeOv('ovNote'); sfx.win(); cannons(); if (d.then) openNote(d.then, 0, null, null, after); else if (after) after(); else applyUpdate(); };
 }
 function mothersDay(d) { return d.getMonth() === 4 && d.getDay() === 0 && d.getDate() > 7 && d.getDate() < 15; }   /* the second Sunday of May */
 function noteSeen(d) { return d.id + (d.on ? '-' + new Date().getFullYear() : ''); }
@@ -1357,21 +1447,251 @@ function noteDue(d) {
 /* a note waits for the home screen, and counts as seen once its button is tapped */
 function maybeNote() {
   if (current !== 'home' || noteOpen || document.querySelector('.overlay.active')) return;
+  if (S.albumDue) { albumEnd(function () { maybeNote(); }); return; }
   var d = (C.notes || []).filter(noteDue)[0]; if (!d) return;
-  openNote(d, 0, function () { (S.seen = S.seen || {})[noteSeen(d)] = 1; persist(); backup(); });
+  openNote(d, 0, function () { (S.seen = S.seen || {})[noteSeen(d)] = 1; giveGift(d.gift); persist(); backup(); });
 }
-function streakNote(n) { openNote(C.streak, n); sfx.win(); }
-/* the critters march across the bottom of the screen. Taps go through them. */
-function parade() {
-  var list = seededShuffle(C.cats.slice(), 'parade|' + S.hot).slice(0, 14), el = $('#parade');
-  el.innerHTML = '<div class="track">' + list.map(function (c, i) { return '<span style="--i:' + i + '">' + catHtml(c) + '</span>'; }).join('') + '</div>';
-  el.classList.add('on');
-  setTimeout(function () { el.classList.remove('on'); el.innerHTML = ''; }, 11000);
+/* the parade: a screen of its own. Two rows of critters march past, the leader in front. */
+function openParade(n, after) {
+  var P = C.parade, crowd = seededShuffle(C.cats.filter(function (c) { return c.art !== P.lead && c.tier !== 'party'; }).map(catHtml).concat((P.extra || []).map(function (a) { return art(a, true); })), 'parade|' + n).slice(0, 24), one = crowd.length < 11, props = ['\uD83E\uDD41', '\uD83C\uDFBA', '\uD83C\uDF88', '\uD83C\uDF8A'];
+  var face = function (h, i, c) { return '<span class="' + (c || '') + '" style="--i:' + i + '">' + h + '</span>'; };
+  if (P.last) crowd.push(art(P.last, true));
+  var row = function (list, lead) { return '<div class="lane' + (one ? ' solo' : '') + '"><div class="track">' + (lead ? face(art(P.lead || HOST_ART, true), 0, 'lead') + face('\uD83E\uDD41', 1, 'prop') : '') + list.map(function (c, i) { return face(c, i) + (i % 3 === 2 ? face(props[(i / 3 | 0) % 4], i, 'prop') : ''); }).join('') + '</div></div>'; };
+  var t = P.title.replace('{n}', n), h = '', flags = '';
+  t.split(' ').forEach(function (w) { h += '<b>' + w.split('').map(function (ch) { return '<span style="--c:' + candy(h.length + ch.charCodeAt(0)) + '">' + esc(ch) + '</span>'; }).join('') + '</b> '; });
+  for (var i = 0; i < 11; i++) flags += '<path d="M' + (i * 40 - 16) + ' ' + (10 + Math.sin(i / 10 * Math.PI) * 26) + ' h32 l-16 34 z" fill="' + candy(i) + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
+  $('#ovParade').innerHTML = '<svg class="flags" viewBox="0 0 400 76" preserveAspectRatio="none" aria-hidden="true">' + flags + '</svg><h2>' + h + '</h2><div class="cheer">' + swrap(P.text) + '</div>' + (one ? row(crowd, true) : row(crowd.slice(0, 11), true) + row(crowd.slice(11))) + '<button class="btn" id="paradeOk">' + esc(P.button) + '</button>';
+  openOv('ovParade'); sfx.win(); cannons(); meow(P.lead || H.name);
+  var beat = 0, drum = setInterval(function () { if (!$('#ovParade').classList.contains('active') || ++beat > 24) { clearInterval(drum); return; } blip(beat % 4 ? 180 : 120, 70, .09, 'triangle', .16); if (beat % 4 === 0) confetti('parade', 10); }, 420);
+  $('#paradeOk').onclick = function () { closeOv('ovParade'); $('#ovParade').innerHTML = ''; if (after) after(); };
+}
+/* ---------- the album ---------- */
+function meet(c) {
+  if (!C.album.enabled || previewing || !c || c === OLLIE) return;
+  var k = catKey(c), was = albumCount(); S.met = S.met || {}; S.met[k] = (S.met[k] || 0) + 1; persist();
+  if ((C.album.done || C.album.parade) && was < C.cats.length && albumCount() === C.cats.length) S.albumDue = 1;
+}
+/* everybody has been found: the parade first, then the note with its gift */
+function albumEnd(after) {
+  var A = C.album, d = A.done, last = function () {
+    if (!d) { delete S.albumDue; persist(); if (after) after(); return; }
+    openNote(d, C.cats.length, function () { delete S.albumDue; giveGift(d.gift); persist(); backup(); }, null, after);
+  };
+  if (A.parade) openGrand(last); else last();
+}
+function albumCount() { var m = S.met || {}; return C.cats.filter(function (c) { return m[catKey(c)]; }).length; }
+function renderAlbum() {
+  var m = S.met || {}, groups = C.album.groups || [], n = 0, order = C.cats.map(function (c, k) { return k; }).sort(function (a, b) { return (groups.length ? 0 : (C.cats[a].tier === 'party') - (C.cats[b].tier === 'party')) || C.cats[a].name.localeCompare(C.cats[b].name); });
+  $('#albumTitle').textContent = C.album.title;
+  $('#albumSub').textContent = C.album.text.replace('{n}', albumCount()).replace('{all}', C.cats.length);
+  $('#btnGrand').textContent = (C.album.parade || {}).replay || ''; $('#btnGrand').classList.toggle('hidden', !C.album.parade || albumCount() < C.cats.length);
+  $('#btnShow').textContent = seenShow() ? seenShow().show.replay : ''; $('#btnShow').classList.toggle('hidden', !seenShow());
+  function snap(k) {
+    var c = C.cats[k], on = m[catKey(c)];
+    return '<button class="snap' + (on ? '' : ' unmet') + '" data-k="' + k + '" style="--r:' + [-2.5, 1.5, -1, 2.5][n++ % 4] + 'deg"><span class="ph">' + catHtml(c) + '</span><span class="cp">' + esc(on ? c.name : C.album.unknown) + '</span></button>';
+  }
+  function known(id) { return groups.some(function (g) { return g.id === id; }); }
+  $('#albumGrid').innerHTML = groups.length ? groups.map(function (g) {
+    return '<h3>' + esc(g.title) + '</h3>' + order.filter(function (k) { var id = C.cats[k].group; return g.id ? id === g.id : !id || !known(id); }).map(snap).join('');
+  }).join('') : order.map(snap).join('');
+  if (C.album.foot) $('#albumGrid').insertAdjacentHTML('beforeend', '<p class="foot">' + swrap(C.album.foot) + '</p>');
+}
+function openSnap(c) {
+  var n = (S.met || {})[catKey(c)] || 0, homes = (c.places || []).map(function (p) { return (PLACES.filter(function (x) { return x.id === p; })[0] || {}).name; }).filter(Boolean);
+  $('#noteSheet').innerHTML = polaroid(art(c.talkArt || c.art, true), c.name) + (c.lines && c.lines.length ? '<div class="bubble up">' + swrap(nextLine(c)) + '</div>' : '') +
+    '<p class="meta">Found ' + n + (n === 1 ? ' time' : ' times') + (homes.length ? '<br>' + esc(homes.join(', ')) : '') + '</p><button class="btn" id="noteOk">OK</button>';
+  if (!hasArt(c.art)) $('#noteSheet .polaroid > div').innerHTML = catHtml(c);
+  openOv('ovNote'); meow(c.art || c.name);
+  $('#noteOk').onclick = function () { closeOv('ovNote'); };
+}
+/* ---------- the parade of everyone ---------- */
+var GAP = 126;
+function lineMs(t) { return 1900 + t.length * 46; }
+/* who marches where. Cued critters get the slot that is in the middle of the screen when their line is said. */
+function grandPlan(P) {
+  var desk = P.desk.map(function (d) { return d.art; }), t = 0, script = P.script.map(function (l) { var o = { l: l, from: t }; t += lineMs(l.line); return o; });
+  var cues = script.filter(function (o) { return o.l.at; }), gone = {}, units = [], used = {};
+  var crew = C.cats.filter(function (c) { return desk.indexOf(c.art) < 0; });
+  function unit(at) { return C.parties.some(function (p) { return p.id === at; }) ? crew.filter(function (c) { return c.party === at; }) : crew.filter(function (c) { return c.art === at; }); }
+  cues.forEach(function (q) { q.who = unit(q.l.at); q.who.forEach(function (c) { gone[catKey(c)] = 1; }); });
+  C.parties.forEach(function (p) { if (!cues.some(function (q) { return q.l.at === p.id; })) units.push(unit(p.id).filter(function (c) { return !gone[catKey(c)]; })); });
+  crew.forEach(function (c) { if (!gone[catKey(c)] && !c.party) units.push([c]); });
+  units = seededShuffle(units.filter(function (u) { return u.length; }), 'everybody');
+  /* a group walks two by two, so it fills half as many slots */
+  function wide(u) { return Math.ceil(u.length / 2); }
+  var all = units.concat(cues.map(function (q) { return q.who; })), n = all.reduce(function (a, u) { return a + (u.length > 1 ? wide(u) : 1); }, 0);
+  var t0 = cues[0].from + 700, t1 = cues[cues.length - 1].from + 700, step = (t1 - t0) / Math.max(1, n - 1), slots = [];
+  cues.forEach(function (q, i) {
+    var k = i === cues.length - 1 ? n - 1 : Math.round((q.from + 700 - t0) / step), w = q.who.length > 1 ? wide(q.who) : 1;
+    if (i < cues.length - 1) k = Math.max(0, Math.min(k, n - 1 - w));
+    function clear(at) { for (var j = 0; j < w; j++) if (used[at + j]) return false; return true; }
+    while (k > 0 && !clear(k)) k--;
+    while (!clear(k)) k++;
+    for (var j = 0; j < w; j++) { used[k + j] = 1; slots[k + j] = q.who.length > 1 ? q.who.slice(j * 2, j * 2 + 2) : q.who; }
+  });
+  units.forEach(function (u) { var w = u.length > 1 ? wide(u) : 1; for (var j = 0; j < w; j++) { var k = 0; while (used[k]) k++; used[k] = 1; slots[k] = u.length > 1 ? u.slice(j * 2, j * 2 + 2) : u; } });
+  return { script: script, slots: slots, t0: t0, t1: t1, step: step, end: t };
+}
+function openGrand(after) {
+  var P = C.album.parade, plan = grandPlan(P), el = $('#ovParade'), at = -1, T = 0, walk = null, lock = null, over = false, beat = 0, props = ['\uD83E\uDD41', '\uD83C\uDF88', '\uD83C\uDFBA', '\uD83C\uDF89'];
+  var flags = ''; for (var i = 0; i < 11; i++) flags += '<path d="M' + (i * 40 - 16) + ' ' + (10 + Math.sin(i / 10 * Math.PI) * 26) + ' h32 l-16 34 z" fill="' + candy(i) + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
+  el.className = 'overlay grand';
+  el.innerHTML = '<svg class="flags" viewBox="0 0 400 76" preserveAspectRatio="none" aria-hidden="true">' + flags + '</svg><h2>' + esc(P.title) + '</h2><div class="street"><div class="line">' +
+    plan.slots.map(function (u, k) {
+      return '<div class="slot" data-k="' + k + '" style="left:' + k * GAP + 'px">' + u.map(function (c, j) { return '<div class="walker' + (u.length > 1 || c.party ? ' small' : '') + '" style="--i:' + (k + j) + '">' + (c.talkArt ? art(c.talkArt, true) : catHtml(c)) + '</div>'; }).join('') + '<b>' + u.map(function (c) { return esc(c.name); }).join(' &amp; ') + '</b>' + (k % 4 === 2 ? '<i>' + props[(k >> 2) % 4] + '</i>' : '') + '</div>';
+    }).join('') + '</div></div><div class="booth"><div class="call"></div><div class="desk">' + P.desk.map(function (d, k) { return '<div class="caster" data-k="' + k + '">' + art(d.art, true) + '<em>\uD83C\uDFA4</em></div>'; }).join('') + '<div class="table">' + P.desk.map(function (d) { return '<span>' + esc(d.name) + '</span>'; }).join('') + '</div></div></div><button class="btn alt small" id="grandSkip">' + esc(P.skip || 'Skip') + '</button>';
+  openOv('ovParade'); sfx.win(); cannons();
+  var line = $('#ovParade .line'), slots = [].slice.call(line.children), mid = el.clientWidth / 2 - 55;
+  function x(ms) { return mid - (ms - plan.t0) / plan.step * GAP; }
+  walk = line.animate([{ transform: 'translateX(' + x(0) + 'px)' }, { transform: 'translateX(' + x(plan.t1) + 'px)' }], { duration: plan.t1, easing: 'linear', fill: 'forwards' });
+  /* only the few on screen are drawn */
+  function near() { var c = (Math.min(plan.t1, walk.currentTime || 0) - plan.t0) / plan.step, r = Math.ceil(el.clientWidth / 2 / GAP) + 2; slots.forEach(function (s, k) { s.style.display = Math.abs(k - c) <= r ? '' : 'none'; }); }
+  var tick = setInterval(function () { if (document.hidden) return; near(); beat++; blip(beat % 4 ? 170 : 115, 70, .08, 'triangle', .07); if (beat % 5 === 0) confetti('parade', 5); }, 480);
+  near();
+  function say(k) {
+    clearTimeout(T); at = k; wake();   /* nobody is touching the phone, but this is no time to rest */
+    if (k >= plan.script.length) { finish(); return; }
+    var o = plan.script[k], who = -1; P.desk.forEach(function (d, j) { if (d.name === o.l.name) who = j; });
+    var c = who < 0 ? C.cats.filter(function (q) { return q.name === o.l.name; })[0] : null;
+    $('#ovParade .call').innerHTML = '<span class="nm' + (who === 0 ? ' rue' : '') + '">' + esc(o.l.name) + '</span><div class="bubble">' + swrap(o.l.line) + '</div>';
+    $('#ovParade .call').className = 'call from' + who;
+    [].forEach.call(el.querySelectorAll('.caster'), function (e, j) { e.classList.toggle('on', j === who); });
+    meow(who < 0 ? (c && c.art) : P.desk[who].art);
+    if (o.from >= plan.t1 - 800) { confetti('parade', 24); if (o.l.at) cannons(); }
+    T = setTimeout(function () { say(k + 1); }, lineMs(o.l.line));
+  }
+  function hidden() { if (over) return; if (document.hidden) { clearTimeout(T); walk.pause(); } else { walk.currentTime = Math.min(plan.t1, plan.script[Math.min(at, plan.script.length - 1)].from); walk.play(); say(at); awake(); } }
+  function awake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (over) l.release(); else lock = l; }).catch(function () { }); } catch (e) { } }
+  function finish() { clearTimeout(T); var b = $('#grandSkip'); b.className = 'btn'; b.textContent = P.end || 'OK'; cannons(); }
+  $('#grandSkip').onclick = function () {
+    over = true; clearTimeout(T); clearInterval(tick); document.removeEventListener('visibilitychange', hidden); walk.cancel(); try { if (lock) lock.release(); } catch (e) { }
+    closeOv('ovParade'); el.innerHTML = ''; el.className = 'overlay'; if (after) after();
+  };
+  document.addEventListener('visibilitychange', hidden); awake(); say(0);
+}
+/* ---------- the show: a roast, a letter, the credits ---------- */
+function stayAwake() {
+  var lock = null, over = false;
+  function ask() { if (over || document.hidden) return; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (over) l.release(); else lock = l; }).catch(function () { }); } catch (e) { } }
+  var t = setInterval(wake, 5000); document.addEventListener('visibilitychange', ask); ask(); wake();
+  return function () { over = true; clearInterval(t); document.removeEventListener('visibilitychange', ask); try { if (lock) lock.release(); } catch (e) { } };
+}
+function openShow(W, after) {
+  [(W.note || {}).photo, ((W.credits || {}).last || {}).photo].forEach(function (p) { if (p) new Image().src = p; });
+  var end = function () { if (after) after(); };
+  var credits = function () { if (W.credits) openCredits(W.credits, end); else end(); };
+  var letter = function () { if (W.note) openNote(W.note, 0, null, null, credits); else credits(); };
+  if (W.roast) openRoast(W.roast, letter); else letter();
+}
+function openRoast(P, after) {
+  var el = $('#ovParade'), at = -1, T = 0, drum = 0, since = 0, done = stayAwake(), folds = '';
+  for (var i = 0; i < 10; i++) folds += '<path d="M' + i * 40 + ' 0 h40 v190 q-20 14 -40 0 z" fill="' + (i % 2 ? '#8e1f3a' : '#a82a48') + '"/>';
+  el.className = 'overlay grand roast';
+  el.innerHTML = '<h2>' + esc(P.title) + '</h2><div class="stage"><svg class="curtain" viewBox="0 0 400 204" preserveAspectRatio="none" aria-hidden="true">' + folds + '</svg><div class="spot"></div><div class="guest"></div><div class="stand"><em>\uD83C\uDFA4</em></div></div>' +
+    '<div class="booth"><div class="call"></div><div class="desk">' + P.desk.map(function (d) { return '<div class="caster">' + art(d.art, true) + '<em>\uD83C\uDFA4</em></div>'; }).join('') + '<div class="table">' + P.desk.map(function (d) { return '<span>' + esc(d.name) + '</span>'; }).join('') + '</div></div></div><button class="btn alt small" id="showSkip">' + esc(P.skip || 'Skip') + '</button>';
+  openOv('ovParade'); sfx.win(); cannons();
+  function stop() { clearTimeout(T); clearTimeout(drum); }
+  function say(k) {
+    stop(); if (k >= P.script.length) { finish(); return; }
+    at = k; since = Date.now();
+    var l = P.script[k], who = -1, ms = lineMs(l.line); P.desk.forEach(function (d, j) { if (d.name === l.name) who = j; });
+    $('#ovParade .call').innerHTML = '<span class="nm' + (who === 0 ? ' rue' : '') + '">' + esc(l.name) + '</span><div class="bubble">' + swrap(l.line) + '</div>';
+    $('#ovParade .call').className = 'call from' + who;
+    [].forEach.call(el.querySelectorAll('.caster'), function (e, j) { e.classList.toggle('on', j === who); });
+    $('#ovParade .guest').innerHTML = who < 0 && l.art ? '<div>' + art(l.art, true) + '</div>' : ''; el.classList.toggle('live', who < 0);
+    meow(who < 0 ? l.art : P.desk[who].art);
+    if (!l.soft) drum = setTimeout(rim, ms * .72);
+    T = setTimeout(function () { say(k + 1); }, ms);
+  }
+  /* ba dum, tss */
+  function rim() { blip(210, 120, .09, 'triangle', .16); blip(150, 80, .1, 'triangle', .18, .15); blip(6200, 3800, .22, 'square', .025, .34); }
+  function finish() { stop(); at = P.script.length; var b = $('#showSkip'); b.className = 'btn'; b.textContent = P.end || 'OK'; }
+  function hidden() { if (at >= P.script.length) return; if (document.hidden) stop(); else say(at); }
+  /* a tap anywhere is the next line */
+  el.onclick = function (e) { if (e.target.closest('button') || at >= P.script.length || Date.now() - since < 450) return; say(at + 1); };
+  $('#showSkip').onclick = function () { stop(); done(); at = P.script.length; el.onclick = null; document.removeEventListener('visibilitychange', hidden); closeOv('ovParade'); el.innerHTML = ''; el.className = 'overlay'; if (after) after(); };
+  document.addEventListener('visibilitychange', hidden); say(0);
+}
+function openCredits(K, after) {
+  var el = $('#ovParade'), done = stayAwake(), L = K.last, h = '';
+  function find(id) { return C.cats.filter(function (c) { return c.art === id || (c.party && c.party === id); }); }
+  K.roll.forEach(function (r) {
+    var who = find(r.who), many = who.length > 1;
+    h += '<div class="credit' + (many ? ' many' : '') + '"><span class="role">' + esc(r.role) + '</span><span class="faces">' + who.map(function (c) { return '<i>' + (hasArt(c.art) ? art(c.art, false) : catHtml(c)) + (many ? '<b>' + esc(c.name) + '</b>' : '') + '</i>'; }).join('') + '</span>' + (many ? '' : '<span class="named">' + esc(r.name || (who[0] || {}).name || '') + '</span>') + '</div>';
+  });
+  el.className = 'overlay credits';
+  el.innerHTML = '<div class="reel"><div class="roll"><h2>' + esc(K.title) + '</h2>' + h + (L ? '<div class="lastcard"><span class="role">' + esc(L.role) + '</span>' + (L.photo ? '<img src="' + esc(L.photo) + '" alt="" draggable="false">' : '') + '<h2>' + esc(L.name) + '</h2></div>' : '') + '</div></div><button class="btn alt" id="showSkip">' + esc(K.skip || 'Skip') + '</button>';
+  openOv('ovParade'); sfx.win();
+  var reel = $('#ovParade .reel'), roll = $('#ovParade .roll'), rows = [].slice.call(roll.children).map(function (e) { return { e: e, top: e.offsetTop, h: e.offsetHeight }; }), last = rows[rows.length - 1];
+  var from = reel.clientHeight, to = reel.clientHeight / 2 - last.top - last.h / 2;
+  var run = roll.animate([{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: (from - to) / 72 * 1000, easing: 'linear', fill: 'forwards' });
+  /* only the rows on screen are drawn */
+  function near() { var y = from + (to - from) * Math.min(1, (run.currentTime || 0) / run.effect.getTiming().duration); rows.forEach(function (r) { r.e.style.visibility = r.top + r.h + y > -160 && r.top + y < reel.clientHeight + 160 ? '' : 'hidden'; }); }
+  var tick = setInterval(near, 400); near();
+  function hidden() { if (document.hidden) run.pause(); else if (run.playState === 'paused') run.play(); }
+  document.addEventListener('visibilitychange', hidden);
+  run.onfinish = function () { near(); var b = $('#showSkip'); if (!b) return; b.className = 'btn'; b.textContent = K.end || 'OK'; sfx.win(); cannons(); confetti('parade', 24); };
+  $('#showSkip').onclick = function () { done(); clearInterval(tick); document.removeEventListener('visibilitychange', hidden); run.onfinish = null; run.cancel(); closeOv('ovParade'); el.innerHTML = ''; el.className = 'overlay'; if (after) after(); };
+}
+/* the show whose milestone has been opened, for the album page */
+function seenShow() { return (C.milestones || []).filter(function (m) { return m.show && m.show.replay && Object.keys(S.opened || {}).some(function (n) { var d = finaleDef(+n); return d && d.show === m.show; }); })[0]; }
+/* ---------- the chase ---------- */
+function chaseDue() { var Q = C.chase; return !!(Q.enabled && Q.art && inPlace(Q.places && Q.places.length ? Q : {}) && Math.random() < Q.chance); }
+function openChase(after) {
+  var Q = C.chase, el = $('#ovChase'), run = null, got = 0, hops = 0, T = 0, up = false, over = false, lastX = -999;
+  function leave() { clearTimeout(T); over = true; closeOv('ovChase'); el.innerHTML = ''; if (after) after(); }
+  function card(title, line, buttons, gift) {
+    el.innerHTML = '<div class="sheet"><h2>' + esc(title) + '</h2>' + polaroid(art(Q.art, true), Q.name) + '<div class="bubble up">' + swrap(line) + '</div>' + giftHtml(gift) + buttons + '</div>';
+  }
+  card(Q.title, Q.text, '<button class="btn" id="chaseGo">' + esc(Q.button) + '</button><button class="btn alt small" id="chaseSkip">' + esc(Q.skip) + '</button>');
+  openOv('ovChase'); meow(Q.art);
+  $('#chaseSkip').onclick = leave;
+  $('#chaseGo').onclick = function () {
+    var dots = ''; for (var i = 0; i < Q.catches; i++) dots += '<i></i>';
+    var fence = ''; for (var p = 0; p < 21; p++) fence += '<path d="M' + (p * 20 + 2) + ' 60 V16 l7 -10 l7 10 V60 Z" fill="#f4efe2" stroke="var(--ink)" stroke-width="2.5"/>';
+    el.innerHTML = '<div class="yard"><svg class="fence" viewBox="0 0 400 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 H400 M0 46 H400" stroke="#f4efe2" stroke-width="7"/>' + fence + '</svg><div class="dots">' + dots + '</div><div class="bubble" id="chaseSay"></div><div class="runner" id="runner"><div>' + art(Q.art, true) + '</div></div><svg class="hedge" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 V34 Q14 8 34 26 Q50 2 74 22 Q92 4 114 24 Q134 2 156 24 Q178 6 200 24 Q220 2 244 22 Q262 6 284 26 Q304 2 326 22 Q346 6 368 26 Q386 8 400 30 V90 Z" fill="#3f8a4c" stroke="var(--ink)" stroke-width="4"/></svg></div>';
+    $('#runner').addEventListener('pointerdown', grab); T = setTimeout(hop, 500);
+  };
+  function hop() {
+    if (over) return;
+    if (hops >= Q.tries) { finish(false); return; }
+    hops++; up = true;
+    var r = $('#runner'), w = el.clientWidth, half = Q.size / 2, lo = half + 6, hi = w - half - 6, k = (hops - 1) / Math.max(1, Q.tries - 1), ms = Q.up[0] + (Q.up[1] - Q.up[0]) * k, x, to, tries = 0;
+    do { x = lo + Math.random() * (hi - lo); } while (Math.abs(x - lastX) < w * .22 && ++tries < 20);
+    /* a run across the yard, or the fake-out: sit, wait for the tap, bolt */
+    var fake = hops > 1 && Math.random() < Q.fake, dist = w * (fake ? .42 : .24 + .16 * k), dir = x + dist > hi ? -1 : x - dist < lo ? 1 : Math.random() < .5 ? -1 : 1;
+    to = Math.max(lo, Math.min(hi, x + dir * dist)); lastX = to;
+    r.style.width = r.style.height = Q.size + 'px'; r.style.margin = -half + 'px 0 0 ' + -half + 'px';
+    r.style.left = x + 'px'; r.style.top = (34 + Math.random() * 44) + '%'; r.className = 'runner up';
+    if (run) run.cancel();
+    var frames = fake ? [{ transform: 'none', offset: 0 }, { transform: 'none', offset: .5 }, { transform: 'translateX(' + (to - x) + 'px)', offset: .68 }, { transform: 'translateX(' + (to - x) + 'px)', offset: 1 }] : [{ transform: 'none' }, { transform: 'translateX(' + (to - x) + 'px)' }];
+    if (fake) ms = Math.max(560, ms);
+    run = r.animate(frames, { duration: ms, fill: 'forwards', easing: 'linear' });
+    if (hops % 3 === 1 && Q.taunts.length) $('#chaseSay').innerHTML = swrap(nextLine({ art: 'chase', lines: Q.taunts }));
+    blip(420, 700, .07, 'triangle', .1);
+    T = setTimeout(function () { up = false; park(r); r.className = 'runner off'; T = setTimeout(hop, 260 + Math.random() * 380); }, ms);
+  }
+  /* the run is over: keep the spot it got to, so the next move starts there */
+  function park(r) { var b = r.getBoundingClientRect(); if (run) { run.cancel(); run = null; } r.style.left = b.left + b.width / 2 + 'px'; }
+  function grab(e) {
+    if (e.preventDefault) e.preventDefault();
+    if (!up || over) return;
+    up = false; clearTimeout(T); park($('#runner')); $('#runner').className = 'runner hit'; sfx.ding(Math.min(2, got)); got++;
+    $('#ovChase .dots').children[got - 1].className = 'on';
+    T = setTimeout(got >= Q.catches ? function () { finish(true); } : hop, 420);
+  }
+  function finish(won) {
+    over = true;
+    if (won && after) { giveGift(Q.gift); C.cats.forEach(function (c) { if (c.art === Q.art) meet(c); }); persist(); }
+    card(won ? Q.caughtTitle : Q.escapedTitle, won ? Q.caught : Q.escaped, '<button class="btn" id="chaseOk">OK</button>', won ? Q.gift : null);
+    if (won) { sfx.win(); cannons(); } else meow(Q.art);
+    $('#chaseOk').onclick = leave;
+  }
 }
 var takeT = 0;
 function planTakeover() {
   clearTimeout(takeT); $('#takeover').innerHTML = '';
-  var T = C.takeover; if (!hostOn || !T.enabled || !T.lines.length) return;
+  var T = C.takeover; if (!hostOn || !T.enabled || !(T.who.length || T.lines.length)) return;
   var forced = FORCE && FORCE === String(T.hash).toLowerCase();
   if (forced) FORCE = ''; else if (Math.random() > T.chance) return;
   var game = G;
@@ -1384,8 +1704,8 @@ function planTakeover() {
   })(forced ? 3000 : 12000 + Math.random() * 30000);
 }
 function takeover() {
-  var T = C.takeover, el = $('#takeover');
-  el.innerHTML = '<div class="taker"><div class="bubble">' + swrap(nextLine({ art: 'takeover', lines: T.lines })) + '</div><div class="takeface">' + art(T.art, true) + '</div></div>';
+  var W = C.takeover, T = W.who.length ? W.who[Math.floor(Math.random() * W.who.length)] : W, el = $('#takeover');
+  el.innerHTML = '<div class="taker"><div class="bubble">' + swrap(nextLine({ art: 'takeover' + (T === W ? '' : '|' + T.art), lines: T.lines })) + '</div><div class="takeface">' + art(T.art, true) + '</div></div>';
   meow(T.art || T.name); frameFx('shakeb'); lastAct = Date.now();
   setTimeout(function () { if (el.firstChild) meow(T.art || T.name); }, 900);
   setTimeout(function () { el.innerHTML = ''; }, 4300);
@@ -1404,9 +1724,12 @@ function finaleDef(n) {
   return null;
 }
 /* won = opened by winning the level before it. Play on then goes to the next level, otherwise to the first one not beaten yet. */
-function openFinale(n, won) {
+function openFinale(n, won, shown) {
   finaleN = (typeof n === 'number' && n > 0) ? n : (C.finale.every || 100);
+  var show1 = !shown && (finaleDef(finaleN) || {}).show;
+  if (show1) { openShow(show1, function () { openFinale(n, won, true); }); return; }
   finaleNext = won && !S.done[finaleN] ? finaleN : firstOpen();
+  if (S.done[finaleN - 1]) { (S.opened = S.opened || {})[finaleN] = 1; persist(); }   /* not when it is only looked at with a test hash */
   var def = finaleDef(finaleN) || C.finale;
   var t = def.title || 'You Won!', h = '';
   for (var k = 0; k < t.length; k++) h += '<span style="--i:' + k + ';--c:' + candy(k) + '">' + (t[k] === ' ' ? '&nbsp;' : esc(t[k])) + '</span>';
@@ -1423,6 +1746,7 @@ function openFinale(n, won) {
   $('#finaleLevels').textContent = C.text.backToLevels;
   var showHost = hostOn || special;
   var fh = $('#finaleHost'); fh.innerHTML = showHost ? art(special ? def.art : HOST_ART, true) : ''; fh.style.display = showHost ? '' : 'none';
+  fh.classList.toggle('wide', !!def.wide);
   $('#finaleSay').style.display = showHost ? '' : 'none';
   show('finale'); sfx.win(); cannons(true); screenFlash();
   for (var b = 0; b < 6; b++) setTimeout(function () { confetti(true); }, b * 250);
@@ -1438,8 +1762,8 @@ function openFinale(n, won) {
 
 /* help and settings */
 function openHelp() {
-  var rules = C.text.howTo.slice();
-  if (!ALLOW_DIAG) rules.splice(Math.min(3, rules.length), 0, C.text.noTouch);
+  var rules = C.text.howTo.slice(), at = C.text.noTouchAt;
+  if (!ALLOW_DIAG) rules.splice(Math.min(at, rules.length), 0, C.text.noTouch);
   $('#helpSheet').innerHTML = '<h2>' + esc(C.text.help) + '</h2><ul>' + rules.map(function (r) { return '<li>' + swrap(r) + '</li>'; }).join('') +
     '</ul><button class="btn" id="helpOk">OK</button>';
   openOv('ovHelp');
@@ -1502,12 +1826,12 @@ function renderSettings() {
   if (HAS_DARK) $('#tgDark').onclick = function () {
     S.mode = darkOn ? 'light' : 'dark'; persist(); applyTheme(S.mode === 'dark');
     if (current === 'home') paintTitle();
-    if (current === 'game' && G) buildBoard();
+    if (current === 'game' && G) { buildBoard(); paintScene(G.kind, G.id); }
     renderSettings();
   };
   $('#tgReset').onclick = function () {
     if (!resetArmed) { resetArmed = true; renderSettings(); return; }
-    S.done = {}; S.daily = {}; S.cur = S.curDay = null; S.bank = 0; S.hot = 0; delete S.said; delete S.seen; G = null; persist(); backup();
+    S.done = {}; S.daily = {}; S.cur = S.curDay = null; S.bank = 0; S.hot = S.gift = S.rescues = 0; delete S.said; delete S.seen; delete S.met; delete S.opened; G = null; persist(); backup();
     closeOv('ovSettings'); show('home');
   };
   $('#setOk').onclick = function () { closeOv('ovSettings'); };
@@ -1532,6 +1856,11 @@ $('#btnAboutHome').onclick = function () {
   show('about'); sfx.tap();
 };
 $('#aboutBack').onclick = function () { show('home'); sfx.tap(); };
+$('#btnAlbumHome').onclick = function () { show('album'); sfx.tap(); };
+$('#albumBack').onclick = function () { show('home'); };
+$('#btnGrand').onclick = function () { actx(); openGrand(); };
+$('#btnShow').onclick = function () { actx(); openShow(seenShow().show); };
+$('#albumGrid').onclick = function (e) { var b = e.target.closest('.snap'); if (b && !b.classList.contains('unmet')) openSnap(C.cats[+b.dataset.k]); };
 $('#btnHelpGame').onclick = openHelp;
 $('#levelsBack').onclick = function () { show('home'); };
 $('#gameBack').onclick = function () { saveCur(); pauseTimer(); show(G && G.kind === 'level' ? 'levels' : 'home'); };
@@ -1541,8 +1870,8 @@ $('#levelGrid').onclick = function (e) {
   actx(); startLevel(i, savedFor(i));
 };
 $('#btnFinale').onclick = function () { openFinale(+($('#btnFinale').dataset.n) || 100); };
-$('#finaleBack').onclick = function () { clearInterval(finaleTimer); startLevel(finaleNext, savedFor(finaleNext)); };
-$('#finaleLevels').onclick = function () { show('levels'); };
+$('#finaleBack').onclick = function () { celebrate(true, function () { clearInterval(finaleTimer); startLevel(finaleNext, savedFor(finaleNext)); }); };
+$('#finaleLevels').onclick = function () { celebrate(true, function () { show('levels'); }); };
 $('#board').addEventListener('click', function (e) {
   if (swipedFlag) { swipedFlag = false; return; }
   var c = e.target.closest('.cell'); if (c) tapCell(+c.dataset.i);
@@ -1635,7 +1964,11 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
 if (FORCE) {
   var fn = (C.notes || []).filter(function (m) { return String(m.hash || '').toLowerCase() === FORCE; })[0];
   if (fn) { FORCE = ''; openNote(fn); }
-  else if (C.streak.every > 0 && FORCE === String(C.streak.hash).toLowerCase()) { FORCE = ''; openNote(C.streak, C.streak.every); }
+  else if (C.streak.every > 0 && FORCE === String(C.streak.hash).toLowerCase()) { FORCE = ''; openNote(C.streak, C.streak.every, null, streakGift(C.streak.every)); }
+  else if (C.parade.every > 0 && FORCE === String(C.parade.hash).toLowerCase()) { FORCE = ''; openParade(C.parade.every); }
+  else if (C.album.parade && FORCE === String(C.album.parade.hash).toLowerCase()) { FORCE = ''; openGrand(); }
+  else if (C.chase.enabled && FORCE === String(C.chase.hash).toLowerCase()) { FORCE = ''; openChase(); }
+  else if (C.rescue.every > 0 && FORCE === String(C.rescue.hash).toLowerCase()) { FORCE = ''; rescueNote(); }
 }
 show('home'); paintTurn();
 /* ask the phone not to clear the save when it is short on space */
@@ -1645,4 +1978,7 @@ if (FORCE) {
   var fm = [C.finale].concat(C.milestones || []).filter(function (m) { return m.hash && m.every > 0 && String(m.hash).toLowerCase() === FORCE; })[0];
   if (fm) { FORCE = ''; openFinale(fm.offset ? fm.offset : fm.every); }
 }
+/* a party level can be looked at early. Nothing about it is saved. */
+var fy = FORCE && C.parties.filter(function (p) { return String(p.hash || '').toLowerCase() === FORCE; })[0];
+if (fy) { FORCE = ''; previewing = true; startLevel(fy.every - 1); }
 })();

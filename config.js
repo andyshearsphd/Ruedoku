@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v75",
+  build: "v76",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -35,8 +35,8 @@ window.CONFIG = {
     candy: ["#ff7eb6", "#ffa94d", "#ffc61a", "#3ddbc0", "#58c9ff", "#a07bff"],
     /* One color per board region. Needs at least as many colors as the biggest board (10). */
     palette: [
-      "#ff9ab5", "#ffc27a", "#ffe66d", "#8ee4a4", "#6ee7f0",
-      "#5aa0ff", "#a672ee", "#ff9de6", "#f2b88a", "#7edcc1"
+      "#ff96b0", "#ffca81", "#ffeb52", "#74ee98", "#40ecff",
+      "#4996ff", "#a565f6", "#ff9cf0", "#eba969", "#5fdabf"
     ],
     font: 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Helvetica Neue", sans-serif',
     fontFile: "",          // optional custom font, for example "assets/MyFont.ttf"
@@ -55,8 +55,8 @@ window.CONFIG = {
       gradient: ["#1f1a36", "#2a1f44", "#172a40"],
       candy: ["#f57fb0", "#f2a05c", "#efc24f", "#45c4ad", "#5fb0ea", "#a58aec"],
       palette: [
-        "#d4607c", "#d98645", "#dcbc55", "#4c9a68", "#46b3b3",
-        "#4a74c4", "#8259c2", "#c26bb8", "#94654e", "#a3bd62"
+        "#d95978", "#de863a", "#ebc04d", "#3a9a64", "#2db6b8",
+        "#4170c9", "#8052c7", "#c668bf", "#926148", "#9ec25a"
       ],
       floaters: ["⭐", "🐱", "🌙", "✨", "🐟"]
     }
@@ -111,6 +111,16 @@ window.CONFIG = {
     images: [],   // cartoon only. To bring her photos back: ["assets/rue_a.jpg", "assets/rue_b.jpg", "assets/rue_c.jpg"]
     photoChance: 0.3,
     hostChance: 0.45,   // how often the host is the one talking. The guests split the rest evenly.
+    /* keep tapping Rue's face on the front screen: she reacts, then falls asleep and Basil fills in */
+    poke: {
+      steps: [
+        { taps: 3, name: "Rue", art: "rue", line: "Hi! That's my face!" },
+        { taps: 6, name: "Rue", art: "rue", line: "Boop! Do it again! I forgot the first one!" },
+        { taps: 9, name: "Rue", art: "rue", line: "I'm dizzy! Or I'm always like this!" },
+        { taps: 12, name: "Rue", art: "rue", line: "Nap time! Bye!", out: true }
+      ],
+      after: { name: "Basil", art: "basil", line: "She fell asleep, mama. I'll host for a minute." }
+    },
     /*
      * Guests: other cats who sometimes butt in and talk instead of Rue.
      *   images: the guest's photos. The first is used as the face.
@@ -555,11 +565,13 @@ window.CONFIG = {
     celebrate: "{name} approves.",
     /* Shown in the How to play popup. The no touch rule is added automatically. */
     howTo: [
+      "Double tap to add a cat.",
+      "Tap to put an X where a cat can't go.",
       "Every row gets exactly one cat.",
       "Every column gets one too.",
-      "So does every colored region.",
-      "Tap a square to put an X where a cat can't go. Double tap to place a cat there."
+      "So does every colored region."
     ],
+    noTouchAt: 5,
     noTouch: "No two cats can sit next to each other, not even diagonally.",
     tipDouble: "Tap to mark {mark}, double tap for a cat",
     /* The pop-up words when you chain placements. The number is the combo count. */
@@ -580,6 +592,7 @@ window.CONFIG = {
       neil:    { f: 300, d: 0.70, g: 2.1,  bend: 1.18 },
       pip:     { f: 470, d: 0.24, g: 1.3,  bend: 1.2 },
       ollie:   { f: 330, d: 0.4,  g: 1.2,  style: "bark" },
+      gene:    { f: 250, d: 0.42, g: 1.4,  style: "bark" },
       cunty:   { f: 360, d: 0.5,  g: 1.7,  bend: 1.22 },
       tiddies: { f: 430, d: 0.55, g: 1.5,  bend: 1.24 }
     },
@@ -757,11 +770,11 @@ window.CONFIG = {
     title: "You Won!",
     sub: "(or at least you beat {n} levels)",
     quote: [
-          "You made it to 100. Somewhere, a cat is very proud of you.",
-          "You did 100 levels, and you still have room in your heart for silly cats. Impressive.",
-          "Hundred levels down. Keep going.",
-          "A hundred levels, mama. Every one of them was a little love letter.",
-          "You made it all the way to 100. I'm so proud I could burst. Please don't burst."
+          "You made it to {n}. Somewhere, a cat is very proud of you.",
+          "You did {n} levels, and you still have room in your heart for silly cats. Impressive.",
+          "{n} levels down. Keep going.",
+          "{n} levels, mama. Every one of them was a little love letter.",
+          "You made it all the way to {n}. I'm so proud I could burst. Please don't burst."
         ],
     more: "I know you'll want to play more, overachiever",
     playOn: "Play on"
@@ -784,5 +797,63 @@ window.CONFIG = {
       every: 1000, hash: "shelly", art: "shelly", name: "Shelly",
       quote: "I'm proud of you, Mama! Thank you for giving me a wonderful life and being the best cat mom ever. I love you and I miss you. \u2764\uFE0F"
     }
-  ]
+  ],
+
+  /* ---------- Special days. Put #hash after the web address to look at one early. ---------- */
+  notes: [
+    { id: "update76", hash: "update", until: "2027-03-31", art: "rue", name: "Rue", title: "Something new!", text: "We got an update! It's like a bonus present. There's parades now. And rescues. And bonus hints. I helped. I sat on a button.", button: "Cool story, Rue" },
+    { id: "christmas", hash: "christmas", on: "12-25", gift: { hints: 3, rescues: 1 }, art: "ruesanta", name: "Rue", title: "Merry Christmas!", text: "There's a TREE in the HOUSE! I live in it now!", button: "Merry Christmas, Rue", pieces: ["❄️", "❄️", "🎄", "❄️", "🎁", "❄️", "🐟"] },
+    /* the two year anniversary: Rue, then Andy's letter. It waits for the first visit from December 31 on. */
+    { id: "anniversary2026", hash: "anniversary", from: "2026-12-31", until: "2027-01-31", gift: { hints: 3, rescues: 1 }, art: "rue", name: "Rue", title: "Happy anniversary!", text: "Happy anni... annibers... Happy Andy-versary! Nailed it! Here's a message from my Andy!", button: "Open it", pieces: ["💖", "✨", "💖", "🐾"],
+      then: { title: "From Andy", photo: "assets/nashville.webp", text: "My dearest perfect life partner.\nI can’t believe how lucky I am to celebrate two years of loving you. I’m so excited for the rest of my life.\nYou make me so fucking happy!", button: "I love you too" } },
+    { id: "anniversary", hash: "anniversary2", on: "12-31", from: "2027-12-31", gift: { hints: 3, rescues: 1 }, art: "rue", name: "Rue", title: "Happy anniversary!", text: "Andy picked you! I picked you too! I'd pick you again! I forgot what we're picking!", button: "Aww", pieces: ["💖", "✨", "💖", "🐾"] },
+    { id: "birthday", hash: "birthday", on: "07-28", gift: { hints: 3, rescues: 1 }, art: "basil", name: "Basil", title: "Happy birthday!", text: "Happy birthday, mama. I made you biscuits. The blanket kind.", button: "Best biscuits ever", pieces: ["🎂", "✨", "💖", "🎈"] },
+    { id: "mothersday", hash: "mothersday", on: "mothersday", gift: { hints: 3, rescues: 1 }, art: "neil", name: "Neil", title: "Happy Mother's Day!", text: "You're the best one, mama. I checked. Gently.", button: "Aww, Neil", pieces: ["💐", "💖", "✨", "🐟"] }
+  ],
+
+  /* ---------- Presents: the cats take turns ---------- */
+  streak: {
+    every: 7, gifts: [{ hints: 3 }, { hints: 6 }, { hints: 10 }], title: "{n} days in a row!", button: "Thank you!", hash: "streak",
+    name: ["Rue", "Pip", "Basil", "Neil"], art: ["rue", "pip", "basil", "neil"],
+    text: [
+      "You came back every day! I forgot some of the days! You didn't!",
+      "Every day, lady? For me? Obviously for me. Here's some hints.",
+      "Every single day, mama. I kept track. I'm the smart one.",
+      "You came every day. I brought you hints. I wanted to bring salmon."
+    ]
+  },
+  rescue: {
+    every: 50, title: "You got a rescue!", button: "Thank you!", hash: "",
+    from: [
+      { name: "Rue", art: "rue", line: "I found you a rescue! I don't know what it does! I sat on it!" },
+      { name: "Pip", art: "pip", line: "Here, lady. A rescue. You'll need it. Pet me." },
+      { name: "Basil", art: "basil", line: "I saved you a rescue, mama. I like to plan ahead." },
+      { name: "Neil", art: "neil", line: "I brought a rescue. It's round. I thought it was a donut. Sorry." }
+    ],
+    used: [
+      { name: "Rue", art: "rue", line: "You're saved! Was it me? I think it was me!" },
+      { name: "Pip", art: "pip", line: "Saved you, lady. You owe me lotion." },
+      { name: "Basil", art: "basil", line: "There you go, mama. Deep breath." },
+      { name: "Neil", art: "neil", line: "I saved you a fish. I didn't eat it. That was really hard." }
+    ]
+  },
+
+  /* ---------- Surprises ---------- */
+  parade: { every: 10, title: "Ten in a row!", text: "We made you a parade! I'm in front! I think it's the front!", lead: "rue", extra: ["ollie"], last: "gene", button: "Best parade ever", hash: "parade" },
+  /* now and then someone barges in during a round */
+  takeover: {
+    enabled: true, chance: 0.02, hash: "takeover",
+    who: [
+      { name: "Pip", art: "pip", lines: ["Lady! Eyes up here!", "Is Leah behind this puzzle? No? Okay. Bye.", "Move. I'm the puzzle now."] },
+      { name: "Ollie", art: "ollie", lines: ["BORK! IS IT OUTSIDE TIME?!", "Hi hi hi hi hi! Bye!", "PIZZA CRUSTS?! ANYBODY?!"] }
+    ]
+  },
+  /* now and then, after a win, Rue gets outside. She always ends up safe at home. */
+  chase: {
+    enabled: true, name: "Rue", art: "rue", chance: 0.04, catches: 5, tries: 12, up: [950, 620], fake: 0.2, size: 104, hash: "outsiderue",
+    title: "Rue got outside!", text: "Quick, catch her!", button: "Come here, Rue!", skip: "She'll come back",
+    taunts: ["Outside is so BIG!", "Grass! It's pokey!", "I'm sneaking! Nobody can see me!"],
+    caughtTitle: "Got her!", caught: "Oh, hi! I live with you!", escapedTitle: "Rue came home!", escaped: "I came home by myself! It was dinner time!",
+    gift: { hints: 2 }
+  }
 };
