@@ -23,7 +23,7 @@ What you can change in `config.js`:
 - Cats: name, photo, fur color for the cartoon version, sound, and a line shown in the win popup. The first cat is Rue, drawn as a cartoon (`art: "rue"`)
 - The host, Rue: her photos, her name, and everything she says (see below)
 - The icons for lives, hints and confetti
-- Lives per level, hints per level, auto marking
+- Lives per level, how many hints a round started with none gets, auto marking
 - Whether cats may touch diagonally
 - Every level: board size, free starter cat, difficulty, win message, win picture
 - The daily puzzle size and its list of daily messages

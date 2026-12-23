@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v76",
+  build: "v77",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -537,8 +537,7 @@ window.CONFIG = {
   rules: {
     allowDiagonalTouch: false,   // false = cats may not touch, even at the corners (the classic rule)
     lives: 3,                    // wrong guesses allowed per level. 0 = unlimited
-    hints: 1,                    // free hints each level
-    hintCap: 3,                  // most hints you can hold (unused ones carry over; a 3 star clear earns one more)
+    hints: 1,                    // a round started with no hints gets this many. A 3 star win adds one, and unused ones are kept
     autoMarks: false,            // where Auto mark starts for a new player (it marks the cells a cat rules out). Players switch it in Settings
     unlockAll: false,            // true opens every level from the start
     doubleTapMs: 450             // tap = mark X, a second tap this fast (ms) places a cat
