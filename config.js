@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v77",
+  build: "v78",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -55,8 +55,8 @@ window.CONFIG = {
       gradient: ["#1f1a36", "#2a1f44", "#172a40"],
       candy: ["#f57fb0", "#f2a05c", "#efc24f", "#45c4ad", "#5fb0ea", "#a58aec"],
       palette: [
-        "#d95978", "#de863a", "#ebc04d", "#3a9a64", "#2db6b8",
-        "#4170c9", "#8052c7", "#c668bf", "#926148", "#9ec25a"
+        "#e83f6b", "#e58800", "#f6cd32", "#008e77", "#27c8e0",
+        "#3e71fa", "#7444b2", "#b96fc1", "#904f0e", "#a1ca90"
       ],
       floaters: ["⭐", "🐱", "🌙", "✨", "🐟"]
     }

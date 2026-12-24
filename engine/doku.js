@@ -83,7 +83,8 @@ var DEFAULTS = {
      in turn. The hints go on the pile and are kept until used. */
   streak: { every: 0, gifts: [], art: '', name: '', title: '{n} days in a row!', text: '', button: 'OK', hash: 'streak' },
   /* parade: the critters march past after every N rounds in a row with three stars. lead goes first. extra: drawings of guests who
-     are not on the board. last: a drawing that comes at the very end. A small crowd walks in one row. */
+     are not on the board. last: a drawing that comes at the very end. A small crowd walks in one row. In a game with an album, only
+     critters she has found march (a look with the test hash shows everyone). */
   parade: { every: 0, title: '{n} in a row!', text: 'We threw you a parade!', lead: '', extra: [], last: '', button: 'Take a bow', hash: 'parade' },
   /* rescue: a present after every N levels (0 = off). When the lives run out, a saved rescue gives one back and the round goes on.
      from: who hands it over, taken in turn [{name, art, line}]. used: what they say when it saves the day. */
@@ -213,6 +214,7 @@ var LIGHT_THEME = C.theme, HAS_DARK = !!C.theme.dark, darkOn = false;
   var ttl = document.querySelector('meta[name=apple-mobile-web-app-title]'); if (ttl) ttl.setAttribute('content', C.title);
   if (t.icon) { var lk = document.createElement('link'); lk.rel = 'apple-touch-icon'; lk.href = t.icon; document.head.appendChild(lk); }
 })();
+var PALETTE_LIGHT = C.theme.palette, PALETTE_DARK = (C.theme.dark || {}).palette;
 function applyTheme(dark) {
   darkOn = HAS_DARK && !!dark;
   C.theme = darkOn ? merge(LIGHT_THEME, LIGHT_THEME.dark) : LIGHT_THEME;
@@ -367,11 +369,14 @@ C.cats.forEach(function (c) { if (c.image) { var im = new Image(); im.src = c.im
 
 /* ================= places, casting and critter lines ================= */
 /* places (optional): levels take them in turn, each with its own background scenes from CRITTERS.scenes */
-var PLACES = C.places || [];
+/* a place with levels: [123, 234] is only seen on those levels and is not part of the rotation. With crew: 'found', anyone
+   already in the album can be on its boards, wherever they are from. hash opens the first of its levels for a look. */
+var SPOTS = (C.places || []).filter(function (p) { return p.levels; }), PLACES = (C.places || []).filter(function (p) { return !p.levels; });
+function spotFor(kind, id) { return kind === 'level' ? SPOTS.filter(function (p) { return p.levels.indexOf(id + 1) >= 0; })[0] : null; }
 function roundNo(kind, id) { return kind === 'level' ? id : dayNumber(id); }
 /* the party on this level, if any */
 function partyFor(kind, id) { return kind === 'level' ? C.parties.filter(function (p) { return p.every > 0 && (id + 1) % p.every === 0; })[0] : null; }
-function placeFor(kind, id) { var y = partyFor(kind, id), at = y && PLACES.filter(function (p) { return p.id === y.place; })[0]; if (at) return at; return PLACES.length ? PLACES[roundNo(kind, id) % PLACES.length] : null; }
+function placeFor(kind, id) { var y = partyFor(kind, id), at = y && PLACES.filter(function (p) { return p.id === y.place; })[0]; if (at || (at = spotFor(kind, id))) return at; return PLACES.length ? PLACES[roundNo(kind, id) % PLACES.length] : null; }
 function inPlace(x) { return !x.places || !G || !G.place || x.places.indexOf(G.place) >= 0; }
 function seededShuffle(a, sig) {
   var r = Engine.rng(Engine.hashString(C.seed + '|' + sig)), i, j, t;
@@ -386,6 +391,12 @@ function mixFor(n) { var m = C.casting.mix || {}; while (n > 0 && !m[n]) n--; re
 function castDeal(kind, id, n) {
   var place = placeFor(kind, id), pid = place ? place.id : '', out = [], here = [], i, j, y = partyFor(kind, id);
   if (y) { C.cats.forEach(function (c, k) { if (c.tier === 'party' && c.party === y.id) out.push(k); }); return seededShuffle(out, 'seat|' + kind + '|' + id); }
+  if (place && place.crew === 'found') {   /* the regulars, then whoever she has met, then (only if that is too few) anyone */
+    var mix = function (a) { for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }, met = S.met || {}, all = C.cats.map(function (c, k) { return k; });
+    all.filter(function (k) { return C.cats[k].tier === 'always'; }).concat(mix(all.filter(function (k) { return met[catKey(C.cats[k])]; })), mix(all.filter(function (k) { return C.cats[k].tier !== 'party'; })))
+      .forEach(function (k) { if (out.length < n && out.indexOf(k) < 0) out.push(k); });
+    return mix(out);
+  }
   C.cats.forEach(function (c, k) { if (c.tier !== 'party') if (!pid || !c.places || c.places.indexOf(pid) >= 0) here.push(k); });
   here.forEach(function (k) { if (C.cats[k].tier === 'always' && out.length < n) out.push(k); });
   TIERS.forEach(function (tier, t) {
@@ -1016,7 +1027,12 @@ function newGame(kind, id, puz, title, restore) {
     elapsed: 0, t0: Date.now(), running: false, over: false, pendingTap: {}, combo: 0, ollie: -1, pz: puzId(puz)
   };
   var place = placeFor(kind, id); G.place = place ? place.id : '';
-  if (C.casting.enabled) G.crit = castDeal(kind, id, n);
+  if (C.casting.enabled) {
+    /* a random crew is kept with the round, so the same ones are there when it is picked up again */
+    var crew = restore && place && place.crew === 'found' && (restore.crew || []).map(function (a) { return C.cats.map(catKey).indexOf(a); });
+    G.crit = crew && crew.length === n && crew.indexOf(-1) < 0 ? crew : castDeal(kind, id, n);
+    if (place && place.crew === 'found') G.crew = G.crit.map(function (k) { return catKey(C.cats[k]); });
+  }
   else if (C.critterOrder === 'shuffle') G.crit = critterDeal(kind, id);
   paintScene(kind, id);
   var ollieNew = false;
@@ -1067,7 +1083,7 @@ function saveCur() {
   if (!G || G.preview) return;   /* nothing loaded yet, or only a look: leave the saved game alone */
   if (G.over) { setSlot(G.kind, null); persist(); return; }
   setSlot(G.kind, { pz: G.pz, kind: G.kind, idx: G.kind === 'level' ? G.id : undefined, date: G.kind === 'daily' ? G.id : undefined,
-    cells: Array.prototype.slice.call(G.cells), lives: G.lives, hintsUsed: G.hintsUsed, mistakes: G.mistakes, elapsed: elapsed(), credit: G.credit, ollie: G.ollie, owed: G.owed });
+    cells: Array.prototype.slice.call(G.cells), lives: G.lives, hintsUsed: G.hintsUsed, mistakes: G.mistakes, elapsed: elapsed(), credit: G.credit, ollie: G.ollie, owed: G.owed, crew: G.crew });
   persist();
 }
 
@@ -1075,12 +1091,58 @@ function inkRgb(a) {
   var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(C.theme.ink || '#3b2f4a') || [0, '3b', '2f', '4a'];
   return 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',' + a + ')';
 }
+/* ---------- colors for the regions ----------
+   Regions that touch get colors that are easy to tell apart, also for eyes that mix up red and green or blue and purple. The
+   difference between two colors is the smallest of three: as most people see them, and as seen without the green or the red cones,
+   in light and in dark mode, so a board keeps its colors when the mode changes. */
+var COLOR_GAP = null;
+function colorGaps() {
+  if (COLOR_GAP) return COLOR_GAP;
+  var SEE = [null, [.367322, .860646, -.227968, .280085, .672501, .047413, -.01182, .04294, .968881], [.152286, 1.052583, -.204868, .114503, .786281, .099216, -.003882, -.048116, 1.051998]];
+  function mul(m, v) { return [0, 3, 6].map(function (i) { return Math.max(0, m[i] * v[0] + m[i + 1] * v[1] + m[i + 2] * v[2]); }); }
+  function views(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex) || [0, '80', '80', '80'];
+    var v = [1, 2, 3].map(function (i) { var x = parseInt(m[i], 16) / 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); });
+    return SEE.map(function (s) {
+      var c = mul([.4122214708, .5363325363, .0514459929, .2119034982, .6806995451, .1073969566, .0883024619, .2817188376, .6299787005], s ? mul(s, v) : v).map(Math.cbrt);
+      return [.2104542553 * c[0] + .793617785 * c[1] - .0040720468 * c[2], 1.9779984951 * c[0] - 2.428592205 * c[1] + .4505937099 * c[2], .0259040371 * c[0] + .7827717662 * c[1] - .808675766 * c[2]];
+    });
+  }
+  var sets = [PALETTE_LIGHT, PALETTE_DARK].filter(Boolean).map(function (p) { return p.map(views); }), k = C.theme.palette.length;
+  COLOR_GAP = [];
+  for (var a = 0; a < k; a++) for (var b = COLOR_GAP[a] = [], j = 0; j < k; j++) {
+    b[j] = 9;
+    sets.forEach(function (V) { if (V[a] && V[j]) for (var s = 0; s < 3; s++) b[j] = Math.min(b[j], (s ? 1.15 : 1) * Math.hypot(V[a][s][0] - V[j][s][0], V[a][s][1] - V[j][s][1], V[a][s][2] - V[j][s][2])); });
+  }
+  return COLOR_GAP;
+}
+/* a color number for each region: the same every time for the same board */
+function regionColors(p) {
+  var n = p.n, D = colorGaps(), k = D.length, near = {}, E = [], i, j, r, c, best = null;
+  if (k < n) { for (best = [], i = 0; i < n; i++) best.push(i % k); return best; }
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) [[0, 1, 1], [1, 0, 1], [1, 1, .4], [1, -1, .4]].forEach(function (d) {
+    var g = p.reg[r][c], h = (p.reg[r + d[0]] || [])[c + d[1]]; if (h === undefined || h === g) return;
+    var key = Math.min(g, h) + '|' + Math.max(g, h); near[key] = Math.max(near[key] || 0, d[2]);   /* corners count for less */
+  });
+  for (var key in near) { var q = key.split('|'); E.push([+q[0], +q[1], near[key]]); }
+  function cost(a) { var t = 0; for (var e = 0; e < E.length; e++) t += E[e][2] * Math.exp(-D[a[E[e][0]]][a[E[e][1]]] / .025); return t; }
+  var rnd = Engine.rng(Engine.hashString('colors|' + p.reg.map(function (x) { return x.join(''); }).join('|')));
+  for (var go = 0; go < 12; go++) {
+    var a = [], t, now, was, better = true;
+    for (i = 0; i < k; i++) a.push(i);
+    if (go) for (i = k - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    now = cost(a);
+    while (better) { better = false; for (i = 0; i < n; i++) for (j = i + 1; j < k; j++) { t = a[i]; a[i] = a[j]; a[j] = t; was = cost(a); if (was < now - 1e-12) { now = was; better = true; } else { t = a[i]; a[i] = a[j]; a[j] = t; } } }
+    if (!best || now < best.cost - 1e-12) best = { cost: now, a: a.slice(0, n) };
+  }
+  return best.a;
+}
 function buildBoard() {
   var b = $('#board'), p = G.puz, n = p.n, pal = C.theme.palette, h = '';
   b.style.setProperty('--n', n);
   /* lines between squares: faint between squares of one region, darker between different regions.
      Each square draws its own side, so a region border is two thin lines side by side. */
-  var light = inkRgb(.28), dark = inkRgb(.58);
+  var tint = regionColors(p), light = inkRgb(.28), dark = inkRgb(.58);
   for (var r = 0; r < n; r++) {
     for (var c = 0; c < n; c++) {
       var g = p.reg[r][c], sh = [];
@@ -1090,8 +1152,8 @@ function buildBoard() {
         var diff = p.reg[rr][cc] !== g, w = diff ? .75 : .5, x = d[2] === 'left' ? w : d[2] === 'right' ? -w : 0, y = d[2] === 'top' ? w : d[2] === 'bottom' ? -w : 0;
         sh.push('inset ' + x + 'px ' + y + 'px 0 0 ' + (diff ? dark : light));
       });
-      var st = 'background-color:' + pal[g % pal.length] + ';box-shadow:' + (sh.join(',') || 'none');
-      h += '<div class="cell p' + (g % 10 + 1) + '" data-i="' + (r * n + c) + '" style="' + st + '"></div>';
+      var st = 'background-color:' + pal[tint[g]] + ';box-shadow:' + (sh.join(',') || 'none');
+      h += '<div class="cell p' + (tint[g] % 10 + 1) + '" data-i="' + (r * n + c) + '" style="' + st + '"></div>';
     }
   }
   b.innerHTML = h;
@@ -1184,7 +1246,7 @@ function recomputeAuto() {
 function crowd() {
   if (G.crowd) return G.crowd;
   var L = C.icons.lives || {}, n = {}, top = 0, k;
-  for (var g = 0; g < G.puz.n; g++) { var c = catForRegion(g); k = c.tier === 'party' ? 'party' : c.kind; if (c !== OLLIE && L[k]) top = Math.max(top, n[k] = (n[k] || 0) + num((C.icons.livesWeight || {})[k], 1)); }
+  for (var g = 0; g < G.puz.n; g++) { var c = catForRegion(g); k = c.tier === 'party' && partyFor(G.kind, G.id) ? 'party' : c.kind; if (c !== OLLIE && L[k]) top = Math.max(top, n[k] = (n[k] || 0) + num((C.icons.livesWeight || {})[k], 1)); }
   G.crowd = []; for (k in L) if (n[k] === top && top) G.crowd.push(k);
   return G.crowd;
 }
@@ -1468,7 +1530,7 @@ function maybeNote() {
 }
 /* the parade: a screen of its own. Two rows of critters march past, the leader in front. */
 function openParade(n, after) {
-  var P = C.parade, crowd = seededShuffle(C.cats.filter(function (c) { return c.art !== P.lead && c.tier !== 'party'; }).map(catHtml).concat((P.extra || []).map(function (a) { return art(a, true); })), 'parade|' + n).slice(0, 24), one = crowd.length < 11, props = ['\uD83E\uDD41', '\uD83C\uDFBA', '\uD83C\uDF88', '\uD83C\uDF8A'];
+  var P = C.parade, met = C.album.enabled && after ? S.met || {} : null, crowd = seededShuffle(C.cats.filter(function (c) { return c.art !== P.lead && c.tier !== 'party' && (!met || met[catKey(c)]); }).map(catHtml).concat((P.extra || []).map(function (a) { return art(a, true); })), 'parade|' + n).slice(0, 24), one = crowd.length < 11, props = ['\uD83E\uDD41', '\uD83C\uDFBA', '\uD83C\uDF88', '\uD83C\uDF8A'];
   var face = function (h, i, c) { return '<span class="' + (c || '') + '" style="--i:' + i + '">' + h + '</span>'; };
   if (P.last) crowd.push(art(P.last, true));
   var row = function (list, lead) { return '<div class="lane' + (one ? ' solo' : '') + '"><div class="track">' + (lead ? face(art(P.lead || HOST_ART, true), 0, 'lead') + face('\uD83E\uDD41', 1, 'prop') : '') + list.map(function (c, i) { return face(c, i) + (i % 3 === 2 ? face(props[(i / 3 | 0) % 4], i, 'prop') : ''); }).join('') + '</div></div>'; };
@@ -1996,4 +2058,6 @@ if (FORCE) {
 /* a party level can be looked at early. Nothing about it is saved. */
 var fy = FORCE && C.parties.filter(function (p) { return String(p.hash || '').toLowerCase() === FORCE; })[0];
 if (fy) { FORCE = ''; previewing = true; startLevel(fy.every - 1); }
+var fs = FORCE && SPOTS.filter(function (p) { return String(p.hash || '').toLowerCase() === FORCE; })[0];
+if (fs) { FORCE = ''; previewing = true; startLevel(fs.levels[0] - 1); }
 })();
