@@ -219,8 +219,51 @@ function rueSantaSvg(anim) {
     '<rect x="-26" y="-2" width="52" height="11" rx="5.5" fill="#fffdfa" ' + ST + '/></g>' + s.slice(at);
 }
 
+/* ---------- fetch with Ollie: the hallway, his bunny, and the bunny in his mouth ---------- */
+var FETCH = (function () {
+  /* Ollie's real bunny: a shaggy tan plush in mid leap, facing left */
+  var K = 'stroke="#4a3428" stroke-width="2" stroke-linejoin="round"';
+  /* a furry outline: little tufts around an oval */
+  function fluff(cx, cy, rx, ry, n, fill, rot) {
+    var d = '', i, a, m;
+    for (i = 0; i <= n; i++) {
+      a = i / n * Math.PI * 2; m = (i - .5) / n * Math.PI * 2;
+      var p = (cx + rx * Math.cos(a)).toFixed(1) + ' ' + (cy + ry * Math.sin(a)).toFixed(1);
+      d += i ? ' Q' + (cx + (rx + 3.2) * Math.cos(m)).toFixed(1) + ' ' + (cy + (ry + 3.2) * Math.sin(m)).toFixed(1) + ' ' + p : 'M' + p;
+    }
+    return '<path d="' + d + 'Z" fill="' + fill + '" ' + K + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
+  }
+  function paw(x, y, rot, rx) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="5.6" fill="#4a3024" ' + K + ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"/>'; }
+  var BUNNY_IN = paw(10, 66, -12, 8) + paw(88, 68, 42, 13) +
+    fluff(91, 37, 8, 8, 9, '#f6efdf') +
+    fluff(61, 53, 28, 17, 22, '#cbb298', 6) +
+    paw(30, 80, -48, 11) +
+    fluff(38, 61, 15, 13, 14, '#d9c6ad') +
+    fluff(44, 22, 7, 13, 10, '#bda288', 48) +
+    fluff(31, 46, 21, 19, 18, '#d6c2a8') +
+    fluff(58, 31, 15, 7.5, 12, '#c6ac92', -12) +
+    '<path d="M55 32 Q63 26 71 29 Q66 36 56 35 Z" fill="#8a5a3c"/>' +
+    '<ellipse cx="27" cy="55" rx="13" ry="8" fill="#e9dcc8"/>' +
+    '<path d="M11 47 Q8 55 14 59 Q20 58 19 52 Z" fill="#4a3024"/>' +
+    '<ellipse cx="29" cy="42" rx="4.6" ry="3.8" fill="#14121a" stroke="#efe4d2" stroke-width="1.2"/><circle cx="27.8" cy="40.8" r="1.1" fill="#fff"/>' +
+    '<path d="M48 50 l5 4 M62 46 l6 3 M72 54 l5 5 M55 62 l4 5 M38 33 l5 3 M22 34 l4 4" fill="none" stroke="#9c7f66" stroke-width="2" stroke-linecap="round"/>';
+    /* the bunny held in Ollie's mouth: open mouth, the bunny across it, then nose and jaw on top */
+  var O = 'stroke="#2a2030" stroke-linejoin="round" stroke-linecap="round"';
+  var MOUTH = '<g transform="translate(0 -2)">' +
+    '<ellipse cx="50" cy="75" rx="15" ry="10" fill="#4a1f2b" ' + O + ' stroke-width="2"/>' +
+    '<g transform="translate(7 39) scale(.86)">' + BUNNY_IN + '</g>' +
+    '<path d="M32 67 Q32 54 50 54 Q68 54 68 67 Q67 74 58 73 Q52 72 50 68 Q48 72 42 73 Q33 74 32 67 Z" fill="#f4e4cc" ' + O + ' stroke-width="1.8"/>' +
+    '<ellipse cx="50" cy="60" rx="7" ry="5" fill="#1c1822"/><ellipse cx="48" cy="58.4" rx="2" ry="1.2" fill="#fff" opacity=".6"/>' +
+    '<path d="M50 65 L50 68" fill="none" ' + O + ' stroke-width="2.2"/>' +
+    '<path d="M38 83 Q50 82 62 83 Q58 92 50 92 Q42 92 38 83 Z" fill="#f4e4cc" ' + O + ' stroke-width="2"/></g>';
+  return { hall: "<rect width=\"100\" height=\"100\" fill=\"#f3e2c9\"/><polygon points=\"0,0 30,18 30,48 0,100\" fill=\"#e8cfae\"/><polygon points=\"100,0 70,18 70,48 100,100\" fill=\"#e8cfae\"/><polygon points=\"0,0 100,0 70,18 30,18\" fill=\"#fbf3e6\"/><rect x=\"30\" y=\"18\" width=\"40\" height=\"30\" fill=\"#efdabb\"/><polygon points=\"0,100 30,48 70,48 100,100\" fill=\"#b98a5d\"/><polygon points=\"30,100 43,48 57,48 70,100\" fill=\"#c7586f\" opacity=\".75\"/><polygon points=\"43.0,24.0 57.0,24.0 57.0,48.0 43.0,48.0\" fill=\"#a97d55\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><circle cx=\"54\" cy=\"37\" r=\"1\" fill=\"#f4d06f\"/><polygon points=\"36.0,24.0 41.5,24.0 41.5,48.0 36.0,48.0\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><line x1=\"36.0\" y1=\"30.0\" x2=\"41.5\" y2=\"30.0\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"36.0\" y1=\"36.0\" x2=\"41.5\" y2=\"36.0\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"36.0\" y1=\"42.0\" x2=\"41.5\" y2=\"42.0\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><polygon points=\"58.5,24.0 64.0,24.0 64.0,48.0 58.5,48.0\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><line x1=\"58.5\" y1=\"30.0\" x2=\"64.0\" y2=\"30.0\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"58.5\" y1=\"36.0\" x2=\"64.0\" y2=\"36.0\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"58.5\" y1=\"42.0\" x2=\"64.0\" y2=\"42.0\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><polygon points=\"36.0,19.5 64.0,19.5 64.0,22.8 36.0,22.8\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><line x1=\"41.6\" y1=\"19.5\" x2=\"41.6\" y2=\"22.8\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"47.2\" y1=\"19.5\" x2=\"47.2\" y2=\"22.8\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"52.8\" y1=\"19.5\" x2=\"52.8\" y2=\"22.8\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><line x1=\"58.4\" y1=\"19.5\" x2=\"58.4\" y2=\"22.8\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><polygon points=\"18.0,25.9 27.5,25.8 27.5,52.3 18.0,68.8\" fill=\"#fbf3e6\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"19.3,28.6 26.4,27.7 26.4,54.2 19.3,66.5\" fill=\"#8c6a55\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"1.5,24.1 14.5,24.6 14.5,74.9 1.5,97.4\" fill=\"#fffaf2\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"3.0,72.5 7.6,67.1 7.6,77.0 3.0,83.6\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"3.0,58.5 7.6,54.7 7.6,64.6 3.0,69.7\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"3.0,44.6 7.6,42.4 7.6,52.3 3.0,55.7\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"3.0,30.6 7.6,30.1 7.6,39.9 3.0,41.8\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"8.5,66.0 13.1,60.6 13.1,69.0 8.5,75.6\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"8.5,54.0 13.1,50.2 13.1,58.5 8.5,63.6\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"8.5,42.0 13.1,39.8 13.1,48.1 8.5,51.6\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"8.5,30.0 13.1,29.4 13.1,37.7 8.5,39.6\" fill=\"#bfe0ee\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><circle cx=\"13.4\" cy=\"52.0\" r=\"1\" fill=\"#f4d06f\" stroke=\"#3b2f4a\" stroke-width=\"1\" vector-effect=\"non-scaling-stroke\"/><polygon points=\"100.0,22.0 89.5,22.9 89.5,81.8 100.0,100.0\" fill=\"#fbf3e6\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"100.0,27.0 91.0,26.7 91.0,84.4 100.0,100.0\" fill=\"#8c6a55\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><line x1=\"85.0\" y1=\"56.5\" x2=\"85.0\" y2=\"74.0\" stroke=\"#5d3f2c\" stroke-width=\"4\" vector-effect=\"non-scaling-stroke\"/><line x1=\"74.5\" y1=\"44.9\" x2=\"74.5\" y2=\"55.8\" stroke=\"#5d3f2c\" stroke-width=\"4\" vector-effect=\"non-scaling-stroke\"/><line x1=\"78.0\" y1=\"56.5\" x2=\"78.0\" y2=\"74.0\" stroke=\"#5d3f2c\" stroke-width=\"4\" vector-effect=\"non-scaling-stroke\"/><line x1=\"69.2\" y1=\"44.9\" x2=\"69.2\" y2=\"55.8\" stroke=\"#5d3f2c\" stroke-width=\"4\" vector-effect=\"non-scaling-stroke\"/><polygon points=\"78.0,56.5 69.2,44.9 69.2,47.5 78.0,59.9\" fill=\"#7d5539\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"85.0,56.5 78.0,56.5 78.0,59.9 85.0,59.9\" fill=\"#6b4630\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\" /><polygon points=\"85.0,56.5 74.5,44.9 69.2,44.9 78.0,56.5\" fill=\"#a97d55\" stroke=\"#3b2f4a\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\" /><path d=\"M81.9 55.2 q-3 -3 -1 -6 h2 q2 3 -1 6 z\" fill=\"#7fb3a6\" stroke=\"#3b2f4a\" stroke-width=\"1.5\" vector-effect=\"non-scaling-stroke\"/><circle cx=\"80.2\" cy=\"47.2\" r=\"1.5\" fill=\"#ff8fb0\"/><circle cx=\"83.0\" cy=\"47.9\" r=\"1.4\" fill=\"#ffd84d\"/>", toy: BUNNY_IN, mouth: MOUTH };
+})();
+/* Ollie asking to play: his face with the bunny already in his mouth */
+function ollieFetchSvg(anim) { return ollieSvg(anim).replace('</g></svg>', '</g>' + FETCH.mouth + '</svg>'); }
+
 window.CRITTERS = {
-  art: { rue: rueSvg, pip: pipSvg, basil: basilSvg, neil: neilSvg, shelly: shellySvg, cunty: cuntySvg, tiddies: tiddiesSvg, ollie: ollieSvg, gene: geneFace(true), ruesanta: rueSantaSvg },
+  fetch: FETCH,
+  art: { rue: rueSvg, pip: pipSvg, basil: basilSvg, neil: neilSvg, shelly: shellySvg, cunty: cuntySvg, tiddies: tiddiesSvg, ollie: ollieSvg, olliefetch: ollieFetchSvg, gene: geneFace(true), ruesanta: rueSantaSvg },
   /* the faces that drift around in the background, in order */
   background: ['rue', 'pip', 'basil', 'neil', 'cunty', 'tiddies']
 };

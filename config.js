@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v82",
+  build: "v83",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -738,6 +738,24 @@ window.CONFIG = {
     loseLines: [                         // and on the lose screen
       "You lost?! That's okay! You're still the best person ever! Wanna throw a rabbit?!"
     ]
+  },
+
+  /* ---------- Fetch with Ollie ----------
+     Once every 100 levels Ollie comes in after a round with his bunny. Five fetches wins the prize.
+     Preview: index.html#fetch (gives nothing). */
+  fetch: {
+    every: 100, hash: "fetch", art: "ollie", asker: "olliefetch", name: "Ollie",
+    title: "Fetch with Ollie!", ask: "Sorry mama, it's time to fetch.", button: "Okay",
+    goal: 5, gift: { hints: 2, rescues: 1 },
+    note: "Flick the bunny up the hall.", prize: "You got", done: "Good boy!", later: "Later",
+    lines: {
+      start: ["BORK! Throw it! Throw it! Mom, throw it!", "Is it the bunny? It's the bunny! BORK!", "Hi hi hi! Bunny time! Hi!"],
+      back: ["Here, Mom! Here's the bunny! Again?", "I brought it back! I'm a good boy. BORK!"],
+      done: ["Five bunnies! We did it! Pizza crusts now?", "Hints and a rescue for you, Mom! BORK!"],
+      short: ["That was tiny, Mom. Bigger! BORK!"],
+      throw: ["BORK! Go, bunny!", "Wheee! Bunny! Bunny!", "Mom, that was a good one. BORK!"],
+      fetch: ["Got it! Got it! BORK!", "Bunny! Mine! Okay, I'll share. Bork."]
+    }
   },
 
   /* ---------- About page (opened from the title screen) ---------- */
