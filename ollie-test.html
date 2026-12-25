@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Fetch with Ollie (test)</title>
+<style>
+  :root { --ink: #3b2f4a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink); background: #ffeef4; display: flex; justify-content: center; user-select: none; -webkit-user-select: none; }
+  #app { position: relative; width: 100%; max-width: 460px; height: 100%; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); }
+  .top { display: flex; justify-content: space-between; font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+  #hall { position: relative; flex: 1; min-height: 0; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; touch-action: none; }
+  #hall > svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .thing { position: absolute; transform-origin: 50% 100%; touch-action: none; }
+  .thing svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #ollie { width: 190px; height: 190px; z-index: 2; }
+  #bunny { width: 120px; height: 120px; z-index: 3; cursor: grab; }
+  #say { position: absolute; z-index: 4; left: 50%; top: 10px; transform: translateX(-50%); width: max-content; max-width: 90%; text-align: center; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-size: 17px; font-weight: 700; pointer-events: none; }
+  #say:empty { display: none; }
+  #note { font-size: 16px; font-weight: 700; text-align: center; min-height: 2.6em; display: flex; align-items: center; justify-content: center; }
+  button { font: inherit; font-weight: 900; font-size: 19px; color: #fff; background: #ff6f9c; border: 3px solid var(--ink); border-radius: 999px; padding: 12px 28px; }
+  #cover { position: absolute; inset: 0; z-index: 10; background: #ffeef4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+  #cover .hero { width: 170px; height: 170px; }
+  #cover h1 { font-size: 30px; }
+  #ver { font-size: 14px; opacity: .7; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><span>Fetch with Ollie</span><span id="score">0 / 5</span></div>
+  <div id="hall">
+    <svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="100" height="100" fill="#f3e2c9"/>
+      <polygon points="0,0 30,18 30,48 0,100" fill="#e8cfae"/><polygon points="100,0 70,18 70,48 100,100" fill="#e8cfae"/>
+      <polygon points="0,0 100,0 70,18 30,18" fill="#fbf3e6"/>
+      <rect x="30" y="18" width="40" height="30" fill="#efdabb"/>
+      <rect x="43" y="24" width="14" height="24" fill="#a97d55"/><circle cx="54" cy="37" r="1" fill="#f4d06f"/>
+      <polygon points="0,100 30,48 70,48 100,100" fill="#b98a5d"/>
+      <polygon points="30,100 43,48 57,48 70,100" fill="#c7586f" opacity=".75"/>
+      <polygon points="7,32 17,35 17,52 7,57" fill="#9cc7d8" stroke="#3b2f4a" stroke-width=".6"/>
+      <polygon points="83,35 93,32 93,57 83,52" fill="#f4c96b" stroke="#3b2f4a" stroke-width=".6"/>
+    </svg>
+    <div id="say"></div>
+    <div class="thing" id="ollie"></div>
+    <div class="thing" id="bunny"></div>
+  </div>
+  <p id="note"></p>
+  <div id="cover">
+    <div class="hero" id="hero"></div>
+    <h1>Fetch with Ollie!</h1>
+    <p>Drag the bunny and flick it up the hallway.<br>Get it back 5 times to win.</p>
+    <button id="start">Play</button>
+    <div id="ver">Fetch test t1</div>
+  </div>
+</div>
+<script src="critters.js?t=t1"></script>
+<script>
+(function () {
+  var GOAL = 5;
+  var LINES = {
+    start: ['BORK! Throw it! Throw it! Mom, throw it!', "Is it the bunny? It's the bunny! BORK!", 'Hi hi hi! Bunny time! Hi!'],
+    fly: ['BORK! Go, bunny!', 'Wheee! Bunny! Bunny!', 'Mom, that was a good one. BORK!'],
+    got: ['Got it! Got it! BORK!', "Bunny! Mine! Okay, I'll share. Bork."],
+    back: ["Here, Mom! Here's the bunny! Again?", "I brought it back! I'm a good boy. BORK!"],
+    done: ['Five bunnies! We did it! Pizza crusts now?', 'Hints and a rescue for you, Mom! BORK!'],
+    short: ['That was tiny, Mom. Bigger! BORK!']
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var hall = $('hall'), ollie = $('ollie'), bunny = $('bunny');
+  var ink = 'stroke="#3b2f4a" stroke-width="3" stroke-linejoin="round"';
+  var BUNNY = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<ellipse cx="38" cy="22" rx="8" ry="20" fill="#f7f1ff" ' + ink + '/><ellipse cx="38" cy="22" rx="3.4" ry="14" fill="#ffb3c7"/>' +
+    '<ellipse cx="62" cy="22" rx="8" ry="20" fill="#f7f1ff" ' + ink + '/><ellipse cx="62" cy="22" rx="3.4" ry="14" fill="#ffb3c7"/>' +
+    '<ellipse cx="50" cy="68" rx="26" ry="22" fill="#f7f1ff" ' + ink + '/>' +
+    '<circle cx="41" cy="62" r="3" fill="#3b2f4a"/><circle cx="59" cy="62" r="3" fill="#3b2f4a"/>' +
+    '<ellipse cx="50" cy="68" rx="3" ry="2.2" fill="#ff9db3"/>' +
+    '<path d="M45 74 Q50 78 55 74" fill="none" stroke="#3b2f4a" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<circle cx="50" cy="91" r="5" fill="#fff" ' + ink + '/></svg>';
+  var art = window.CRITTERS && window.CRITTERS.art && window.CRITTERS.art.ollie;
+  var face = art ? art(true) : '';
+  ollie.innerHTML = face; $('hero').innerHTML = face; $('hero').firstChild && ($('hero').firstChild.style.cssText = 'width:100%;height:100%');
+  bunny.innerHTML = BUNNY;
+
+  var HOME = { z: 0, x: 0 }, SIT = { z: .28, x: -.55 };
+  var o = { z: SIT.z, x: SIT.x }, b = { z: 0, x: 0 }, busy = false, drag = null, score = 0, turn = 0;
+  function pick(k) { var a = LINES[k]; return a[Math.floor(Math.random() * a.length)]; }
+  function say(k) { $('say').textContent = pick(k); }
+  /* z: 0 is at your feet, 1 is the far door. x: -1 left, 1 right. lift raises it off the floor. */
+  function spot(z, x) { var w = hall.clientWidth, h = hall.clientHeight; return { px: w / 2 + x * w * .34 * (1 - .55 * z), py: h * (.97 - .47 * z), s: 1 - .68 * z }; }
+  function place(el, z, x, lift, rot) {
+    var p = spot(z, x), n = el.offsetWidth;
+    el.style.left = (p.px - n / 2) + 'px'; el.style.top = (p.py - n - (lift || 0)) + 'px';
+    el.style.transform = 'scale(' + p.s + ') rotate(' + (rot || 0) + 'deg)';
+  }
+  function tween(ms, step, then) {
+    var t0 = null, mine = turn;
+    requestAnimationFrame(function f(t) {
+      if (mine !== turn) return;
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / ms); step(k);
+      if (k < 1) requestAnimationFrame(f); else then && then();
+    });
+  }
+  function draw() { place(ollie, o.z, o.x); place(bunny, b.z, b.x); }
+  function reset() { turn++; score = 0; busy = false; o = { z: SIT.z, x: SIT.x }; b = { z: 0, x: 0 }; bunny.classList.remove('hidden'); $('score').textContent = '0 / ' + GOAL; $('note').textContent = 'Flick the bunny up the hall.'; draw(); say('start'); }
+  function run(to, ms, carry, then) {
+    var from = { z: o.z, x: o.x };
+    tween(ms, function (k) {
+      o.z = from.z + (to.z - from.z) * k; o.x = from.x + (to.x - from.x) * k;
+      var hop = Math.abs(Math.sin(k * Math.PI * 6)) * 18 * (1 - .68 * o.z), tilt = Math.sin(k * Math.PI * 12) * 6;
+      place(ollie, o.z, o.x, hop, tilt);
+      if (carry) { b.z = Math.max(0, o.z - .03); b.x = o.x + .14; place(bunny, b.z, b.x, hop + 14 * (1 - .68 * o.z), tilt); }
+    }, then);
+  }
+  function toss(power, side) {
+    busy = true; say('fly'); $('note').textContent = '';
+    var z = .25 + .7 * power, x = Math.max(-1, Math.min(1, side)) * .8, from = { z: b.z, x: b.x, lift: b.lift || 0 };
+    tween(750, function (k) {
+      b.z = from.z + (z - from.z) * k; b.x = from.x + (x - from.x) * k;
+      place(bunny, b.z, b.x, from.lift * (1 - k) + Math.sin(k * Math.PI) * hall.clientHeight * .28, k * 720);
+    }, function () {
+      b = { z: z, x: x };
+      run(b, 500 + 700 * z, false, function () {
+        say('got'); b.z = Math.max(0, o.z - .03); b.x = o.x + .14; place(bunny, b.z, b.x, 14);
+        run({ z: .06, x: -.2 }, 600 + 800 * z, true, function () {
+          score++; $('score').textContent = score + ' / ' + GOAL;
+          b = { z: 0, x: 0 }; draw(); busy = false;
+          if (score >= GOAL) {
+            busy = true; say('done'); $('note').textContent = 'Prize in the real game: 2 hints and a rescue!';
+            $('start').textContent = 'Play again'; setTimeout(function () { $('cover').classList.remove('hidden'); }, 2600);
+          } else { say('back'); run(SIT, 500, false); }
+        });
+      });
+    });
+  }
+  bunny.addEventListener('pointerdown', function (e) {
+    if (busy) return;
+    e.preventDefault(); try { bunny.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    drag.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (drag.length > 30) drag.splice(1, 1);
+    var r = hall.getBoundingClientRect(), n = bunny.offsetWidth;
+    bunny.style.left = (e.clientX - r.left - n / 2) + 'px'; bunny.style.top = (e.clientY - r.top - n / 2) + 'px'; bunny.style.transform = 'scale(1)';
+  });
+  function release(e) {
+    if (!drag) return;
+    var first = drag[0], now = performance.now(), recent = drag.filter(function (p) { return now - p.t < 160; })[0] || drag[drag.length - 1];
+    drag = null;
+    var r = hall.getBoundingClientRect(), up = first.y - e.clientY, speed = Math.max(0, (recent.y - e.clientY) / Math.max(40, now - recent.t));
+    if (e.type === 'pointercancel' || up < r.height * .08) { b = { z: 0, x: 0 }; draw(); say('short'); return; }
+    var power = Math.max(0, Math.min(1, up / (r.height * .7) * .5 + speed / 2.2 * .5));
+    var x = (e.clientX - r.left) / r.width * 2 - 1;
+    /* start the flight from where the finger let go */
+    var floor = r.height * .97, lift = Math.max(0, floor - (e.clientY - r.top) - bunny.offsetWidth / 2);
+    b = { z: 0, x: x / .68, lift: lift };
+    toss(power, x + (e.clientX - first.x) / r.width);
+  }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  window.addEventListener('resize', function () { if (!busy) draw(); });
+  $('start').addEventListener('click', function () { $('cover').classList.add('hidden'); reset(); });
+})();
+</script>
+</body>
+</html>

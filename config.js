@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v80",
+  build: "v81",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -138,14 +138,20 @@ window.CONFIG = {
             "Hello. I'd love to be on the screen. Is there room? There isn't. Okay.",
             "I smell salmon. I don't. But I hope.",
             "Is the fireplace on? It's chilly in here. I'm big, but I still get cold.",
-            "Hi. Could somebody turn on the fireplace? I'd sit right in front of it. Gently."
+            "Hi. Could somebody turn on the fireplace? I'd sit right in front of it. Gently.",
+            "Mama, you're here! Is there salmon? No? Okay, hi anyway.",
+            "Oh! You came. Could someone turn on the fireplace for me?",
+            "Hello. I'm the big one. The one who loves you the most, mama."
           ],
           start: [
             "Okay. I'll watch. Quietly. Because I'm big.",
             "Good luck. I'll sit here and be big for you.",
             "Is this a food puzzle? It looks like a food puzzle.",
             "Could we turn on the fireplace first? Then I'll watch. Warmly.",
-            "Is there salmon at the end of this puzzle? There's no salmon? Okay. I'll still watch."
+            "Is there salmon at the end of this puzzle? There's no salmon? Okay. I'll still watch.",
+            "Is this a puzzle with salmon in it? Asking softly.",
+            "Okay. Start. I'm nervous, but I'm big, so I'm brave.",
+            "Ready! I'm so excited I might knock over a cup. I won't. Maybe."
           ],
           daily: [
             "A daily puzzle? Like a daily snack? Please say yes.",
@@ -170,7 +176,11 @@ window.CONFIG = {
             "Yay. Sorry. Yay.",
             "That was good! I think! I'm not sure what is happening, but good!",
             "Wow. You're so smart. I walked into a door earlier.",
-            "Nice one. Does that earn salmon? Not for you. For me. Sorry."
+            "Nice one. Does that earn salmon? Not for you. For me. Sorry.",
+            "Oh, a cat! Is that a cat or a salmon? It's a cat. Okay.",
+            "That cat is in the right place. I think. Please say I'm right.",
+            "Nice cat! It looks warm there, like my fireplace spot.",
+            "Oh, good cat! I didn't put it there, but I approve."
           ],
           mark: [
             "X. Like a treasure map. Is the treasure salmon?",
@@ -184,11 +194,19 @@ window.CONFIG = {
             "Oh no. It's okay. I do that all the time.",
             "Oops! I bumped the board. Sorry. Did I do that? Maybe I did that.",
             "That's okay. You are doing great. I am proud of you. Gently.",
-            "Oops. Would salmon help? It wouldn't fix it, but it would help me."
+            "Oops. Would salmon help? It wouldn't fix it, but it would help me.",
+            "Oh no. Sorry, mama. That cat went the wrong way. My fault. Probably.",
+            "That one's wrong. I'd feel bad, but I'm too sleepy to feel bad.",
+            "Wrong cat. It's okay, mama. We have a whole puzzle to fix it.",
+            "Oh no. Wrong. I'm sorry I gave you the wrong feeling, mama."
           ],
           hint: [
             "I don't know the answer but I'll lean on it. Maybe that helps.",
-            "Here. I think. Sorry if I'm wrong. I usually am."
+            "Here. I think. Sorry if I'm wrong. I usually am.",
+            "Here's a clue. I found it under my big belly. The clue was under me.",
+            "Mama, I'll help. A hint is like a little salmon for the brain. Not real salmon.",
+            "Hint! I asked the fireplace. It said to look near the warm spot.",
+            "A hint for you, mama. I'll hold my breath until you find it. Okay, just a little."
           ],
           undo: [
             "Undo is good. I wish I could undo that sandwich I ate. No I don't.",
@@ -204,7 +222,12 @@ window.CONFIG = {
             "I'm big. I'm here. I'm very quiet. Please remember me.",
             "The fireplace would be nice right now. Just saying. Quietly.",
             "Fireplace and salmon. Both at once. I'm dreaming big. I'm big.",
-            "Is it salmon time? I'm only asking every few minutes."
+            "Is it salmon time? I'm only asking every few minutes.",
+            "Mama, I'm not hungry. I'm just thinking about salmon.",
+            "Still there? I'll stay right here. I'm very good at staying.",
+            "Hm. Maybe think about the fireplace. Maybe that helps you think.",
+            "I'm patient. Pip would be complaining by now.",
+            "Mama, is the puzzle hard? I'm not sure, but it looks hard. Sorry."
           ],
           win: [
             "You did it! I'm so happy. Is there cake? Is this a cake thing?",
@@ -238,12 +261,21 @@ window.CONFIG = {
             "Hi, mama. Come sit. I'll be warm.",
             "I've been waiting for a lap. Is that mama's lap?",
             "Hello. I made biscuits for you. They're invisible.",
-            "I'm the smart one. I'm also the soft one. I contain multitudes."
+            "I'm the smart one. I'm also the soft one. I contain multitudes.",
+            "Welcome, mama. Come cuddle, then we'll solve.",
+            "Hi, mama. I'm smart, soft and ready for a snuggle.",
+            "Mama's here. Good. The puzzle has been waiting. I'm sure it missed us.",
+            "Hi! I already know the first move. Shh. Cuddles first.",
+            "Hello, mama. Let me sit on your lap while we solve."
           ],
           start: [
             "I can see how this one goes already. Take your time.",
             "Rows, columns, colors. Easy. Then? Cuddles!",
-            "I'll help if you get stuck. Gently."
+            "I'll help if you get stuck. Gently.",
+            "Let's start, mama. I'll sit in your lap and watch the squares.",
+            "A new puzzle. I'm already purring a little. That's the start.",
+            "Mama, I'm ready. Are you ready? You are. I can tell.",
+            "Let's go. I'll purr quietly and think very loudly."
           ],
           daily: [
             "A new puzzle! Let's do it together. Under a blanket.",
@@ -265,7 +297,10 @@ window.CONFIG = {
             "Lovely. That one is right. I can tell.",
             "Good thinking, mama.",
             "Mm. Perfect. I'd purr but I'm concentrating.",
-            "See? You're smart too."
+            "See? You're smart too.",
+            "Mama, that cat is happy there. I can see it in its face.",
+            "Mm, that's the spot. You're getting so smart. Like me.",
+            "A cat! And it's right! Come cuddle me as a reward."
           ],
           mark: [
             "Good call. We can rule that one out.",
@@ -276,11 +311,23 @@ window.CONFIG = {
           wrong: [
             "It's okay. Everyone gets one wrong. Rue gets them all wrong.",
             "Oh no. Deep breath. You will get the next one.",
-            "That's not it, but you were close. Probably."
+            "That's not it, but you were close. Probably.",
+            "Oops, mama. That's a fun wrong. I'm still proud of you.",
+            "Not that one, mama. Take a breath and try again. Slowly.",
+            "Mm, wrong. Don't worry, I was wrong when I was a kitten too.",
+            "Wrong, but warm. Come cuddle while you think about it.",
+            "Okay, that one is wrong. I'd have guessed it too, mama.",
+            "Hmm. Not that one. Your paw is very brave, though."
           ],
           hint: [
             "I looked ahead for you. Here you go.",
-            "Don't tell Pip I was nice. He will want credit."
+            "Don't tell Pip I was nice. He will want credit.",
+            "Here's a hint, mama. I looked ahead and I'm very sure.",
+            "I peeked for you. Don't tell Pip. He'll want credit again.",
+            "Hint time! Come sit, and I'll show you the clever part.",
+            "I'm not cheating. I'm helping. There's a difference, mama.",
+            "The answer is near my cozy spot, next to your armpit, mama.",
+            "Here you go, mama. A little hint, with a little purr."
           ],
           undo: [
             "Undo is fine. Nobody has to know. It can be our secret, mama.",
@@ -294,7 +341,12 @@ window.CONFIG = {
             "I'll just knead the blanket until you're ready.",
             "No rush. I'm very comfy.",
             "Is it cuddle time? I think it's cuddle time.",
-            "Pip's being rude again. Ignore him. Come here and let's cuddle."
+            "Pip's being rude again. Ignore him. Come here and let's cuddle.",
+            "Take your time, mama. I'm purring while I wait.",
+            "I'll wait right here, on your lap, forever. Or until the puzzle is done.",
+            "Mama, are you thinking? I'll think too. Mostly about naps.",
+            "Nothing to hurry for. The blanket is warm and I'm in it.",
+            "Mama, I'll be a good cat and wait. Scritch, please."
           ],
           win: [
             "I knew you could do it. Now, cuddle?",
@@ -328,13 +380,21 @@ window.CONFIG = {
             "Yo. You're here. Good. Pet me.",
             "Sup. Rue is being weird again. Rue is always weird.",
             "Where is Leah? Has anyone seen Leah?",
-            "Hey. Hey. Look at me. Look at me. Okay good."
+            "Hey. Hey. Look at me. Look at me. Okay good.",
+            "Lady! You're here. Pet me. Now, lady.",
+            "Yo, lady. Pet me, then we'll do the puzzle.",
+            "Lady's here! Good. Now I'm not bored anymore. Pet me.",
+            "Welcome, lady. Did you rub lotion on your hand? Let's check."
           ],
           start: [
             "Easy one. Probably. Don't ask Rue.",
             "I could solve this. I just don't want to. Go ahead.",
             "Put me on the board. I'm the best cat. Put me first.",
-            "Hurry up. I think Leah's coming home soon."
+            "Hurry up. I think Leah's coming home soon.",
+            "Hurry up, lady. I'm starting. Pet me before I start.",
+            "Start! Did Leah teach you this? She didn't? Then I'm teaching you.",
+            "Lady, go. Don't mess it up. I'm watching.",
+            "Start. I'm already bored. Give me a treat to start faster."
           ],
           daily: [
             "Daily puzzle, lady. Do it before Rue wakes up.",
@@ -356,7 +416,11 @@ window.CONFIG = {
             "Look at that, a Pip. Great choice.",
             "Nice one, lady.",
             "Rue couldn't have done that. Just saying.",
-            "Yes. More of me on the board please."
+            "Yes. More of me on the board please.",
+            "Good placing, lady. Maybe you can place me next. I'm the best.",
+            "Yes! A cat. Good cat, lady. Now give me a treat for it.",
+            "Lady, you did it. Rub some lotion on your hand. That's your reward.",
+            "That's a cat! It's a good cat. It's almost as good as me."
           ],
           mark: [
             "X marks the spot. My spot. Mine.",
@@ -369,11 +433,20 @@ window.CONFIG = {
           wrong: [
             "Lady. No.",
             "Rue would've gotten that wrong too, so, you're fine.",
-            "That was bad. I won't say it was bad. It was bad."
+            "That was bad. I won't say it was bad. It was bad.",
+            "Lady, wrong. Pet me to make it right.",
+            "That was not it. Try again, lady. I'll wait with a treat.",
+            "Lady, that's not it. Rub some lotion on your hand and try again.",
+            "Nope, lady. Wrong cat. Don't make me say it twice.",
+            "Wrong. Fine. I'll forgive you if you pet me."
           ],
           hint: [
             "Fine. I'll help. Don't tell the others.",
-            "Here. You owe me a treat."
+            "Here. You owe me a treat.",
+            "Lady, I'll help. Pet me first. Then the hint.",
+            "Here's your hint. It cost you a treat. Pay up, lady.",
+            "Fine, lady. The answer is there. Now give me a snack. Or petting.",
+            "Hint! Rub some lotion on your hand and I'll point at the answer."
           ],
           undo: [
             "Undo it, lady. Nobody saw.",
@@ -387,7 +460,11 @@ window.CONFIG = {
             "Keep ignoring me and I'll sit on the phone. I will.",
             "Hand lotion? Hm? Anyone? Asking for a friend.",
             "Where did Leah go? She's not here. Why isn't she here?",
-            "Hurry up, I think Leah's coming home soon."
+            "Hurry up, I think Leah's coming home soon.",
+            "Lady, I'm bored. Pet me or I'll do something rude.",
+            "Lady, the puzzle is taking forever. Pet me while you wait.",
+            "Lady, is that a treat? It's not? Okay, I'll keep looking.",
+            "Lady, do you miss Leah? I miss Leah. Pet me."
           ],
           win: [
             "Solved. Because of me. Mostly.",
@@ -421,7 +498,11 @@ window.CONFIG = {
         "Shnundo here! That's me. I'm the shnundo.",
         "I'm very sparkly and very empty. Great combo.",
         "Hi hi hi hi hi. Oh, you're here. Hi.",
-        "Pet me, please? ...Okay. Puzzles. I'll be fine."
+        "Pet me, please? ...Okay. Puzzles. I'll be fine.",
+        "Hi! It's me, the shnundo. I'm wearing my shiny hat. Not real.",
+        "Welcome, mama! I saved the board for you. I think I saved it. Probably.",
+        "You're here! I was waiting so hard. I forgot what for.",
+        "Hi hi! I'm the shnundo, and this is my favorite place. Also the couch."
       ],
       start: [
         "Okay! Put cats in boxes. I love boxes.",
@@ -430,7 +511,13 @@ window.CONFIG = {
         "Cats go in the colors. Not next to the colors. In. Probably in.",
         "This one looks tricky. Everything looks tricky to me.",
         "Ready? I was born ready. Then I fell asleep.",
-        "Shiny on the outside, mystery on the inside. Mostly mystery."
+        "Shiny on the outside, mystery on the inside. Mostly mystery.",
+        "Start! I'm ready. I was ready before. Then I forgot.",
+        "Okay! The squares! I see them. I see all of them. Mostly.",
+        "Let's go, puzzle! I'll do my best. My best is a nap, but still.",
+        "Ooh, a fresh board! It's so clean. I'll make it messy. Sorry.",
+        "Start! I'll help by sitting on the table. It's very helpful, I promise.",
+        "Puzzle! I'm ready to cheer. Cheer first, think later. That's my plan."
       ],
       daily: [
         "Daily puzzle! A new one every day, like breakfast!",
@@ -458,7 +545,12 @@ window.CONFIG = {
         "Ooh, good one. Do I get a treat?",
         "That cat looks comfy. Can I have its spot?",
         "Yes! Probably! Keep going!",
-        "Sparkle sparkle! That was me. I'm sparkly."
+        "Sparkle sparkle! That was me. I'm sparkly.",
+        "There's a cat! It's sitting in the right spot. Or is that my spot?",
+        "Good cat! I'm very proud. Not as proud as I am of me.",
+        "That cat fits perfectly. Like a sock on a sock.",
+        "Yes, cat! I wish I could be a cat in a box. Boxes are nice.",
+        "Ooh! That's a cat. I got it right for once. Whoa."
       ],
       mark: [
         "An X! Like treasure!",
@@ -478,14 +570,26 @@ window.CONFIG = {
         "Hmm. Maybe think harder. I'll try thinking too. ...Nope.",
         "That cat is in the wrong spot! I could tell. A little. After you did it.",
         "Bonk! Wrong cat. Happens to the best of us. Mostly me.",
-        "Oh no. The shnundo is confused. That's just Tuesday."
+        "Oh no. The shnundo is confused. That's just Tuesday.",
+        "Oops! I'm sorry. My paw went the wrong way. Again.",
+        "Wrong! That's okay. Wrong is just right's silly cousin.",
+        "No no no! Not there. Maybe there? No. Okay, sorry.",
+        "Oh no! That cat is sad now. I made it sad. Sorry, cat.",
+        "That's the wrong box. I'd know. I have boxes at home.",
+        "Ooh, wrong. I'm wrong a lot. It's my favorite thing about me.",
+        "Uh oh, wrong cat. Shnundo's fault. Shnundo's always fault."
       ],
       hint: [
         "I know this one! ...No I don't. Here is a cat.",
         "Psst. Put a cat there. Don't ask me why.",
         "I looked very hard and the cat is here. Trust me. Maybe!",
         "Hint time! I found it by accident!",
-        "Shnundo brain activated! ...Nope. Anyway, here."
+        "Shnundo brain activated! ...Nope. Anyway, here.",
+        "Hint! Look at that spot. I think it's the spot. Probably the spot.",
+        "Shh. I have a hint. It's a secret. I forgot it. Here it is.",
+        "A hint! I'm helpful now. Don't ask me how. I don't know how.",
+        "I peeked at the puzzle with my crossed eyes. This cat goes here. Maybe.",
+        "Hint! It's the square next to the square. I'm very sure. I'm sure I'm sure."
       ],
       undo: [
         "Undo! Back in time! Like a zoomie, but sideways.",
@@ -503,7 +607,11 @@ window.CONFIG = {
         "Take your time. I'll just sit on your hand.",
         "Did you fall asleep? Can I join?",
         "Hey. Hey. Hey. Hey. ...What was I saying?",
-        "Ignore the puzzle, look at me! I'm sparkly!"
+        "Ignore the puzzle, look at me! I'm sparkly!",
+        "Hello? Anyone? I'm still here. Sitting here. Still.",
+        "Can I help think? I can think about snacks. That's helpful, right?",
+        "Psst. I'm bored. Can we go outside? No? Okay, I'll go find my ball.",
+        "Take your time. I'm going to look at the ceiling for a while."
       ],
       win: [
         "You did it! I helped! Mostly by watching!",
