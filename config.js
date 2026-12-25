@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v84",
+  build: "v85",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */

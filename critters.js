@@ -251,7 +251,7 @@ var FETCH = (function () {
   var O = 'stroke="#2a2030" stroke-linejoin="round" stroke-linecap="round"';
   var MOUTH = '<g transform="translate(0 -2)">' +
     '<ellipse cx="50" cy="75" rx="15" ry="10" fill="#4a1f2b" ' + O + ' stroke-width="2"/>' +
-    '<g transform="translate(7 39) scale(.86)">' + BUNNY_IN + '</g>' +
+    '<g transform="translate(9 50) scale(.82)">' + BUNNY_IN + '</g>' +
     '<path d="M32 67 Q32 54 50 54 Q68 54 68 67 Q67 74 58 73 Q52 72 50 68 Q48 72 42 73 Q33 74 32 67 Z" fill="#f4e4cc" ' + O + ' stroke-width="1.8"/>' +
     '<ellipse cx="50" cy="60" rx="7" ry="5" fill="#1c1822"/><ellipse cx="48" cy="58.4" rx="2" ry="1.2" fill="#fff" opacity=".6"/>' +
     '<path d="M50 65 L50 68" fill="none" ' + O + ' stroke-width="2.2"/>' +

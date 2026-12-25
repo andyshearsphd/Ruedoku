@@ -79,10 +79,10 @@
     <h1>Fetch with Ollie!</h1>
     <p>Drag the bunny and flick it up the hallway.<br>Get it back 5 times to win.</p>
     <button id="start">Play</button>
-    <div id="ver">Fetch test t3</div>
+    <div id="ver">Fetch test t4</div>
   </div>
 </div>
-<script src="critters.js?t=t3"></script>
+<script src="critters.js?t=t4"></script>
 <script>
 (function () {
   var GOAL = 5;
@@ -127,7 +127,7 @@
   var O = 'stroke="#2a2030" stroke-linejoin="round" stroke-linecap="round"';
   var MOUTH = '<g id="mouth" style="display:none" transform="translate(0 -2)">' +
     '<ellipse cx="50" cy="75" rx="15" ry="10" fill="#4a1f2b" ' + O + ' stroke-width="2"/>' +
-    '<g transform="translate(7 39) scale(.86)">' + BUNNY_IN + '</g>' +
+    '<g transform="translate(9 50) scale(.82)">' + BUNNY_IN + '</g>' +
     '<path d="M32 67 Q32 54 50 54 Q68 54 68 67 Q67 74 58 73 Q52 72 50 68 Q48 72 42 73 Q33 74 32 67 Z" fill="#f4e4cc" ' + O + ' stroke-width="1.8"/>' +
     '<ellipse cx="50" cy="60" rx="7" ry="5" fill="#1c1822"/><ellipse cx="48" cy="58.4" rx="2" ry="1.2" fill="#fff" opacity=".6"/>' +
     '<path d="M50 65 L50 68" fill="none" ' + O + ' stroke-width="2.2"/>' +
@@ -170,13 +170,13 @@
     }, then);
   }
   function toss(power, side) {
-    busy = true; say('fly'); bunny.style.zIndex = 1; /* under Ollie while it is down the hall */ $('note').textContent = '';
+    busy = true; say('fly'); $('note').textContent = '';
     var z = .25 + .7 * power, x = Math.max(-1, Math.min(1, side)) * .8, from = { z: b.z, x: b.x, lift: b.lift || 0 };
     tween(750, function (k) {
       b.z = from.z + (z - from.z) * k; b.x = from.x + (x - from.x) * k;
       place(bunny, b.z, b.x, from.lift * (1 - k) + Math.sin(k * Math.PI) * hall.clientHeight * .28, k * 720);
     }, function () {
-      b = { z: z, x: x };
+      b = { z: z, x: x }; bunny.style.zIndex = 1; /* it flew over him; on the floor he runs across the top of it */
       run(b, 500 + 700 * z, false, function () {
         say('got'); hold(true); b.z = Math.max(0, o.z - .03); b.x = o.x + .14; place(bunny, b.z, b.x, 14);
         run({ z: .06, x: -.2 }, 600 + 800 * z, true, function () {
