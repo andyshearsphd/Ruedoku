@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v85",
+  build: "v86",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -964,7 +964,7 @@ window.CONFIG = {
   },
 
   /* ---------- Surprises ---------- */
-  parade: { every: 10, title: "Ten in a row!", text: "We made you a parade! I'm in front! I think it's the front!", lead: "rue", extra: ["ollie"], last: "gene", button: "Best parade ever", hash: "parade" },
+  parade: { every: 10, title: "Ten in a row!", text: "We made you a parade! I'm in front! I think it's the front!", lead: "rue", extra: ["ollie"], button: "Best parade ever", hash: "parade" },
   /* now and then someone barges in during a round */
   takeover: {
     enabled: true, chance: 0.02, hash: "takeover",
