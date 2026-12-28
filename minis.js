@@ -1,7 +1,7 @@
 /*
  * RUEDOKU: MINI GAMES
  * ------------------------------------------------------------
- * Dinner Rush (MINIS.dinner). It draws itself into el, uses kit for faces, voices and sounds, and calls
+ * Treat Time (MINIS.dinner). It draws itself into el, uses kit for faces, voices and sounds, and calls
  * done({ head, stars, line, who, facts }) at the end, or done(null) when the player leaves.
  */
 (function () {
@@ -145,7 +145,7 @@ function dinner(el, kit, done) {
     if (over || g.gone) return;
     if (!hand) { kit.sfx.tap(); wiggle(tray, 'nudge'); return; }
     /* Ollie asks for crusts and takes anything at all */
-    if (id_ok(g.id, hand) === false) { roll = 0; g.age += 1500; kit.sfx.bad(); wiggle(g.el, 'no'); grab(null); return; }
+    if (id_ok(g.id, hand) === false) { roll = 0; g.age += 1500; kit.sfx.bad(); wiggle(g.el, 'no'); grab(null); if (points > 0) { points--; $('.mscore').textContent = points; pop(g, '-1'); } return; }
     var got = hand; grab(null); roll++; best = Math.max(best, roll); kit.sfx.good(roll - 1);
     var p = worth(g); if (roll % 5 === 0) p += 2;
     points += p; served++; $('.mscore').textContent = points; pop(g, '+' + p + (roll % 5 === 0 ? ' On a roll!' : ''));
@@ -207,19 +207,19 @@ function dinner(el, kit, done) {
   }
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', letGo); window.addEventListener('pointercancel', letGo);
   $('.mquit').onclick = function () { stop(); done(null); };
-  drawTray(); say('rue', 'Dinner time! Tap a food and tap who gets it, or drag it over!'); kit.sfx.ring();
+  drawTray(); say('rue', 'Mama. Mama! It\'s time for treats.'); kit.sfx.ring();
   T.after(22000, mew);
   T.each(function (d) {
     if (over) return;
     left -= d; $('.mtime i').style.transform = 'scaleX(' + Math.max(0, left / LEN) + ')'; $('.mtime').classList.toggle('low', left < 10000);
     seats.forEach(function (g, i) { if (!g || g.gone || seats.indexOf(g) !== i) return; g.age += d; var w = worth(g); if (w !== g.w) { g.w = w; [].forEach.call(g.el.querySelectorAll('.tips i'), function (n, k) { n.className = k < w ? 'on' : ''; }); } });
-    if (left <= 0) { over = true; letGo(); kit.sfx.ring(); say('rue', 'Bowls are empty! Dinner is over!'); T.after(1100, end); return; }
+    if (left <= 0) { over = true; letGo(); kit.sfx.ring(); say('rue', 'Bowls are empty! Treat time is over!'); T.after(1100, end); return; }
     fill(d);
   });
   function end() {
     var st = points >= 70 ? 3 : points >= 40 ? 2 : 1; stop();
     done({ head: points + ' points', stars: st, facts: [served + ' plates served', 'Longest streak: ' + best, 'Pizza crusts for Ollie: ' + crusts],
-      who: 'rue', line: st === 3 ? 'Everybody is full! Is it dinner time again?' : st === 2 ? 'Good dinner! I only forgot it a little.' : 'We all ate something! I think!' });
+      who: 'rue', line: st === 3 ? 'Everybody is full! Is it treat time again?' : st === 2 ? 'Good treats! I only forgot them a little.' : 'We all ate something! I think!' });
   }
   function stop() { T.stop(); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', letGo); window.removeEventListener('pointercancel', letGo); el.innerHTML = ''; }
   return stop;

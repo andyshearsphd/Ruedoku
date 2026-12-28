@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
-<title>Dinner Rush (test)</title>
+<title>Treat Time (test)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -22,11 +22,11 @@
 </head>
 <body>
 <div id="app"><div id="stage"></div></div>
-<script src="critters.js?t=d1"></script>
-<script src="minis.js?t=d1"></script>
+<script src="critters.js?t=d2"></script>
+<script src="minis.js?t=d2"></script>
 <script>
 (function () {
-  var VER = 'Dinner test t1', stage = document.getElementById('stage'), ac = null;
+  var VER = 'Treat Time test t2', stage = document.getElementById('stage'), ac = null;
   var NAMES = { rue: 'Rue', pip: 'Pip', basil: 'Basil', neil: 'Neil', ollie: 'Ollie' };
   function art(id) { return window.CRITTERS.art[id](false); }
   function tone(f0, f1, dur, type, vol, delay) {
@@ -49,7 +49,7 @@
     }
   };
   function screen(inner) { stage.innerHTML = '<div class="screen">' + inner + '<span id="ver">' + VER + '</span></div>'; document.getElementById('go').onclick = play; }
-  function cover() { screen('<div class="hero">' + art('rue') + '</div><h1>Dinner Rush</h1><p>45 seconds. Tap a food and tap who gets it,<br>or drag it over.</p><button class="go" id="go">Order up</button>'); }
+  function cover() { screen('<div class="hero">' + art('rue') + '</div><h1>Treat Time</h1><p><i>Mama. Mama! It\'s time for treats.</i></p><p>45 seconds. Tap a food and tap who gets it,<br>or drag it over. A wrong one costs a point.</p><button class="go" id="go">Order up</button>'); }
   function play() {
     stage.innerHTML = '';
     window.MINIS.dinner(stage, kit, function (r) {
