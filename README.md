@@ -4,7 +4,7 @@ A cat logic puzzle for iPhone, hosted by Rue.
 
 Place one cat in every row, every column and every colored region. No two cats may touch, not even at the corners. Every puzzle has exactly one answer and can be solved with logic.
 
-**Version:** v86, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.33.2. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
+**Version:** v87, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.33.2. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
 
 ## Run it
 
@@ -23,6 +23,10 @@ Put one of these after the web address to look at it early. Nothing is given or 
 - `#birthday`: July 28. `#mothersday`: the second Sunday of May.
 - `#streak`: every 7 days in a row. `#parade`: ten rounds in a row with three stars. `#takeover`: Pip or Ollie, in a level. `#outsiderue`: Rue gets outside.
 - `#finale` (every 100 levels), `#outside` (250, 750 and so on), `#shelly` (every 1000). A rescue follows every 50 levels.
+
+## Test pages
+
+- `dinner-test.html`: Dinner Rush (in `minis.js`), to play before it goes in the game. The game does not load it yet.
 
 ## Files
 

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Dinner Rush (test)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; background: #241433; color: #fff6fb; display: flex; justify-content: center; user-select: none; -webkit-user-select: none; }
+  #app { position: relative; width: 100%; max-width: 460px; height: 100%; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  #stage { position: relative; width: 100%; height: 100%; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+  .screen .hero { width: 170px; } .screen .hero svg { width: 100%; display: block; overflow: visible; }
+  h1 { font-size: 30px; } ul { list-style: none; font-weight: 700; line-height: 1.6; }
+  .stars { font-size: 44px; color: #f2bd4e; }
+  button.go { font: inherit; font-weight: 900; font-size: 19px; color: #fff; background: #d64882; border: 0; border-radius: 999px; padding: 14px 34px; box-shadow: 0 5px 0 #130b1c; }
+  #ver { font-size: 14px; opacity: .7; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"><div id="stage"></div></div>
+<script src="critters.js?t=d1"></script>
+<script src="minis.js?t=d1"></script>
+<script>
+(function () {
+  var VER = 'Dinner test t1', stage = document.getElementById('stage'), ac = null;
+  var NAMES = { rue: 'Rue', pip: 'Pip', basil: 'Basil', neil: 'Neil', ollie: 'Ollie' };
+  function art(id) { return window.CRITTERS.art[id](false); }
+  function tone(f0, f1, dur, type, vol, delay) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol || .1, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+    } catch (e) { }
+  }
+  var kit = {
+    art: art, name: function (id) { return NAMES[id] || id; },
+    voice: function (id) { if (id === 'ollie') tone(240, 110, .16, 'sawtooth', .12); else { var f = { rue: 620, basil: 700, neil: 360, pip: 500 }[id] || 560; tone(f, f * 1.25, .12, 'sine', .1); tone(f * 1.25, f * .8, .18, 'sine', .08, .11); } },
+    sfx: {
+      tap: function () { tone(520, 760, .05, 'sine', .05); },
+      good: function (n) { var f = [440, 494, 554, 659, 740, 880, 988, 1109][Math.min(n, 7)]; tone(f, f * 1.03, .09, 'triangle', .1); },
+      bad: function () { tone(240, 165, .22, 'triangle', .15); },
+      ring: function () { tone(880, 880, .3, 'sine', .1); tone(1175, 1175, .4, 'sine', .08, .12); }
+    }
+  };
+  function screen(inner) { stage.innerHTML = '<div class="screen">' + inner + '<span id="ver">' + VER + '</span></div>'; document.getElementById('go').onclick = play; }
+  function cover() { screen('<div class="hero">' + art('rue') + '</div><h1>Dinner Rush</h1><p>45 seconds. Tap a food and tap who gets it,<br>or drag it over.</p><button class="go" id="go">Order up</button>'); }
+  function play() {
+    stage.innerHTML = '';
+    window.MINIS.dinner(stage, kit, function (r) {
+      if (!r) return cover();
+      screen('<div class="hero">' + art(r.who) + '</div><h1>' + r.head + '</h1><div class="stars">' + '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + '</div><p>' + r.line + '</p><ul>' + r.facts.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul><p>' + (r.stars >= 2 ? 'Prize in the real game: 1 hint!' : 'Two stars would earn a hint') + '</p><button class="go" id="go">Play again</button>');
+    });
+  }
+  cover();
+})();
+</script>
+</body>
+</html>
