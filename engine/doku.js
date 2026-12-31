@@ -45,7 +45,7 @@ var DEFAULTS = {
   },
   cameos: [],
   rare: { enabled: false, name: 'Surprise', art: '', color: '#cf9560', image: '', chance: 0.001, hash: 'rare', line: '' },
-  rules: { allowDiagonalTouch: false, lives: 3, hints: 1, autoMarks: false, unlockAll: false, doubleTapMs: 450 },
+  rules: { allowDiagonalTouch: false, lives: 3, hints: 1, autoMarks: false, unlockAll: false, doubleTapMs: 450, doubleTapGuardMs: 100 },
   about: { photo: '', caption: '', paragraphs: [] },
   text: {
     play: 'Play', continueGame: 'Continue', daily: 'Daily puzzle', levels: 'Levels', settings: 'Settings', help: 'How to play', helpShort: 'Help',
@@ -90,6 +90,11 @@ var DEFAULTS = {
   parade: { every: 0, title: '{n} in a row!', text: 'We threw you a parade!', lead: '', extra: [], last: '', button: 'Take a bow', hash: 'parade' },
   /* rescue: a present after every N levels (0 = off). When the lives run out, a saved rescue gives one back and the round goes on.
      from: who hands it over, taken in turn [{name, art, line}]. used: what they say when it saves the day. */
+  /* minis (optional): a game's own mini games. Each is a function in the game's minis.js: MINIS[id](el, kit, done) draws itself into
+     el and calls done({ head, stars, line, who, facts }) at the end, or done(null) when the player leaves. They take turns: one is
+     offered the first time level N, 2N, 3N... is won. The gift is given once per mini game, for two stars or better. Once offered,
+     the album page has a button to play it again. list: [{ id, hash, title, name, art, ask, button, replay, gift }] */
+  minis: { every: 0, again: 'Play again', done: 'Done', short: 'Two stars would earn a prize', list: [] },
   /* fetch: a throwing minigame, offered after one won level in every N levels (0 = off). The drawings are in critters.js:
      CRITTERS.fetch = { hall, toy, mouth } (SVG inside a 100x100 box). art is who does the fetching. The prize is given once per N levels. */
   fetch: { every: 0, hash: 'fetch', art: '', asker: '', name: '', title: 'Fetch!', ask: 'Fetch?', button: 'OK', goal: 5, gift: { hints: 2, rescues: 1 },
@@ -283,7 +288,7 @@ function cleanSave(o) {
   out.cur = isObj(c) && Array.isArray(c.cells) && c.kind === 'level' && num(c.idx, -1) >= 0 ? c : null;
   if (o.mode !== 'light' && o.mode !== 'dark') delete out.mode;
   if (!isObj(o.said)) delete out.said;
-  if (!isObj(o.seen)) delete out.seen; if (!isObj(o.met)) delete out.met; if (!isObj(o.opened)) delete out.opened;
+  if (!isObj(o.seen)) delete out.seen; if (!isObj(o.met)) delete out.met; if (!isObj(o.opened)) delete out.opened; if (!isObj(o.minis)) delete out.minis; if (!isObj(o.visits)) delete out.visits; if (typeof o.miniDue !== 'string') delete out.miniDue;
   out.hot = Math.max(0, Math.round(num(o.hot, 0))); 
   /* pile: every hint she has. Before 1.27.0 there were a bank, gifts and one free hint a round: they all go in the pile, once. */
   out.pile = Math.max(0, Math.round(typeof o.pile === 'number' ? num(o.pile, 0) : num(o.bank, 0) + num(o.gift, 0) + (isObj(o.cur) || Object.keys(out.done).length ? baseHints() : 0)));
@@ -311,6 +316,7 @@ if (!S) {
 }
 applyTheme(S.mode ? S.mode === 'dark' : LIGHT_THEME.mode === 'dark');
 var openedDark = darkOn;   /* the look the page opened with */
+var openedFull = fullVisits();
 var saveWarned = false;   /* the player is told once per round when saving does not work */
 /* asOne(f): everything f saves is written once, right after it, so a move is one write to storage and not three */
 var saveHeld = 0, saveDue = false;
@@ -396,7 +402,11 @@ function seededShuffle(a, sig) {
   for (i = a.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
-/* casting (optional): who is on an n by n board. Critters with tier 'always' are on every board. The rest of
+/* casting (optional): who is on an n by n board. Critters with tier 'always' are on every board. Critters with tier 'album' are only
+   on the album page: never on a board or in a parade, always counted as found, and silent. With visit: { label, size, chance } the player
+   gets a switch for them in Settings, off at first (with visit.full, a name, there is a third choice: the page opens again, and the game's
+   own files may look for visits[drawing] === 2 in the save and change CONFIG before the engine reads it): when on, they come along on some boards of their own places (size or larger; chance
+   0.2 is one board in five) in the spot of a good one, and are like any other critter there, in the album and in parades. The rest of
    casting.mix[n] = [fave, good, rare] is dealt from the critters of the round's place, taking turns, so the
    same level always has the same cast and everyone comes up. */
 var TIERS = ['fave', 'good', 'rare'];
@@ -406,7 +416,7 @@ function castDeal(kind, id, n) {
   if (y) { C.cats.forEach(function (c, k) { if (c.tier === 'party' && c.party === y.id) out.push(k); }); return seededShuffle(out, 'seat|' + kind + '|' + id); }
   if (place && place.crew === 'found') {   /* the regulars, then whoever she has met, then (only if that is too few) anyone */
     var mix = function (a) { for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }, met = S.met || {}, all = C.cats.map(function (c, k) { return k; });
-    all.filter(function (k) { return C.cats[k].tier === 'always'; }).concat(mix(all.filter(function (k) { return met[catKey(C.cats[k])]; })), mix(all.filter(function (k) { return C.cats[k].tier !== 'party'; })))
+    all.filter(function (k) { return C.cats[k].tier === 'always'; }).concat(mix(all.filter(function (k) { return met[catKey(C.cats[k])] && C.cats[k].tier !== 'album'; })), mix(all.filter(function (k) { return C.cats[k].tier !== 'party' && C.cats[k].tier !== 'album'; })))
       .forEach(function (k) { if (out.length < n && out.indexOf(k) < 0) out.push(k); });
     return mix(out);
   }
@@ -420,7 +430,7 @@ function castDeal(kind, id, n) {
   function deal(size) { var yes = size >= big && ++turn % U.every === 0; return ultras && yes; }
   if (kind === 'level') { for (j = id % step; j < id; j += step) { var sz = levelCfg(j).size, m = wants(sz); sort[deal(sz)] += m[2] || 0; for (i = 0; i < 3; i++) sum[i] += m[i] || 0; dealt++; } open = deal(n); var mine = wants(n); }
   else { var nth = Math.floor(dayNumber(id) / step); open = ultras && n >= big && nth % U.every === U.every - 1; sort[open] = open ? Math.floor(nth / U.every) : nth - Math.floor(nth / U.every); mine = wants(n, nth); }
-  C.cats.forEach(function (c, k) { if (c.tier !== 'party' && (c.tier !== 'ultra' || open)) if (!pid || !c.places || c.places.indexOf(pid) >= 0) here.push(k); });
+  C.cats.forEach(function (c, k) { if (c.tier !== 'party' && c.tier !== 'album' && (c.tier !== 'ultra' || open)) if (!pid || !c.places || c.places.indexOf(pid) >= 0) here.push(k); });
   here.forEach(function (k) { if (C.cats[k].tier === 'always' && out.length < n) out.push(k); });
   TIERS.forEach(function (tier, t) {
     var deck = seededShuffle(here.filter(function (k) { var x = C.cats[k].tier; return x === tier || (x === 'ultra' && tier === 'rare'); }), 'deck|' + pid + '|' + tier);
@@ -432,12 +442,18 @@ function castDeal(kind, id, n) {
   });
   if (wild) {   /* they take turns too: everyone once, in a new order each time around */
     var pool = [], turnNo = kind === 'level' ? dealt : nth;
-    C.cats.forEach(function (c, k) { if (c.group === wild && c.tier !== 'party' && c.tier !== 'always' && (!c.places || c.places.indexOf(pid) >= 0)) pool.push(k); });
+    C.cats.forEach(function (c, k) { if (c.group === wild && c.tier !== 'party' && c.tier !== 'always' && c.tier !== 'album' && (!c.places || c.places.indexOf(pid) >= 0)) pool.push(k); });
     if (pool.length) {
       var round = seededShuffle(pool, 'wild|' + pid + '|' + Math.floor(turnNo / pool.length));
       for (i = 0; i < round.length; i++) { j = round[(turnNo + i) % round.length]; if (out.length < n && out.indexOf(j) < 0) { out.push(j); break; } }
     }
   }
+  /* a visitor who is switched on takes the spot of the last good one, or of a favorite. Nobody else's turn changes. */
+  C.cats.forEach(function (c, k) {
+    if (c.tier !== 'album' || albumOnly(c) || n < (c.visit.size || 6) || (pid && c.places && c.places.indexOf(pid) < 0)) return;
+    if (Engine.hashString('visit|' + catKey(c) + '|' + kind + '|' + id) % 1000 >= num(c.visit.chance, .2) * 1000) return;
+    for (var t = 0; t < 2; t++) for (var q = out.length - 1; q >= 0; q--) if (C.cats[out[q]].tier === ['good', 'fave'][t]) { out[q] = k; return; }
+  });
   seededShuffle(here.slice(), 'fill|' + kind + '|' + id).forEach(function (k) { if (out.length < n && out.indexOf(k) < 0) out.push(k); });
   return seededShuffle(out, 'seat|' + kind + '|' + id);
 }
@@ -457,6 +473,10 @@ function critterSpeaker(c) {
    casting.everyoneSpeaks: "always" critters with lines always say one when placed. A guest that stays quiet (placeChance)
    leaves the words to the hosts and is owed a turn: a miss, maybe a mark, or else the win screen. */
 function catKey(c) { return c.art || c.name; }
+/* only in the album right now: tier 'album', and the switch in Settings (visit) is off */
+/* who is on their third choice (visit.full), which the game's own files read while the page opens */
+function fullVisits() { return Object.keys(S.visits || {}).filter(function (k) { return S.visits[k] === 2; }).sort().join(); }
+function albumOnly(c) { return c.tier === 'album' && !(c.visit && (S.visits || {})[catKey(c)]); }
 function catByKey(k) { return C.cats.filter(function (c) { return catKey(c) === k; })[0]; }
 function sayCritter(c, mood) {
   if (G.owed) delete G.owed[catKey(c)];
@@ -502,7 +522,7 @@ function starterSay(i) {
    if there is neither, the hosts have it. */
 function silentWin() {
   var left = Object.keys(G.owed || {}).map(catByKey).filter(Boolean), pick = [];
-  ['party', 'ultra', 'rare', 'good'].forEach(function (tier) { if (!pick.length) pick = left.filter(function (c) { return c.tier === tier; }); });
+  ['party', 'ultra', 'rare', 'album', 'good'].forEach(function (tier) { if (!pick.length) pick = left.filter(function (c) { return c.tier === tier; }); });
   if (!pick.length) return null;
   var c = pick[Math.floor(Math.random() * pick.length)], w = c.winLines || [], sp = critterSpeaker(c), k = Math.floor(Math.random() * (w.length + 1));
   if (w[k]) sp.t = w[k];
@@ -1335,6 +1355,8 @@ function onCell(i) {
   /* the first tap acts at once: an empty square gets an X, an X comes off. A quick second tap on the same
      square (within doubleTapMs) puts that square back as it was and makes a critter try instead. */
   var now = Date.now(), last = G.pendingTap, win = C.rules.doubleTapMs || 450;
+  /* a second tap this soon is a finger bounce, not a double tap: the two count as one */
+  if (last.i === i && now - last.t < (C.rules.doubleTapGuardMs || 100)) return;
   if (G.cells[i] === 2) { sfx.tap(); return; }
   if (last.i === i && last.marked && now - last.t < win) {
     G.pendingTap = {};
@@ -1432,6 +1454,7 @@ function win() {
     var prev = S.done[G.id];
     fetchWon = fetchDue(G.id);
     if (!prev || st > prev.stars || (st === prev.stars && t < prev.t)) S.done[G.id] = { t: t, stars: Math.max(st, prev ? prev.stars : 0) };
+    if (!prev && miniFor(G.id + 1)) S.miniDue = miniFor(G.id + 1).id;   /* saved, so it still comes if the game is closed first */
     if (!prev && C.rescue.every > 0 && (G.id + 1) % C.rescue.every === 0) { rescueWon = true; S.rescues++; }
     isLast = !!finaleDef(G.id + 1) && !(S.opened || {})[G.id + 1];   /* a present is only a present once */
     nextLabel = isLast ? (finaleDef(G.id + 1).buttonLabel || C.finale.buttonLabel) : C.text.next;
@@ -1529,6 +1552,58 @@ function confetti(inFinale, count, pieces) {
     (inFinale === true ? $('#finale') : inFinale === 'win' ? $('#ovWin') : inFinale === 'note' ? $('#ovNote') : inFinale === 'parade' ? $('#ovParade') : document.body).appendChild(s);
     setTimeout((function (x) { return function () { x.remove(); }; })(s), 5200);
   }
+}
+
+/* ================= mini games (optional: config minis, drawn by the game's minis.js) ================= */
+function minis() { return C.minis.every > 0 && window.MINIS ? (C.minis.list || []).filter(function (m) { return typeof window.MINIS[m.id] === 'function'; }) : []; }
+function miniById(id) { return minis().filter(function (m) { return m.id === id; })[0]; }
+/* they take turns every N levels. `from` puts a game on a cycle of its own that starts on that level: games with the same `from` take turns with each other. */
+function miniFor(n) {
+  var e = C.minis.every, hit = null, seen = {};
+  minis().forEach(function (m, i, all) {
+    var f = m.from || e; if (hit || seen[f]) return; seen[f] = 1;
+    var l = all.filter(function (o) { return (o.from || e) === f; }); if (n >= f && (n - f) % e === 0) hit = l[(n - f) / e % l.length];
+  });
+  return hit;
+}
+/* what a mini game may use: faces, names, voices and sounds, all following the Sound setting */
+var KIT = {
+  art: art, voice: function (who) { meow(who); },
+  name: function (id) { return (C.cats.filter(function (c) { return c.art === id; })[0] || {}).name || id; },
+  sfx: {
+    tap: function () { blip(520, 760, .06, 'sine', .06); }, step: function () { blip(170, 110, .06, 'triangle', .12); },
+    good: function (k) { bell(PENTA[Math.min(k || 0, PENTA.length - 1)], 0, .15); }, bad: function () { sfx.bad(); }, win: function () { sfx.win(); },
+    ring: function () { bell(1320, 0, .12); bell(1320, .14, .1); },
+    crash: function () {
+      if (!S.sound) return; var a = actx(); if (!a) return; SND.played++;
+      var n = Math.floor(a.sampleRate * .7), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0), s = a.createBufferSource(), g = a.createGain();
+      for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+      s.buffer = b; g.gain.value = .22; s.connect(g); g.connect(a.destination); s.start();
+      [1800, 2400, 1500, 2900].forEach(function (f, k) { blip(f, f * .9, .16, 'triangle', .05, .1 + k * .07); });
+    }
+  }
+};
+/* look: true is a preview with the test hash, which saves and gives nothing */
+function miniAsk(m, after, look) {
+  if (!look) { S.minis = S.minis || {}; S.minis[m.id] = S.minis[m.id] || 1; persist(); }
+  openNote({ title: m.title, art: m.art, name: m.name, text: m.ask, button: m.button }, 0, null, null, function () { openMini(m, after, look); });
+  meow(m.art);
+}
+function openMini(m, after, look) {
+  var ov = $('#ovMini');
+  function leave() { closeOv('ovMini'); ov.innerHTML = ''; if (after) after(); else { if (current === 'album') renderAlbum(); applyUpdate(); } }
+  function play() { ov.innerHTML = '<div class="ministage"></div>'; window.MINIS[m.id](ov.firstChild, KIT, function (r) { if (r) finish(r); else leave(); }); }
+  function finish(r) {
+    var won = m.gift && r.stars >= 2 && !look && (S.minis || {})[m.id] !== 2, h = '';
+    if (won) { S.minis = S.minis || {}; S.minis[m.id] = 2; giveGift(m.gift); persist(); backup(); if (G && $('#hintBadge')) updateHintBadge(); }
+    for (var i = 1; i <= 3; i++) h += '<svg viewBox="0 0 24 24"><path d="M12 1.800l3.100 6.500 7.100.900-5.200 4.900 1.300 7L12 17.700 5.700 21.100l1.300-7L1.800 9.200l7.100-.900z" fill="' + (i <= r.stars ? '#f2bd4e' : '#46325c') + '" stroke="#130b1c" stroke-width="1.500" stroke-linejoin="round"/></svg>';
+    ov.innerHTML = '<div class="miniend"><div class="face">' + art(r.who, true) + '</div><h2>' + esc(r.head) + '</h2><div class="ministars" role="img" aria-label="' + r.stars + ' of 3 stars">' + h + '</div><p class="says">' + swrap(r.line) + '</p><ul>' +
+      (r.facts || []).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + (m.gift && r.stars < 2 && (look || (S.minis || {})[m.id] !== 2) ? '<li>' + esc(C.minis.short) + '</li>' : '') + '</ul>' + (won ? giftHtml(m.gift) : '') +
+      '<div class="row"><button class="btn alt" id="miniAgain">' + esc(C.minis.again) + '</button><button class="btn" id="miniDone">' + esc(C.minis.done) + '</button></div></div>';
+    sfx.win(); meow(r.who); if (r.stars > 1) confetti('mini', 0);
+    $('#miniAgain').onclick = play; $('#miniDone').onclick = leave;
+  }
+  openOv('ovMini'); play();
 }
 
 /* ================= fetch (optional: config fetch) ================= */
@@ -1655,6 +1730,7 @@ function celebrate(all, next) {
   if (chaseWon) { chaseWon = false; openChase(function () { celebrate(all, next); }); return; }
   if (all && S.albumDue) { albumEnd(function () { celebrate(all, next); }); return; }
   if (all && fetchWon >= 0) { var fb = fetchWon; fetchWon = -1; fetchAsk(fb, function () { celebrate(all, next); }); return; }
+  if (all && S.miniDue) { var mg = miniById(S.miniDue); delete S.miniDue; persist(); if (mg) { miniAsk(mg, function () { celebrate(all, next); }); return; } }
   if (all && rescueWon) { rescueWon = false; rescueNote(function () { celebrate(all, next); }); return; }
   if (all && streakWon) { var n = streakWon; streakWon = 0; openNote(C.streak, n, null, streakGift(n), function () { celebrate(all, next); }); sfx.win(); return; }
   next();
@@ -1689,7 +1765,7 @@ function maybeNote() {
 }
 /* the parade: a screen of its own. Two rows of critters march past, the leader in front. */
 function openParade(n, after) {
-  var P = C.parade, met = C.album.enabled && after ? S.met || {} : null, crowd = seededShuffle(C.cats.filter(function (c) { return c.art !== P.lead && c.tier !== 'party' && (!met || met[catKey(c)]); }).map(catHtml).concat((P.extra || []).map(function (a) { return art(a, true); })), 'parade|' + n).slice(0, 24), one = crowd.length < 11, props = ['\uD83E\uDD41', '\uD83C\uDFBA', '\uD83C\uDF88', '\uD83C\uDF8A'];
+  var P = C.parade, met = C.album.enabled && after ? S.met || {} : null, crowd = seededShuffle(C.cats.filter(function (c) { return c.art !== P.lead && c.tier !== 'party' && !albumOnly(c) && (!met || met[catKey(c)]); }).map(catHtml).concat((P.extra || []).map(function (a) { return art(a, true); })), 'parade|' + n).slice(0, 24), one = crowd.length < 11, props = ['\uD83E\uDD41', '\uD83C\uDFBA', '\uD83C\uDF88', '\uD83C\uDF8A'];
   var face = function (h, i, c) { return '<span class="' + (c || '') + '" style="--i:' + i + '">' + h + '</span>'; };
   if (P.last) crowd.push(art(P.last, true));
   var row = function (list, lead) { return '<div class="lane' + (one ? ' solo' : '') + '"><div class="track">' + (lead ? face(art(P.lead || HOST_ART, true), 0, 'lead') + face('\uD83E\uDD41', 1, 'prop') : '') + list.map(function (c, i) { return face(c, i) + (i % 3 === 2 ? face(props[(i / 3 | 0) % 4], i, 'prop') : ''); }).join('') + '</div></div>'; };
@@ -1715,15 +1791,20 @@ function albumEnd(after) {
   };
   if (A.parade) openGrand(last); else last();
 }
-function albumCount() { var m = S.met || {}; return C.cats.filter(function (c) { return m[catKey(c)]; }).length; }
+function albumCount() { var m = S.met || {}; return C.cats.filter(function (c) { return m[catKey(c)] || c.tier === 'album'; }).length; }
 function renderAlbum() {
   var m = S.met || {}, groups = C.album.groups || [], n = 0, order = C.cats.map(function (c, k) { return k; }).sort(function (a, b) { return (groups.length ? 0 : (C.cats[a].tier === 'party') - (C.cats[b].tier === 'party')) || C.cats[a].name.localeCompare(C.cats[b].name); });
   $('#albumTitle').textContent = C.album.title;
   $('#albumSub').textContent = C.album.text.replace('{n}', albumCount()).replace('{all}', C.cats.length);
   $('#btnGrand').textContent = (C.album.parade || {}).replay || ''; $('#btnGrand').classList.toggle('hidden', !C.album.parade || albumCount() < C.cats.length);
   $('#btnShow').textContent = seenShow() ? seenShow().show.replay : ''; $('#btnShow').classList.toggle('hidden', !seenShow());
+  [].forEach.call(document.querySelectorAll('.miniagain'), function (b) { b.remove(); });
+  minis().filter(function (m) { return (S.minis || {})[m.id]; }).forEach(function (m) {
+    var b = document.createElement('button'); b.className = 'btn small miniagain'; b.dataset.m = m.id; b.textContent = m.replay || m.title; b.onclick = function () { actx(); openMini(m); };
+    $('#btnShow').parentNode.appendChild(b);
+  });
   function snap(k) {
-    var c = C.cats[k], on = m[catKey(c)];
+    var c = C.cats[k], on = m[catKey(c)] || c.tier === 'album';
     return '<button class="snap' + (on ? '' : ' unmet') + '" data-k="' + k + '" style="--r:' + [-2.5, 1.5, -1, 2.5][n++ % 4] + 'deg"><span class="ph">' + catHtml(c) + '</span><span class="cp">' + esc(on ? c.name : C.album.unknown) + '</span></button>';
   }
   function known(id) { return groups.some(function (g) { return g.id === id; }); }
@@ -1734,10 +1815,10 @@ function renderAlbum() {
 }
 function openSnap(c) {
   var n = (S.met || {})[catKey(c)] || 0, homes = (c.places || []).map(function (p) { return (PLACES.filter(function (x) { return x.id === p; })[0] || {}).name; }).filter(Boolean);
-  $('#noteSheet').innerHTML = polaroid(art(c.talkArt || c.art, true), c.name) + (c.lines && c.lines.length ? '<div class="bubble up">' + swrap(nextLine(c)) + '</div>' : '') +
+  $('#noteSheet').innerHTML = polaroid(art((!albumOnly(c) && c.talkArt) || c.art, true), c.name) + (!albumOnly(c) && c.lines && c.lines.length ? '<div class="bubble up">' + swrap(nextLine(c)) + '</div>' : '') +
     '<p class="meta">Found ' + n + (n === 1 ? ' time' : ' times') + (homes.length ? '<br>' + esc(homes.join(', ')) : '') + '</p><button class="btn" id="noteOk">OK</button>';
   if (!hasArt(c.art)) $('#noteSheet .polaroid > div').innerHTML = catHtml(c);
-  openOv('ovNote'); meow(c.art || c.name);
+  openOv('ovNote'); if (!albumOnly(c)) meow(c.art || c.name);
   $('#noteOk').onclick = function () { closeOv('ovNote'); };
 }
 /* ---------- the parade of everyone ---------- */
@@ -1747,7 +1828,7 @@ function lineMs(t) { return 1900 + t.length * 46; }
 function grandPlan(P) {
   var desk = P.desk.map(function (d) { return d.art; }), t = 0, script = P.script.map(function (l) { var o = { l: l, from: t }; t += lineMs(l.line); return o; });
   var cues = script.filter(function (o) { return o.l.at; }), gone = {}, units = [], used = {};
-  var crew = C.cats.filter(function (c) { return desk.indexOf(c.art) < 0; });
+  var crew = C.cats.filter(function (c) { return desk.indexOf(c.art) < 0 && !albumOnly(c); });
   function unit(at) { return C.parties.some(function (p) { return p.id === at; }) ? crew.filter(function (c) { return c.party === at; }) : crew.filter(function (c) { return c.art === at; }); }
   cues.forEach(function (q) { q.who = unit(q.l.at); q.who.forEach(function (c) { gone[catKey(c)] = 1; }); });
   C.parties.forEach(function (p) { if (!cues.some(function (q) { return q.l.at === p.id; })) units.push(unit(p.id).filter(function (c) { return !gone[catKey(c)]; })); });
@@ -2052,10 +2133,17 @@ function renderSettings() {
     '<div class="row">Auto mark<button class="toggle ' + (S.auto ? 'on' : '') + '" id="tgAssist">' + (S.auto ? 'On' : 'Off') + '</button></div>' +
     '<div class="row">Patterns<button class="toggle ' + (S.patterns ? 'on' : '') + '" id="tgPat">' + (S.patterns ? 'On' : 'Off') + '</button></div>' +
     (HAS_DARK ? '<div class="row">Dark mode<button class="toggle ' + (darkOn ? 'on' : '') + '" id="tgDark">' + (darkOn ? 'On' : 'Off') + '</button></div>' : '') +
+    C.cats.map(function (c, k) {
+      if (!c.visit || (c.tier !== 'album' && !c.visit.full)) return '';
+      var at = (S.visits || {})[catKey(c)] || 0;
+      if (c.visit.full) return '<div class="row">' + esc(c.visit.label || c.name) + '<span class="pick3">' + ['Off', c.visit.some || 'On', c.visit.full].map(function (t, v) { return '<button class="toggle tgvisit ' + (at === v ? 'on' : '') + '" aria-pressed="' + (at === v) + '" data-k="' + k + '" data-v="' + v + '">' + esc(t) + '</button>'; }).join('') + '</span></div>';
+      return '<div class="row">' + esc(c.visit.label || c.name) + '<button class="toggle tgvisit ' + (albumOnly(c) ? '' : 'on') + '" data-k="' + k + '">' + (albumOnly(c) ? 'Off' : 'On') + '</button></div>';
+    }).join('') +
     '<div class="row">Reset progress<button class="toggle" id="tgReset" style="' + (resetArmed ? 'background:#ff6b6b;color:#fff' : '') + '">' + (resetArmed ? 'Tap to confirm' : 'Reset') + '</button></div>' +
     '<div class="row">Move progress<button class="toggle" id="tgCode">Code</button></div>' +
     '<button class="btn" id="setOk" style="margin-top:14px">OK</button>';
   $('#tgCode').onclick = function () { renderCode(false, ''); };
+  [].forEach.call(document.querySelectorAll('.tgvisit'), function (b) { b.onclick = function () { var c = C.cats[+b.dataset.k], v = b.dataset.v === undefined ? +albumOnly(c) : +b.dataset.v; S.visits = S.visits || {}; if (v) S.visits[catKey(c)] = v; else delete S.visits[catKey(c)]; persist(); backup(); renderSettings(); }; });
   $('#tgSound').onclick = function () { S.sound = !S.sound; persist(); audioSessionType(); renderSettings(); };
   $('#tgAssist').onclick = function () { S.auto = !S.auto; persist(); renderSettings(); if (G && !G.over) recomputeAuto(); };
   $('#tgPat').onclick = function () { S.patterns = !S.patterns; persist(); applyPatterns(); renderSettings(); };
@@ -2067,13 +2155,13 @@ function renderSettings() {
   };
   $('#tgReset').onclick = function () {
     if (!resetArmed) { resetArmed = true; renderSettings(); return; }
-    S.done = {}; S.daily = {}; S.cur = S.curDay = null; S.hot = S.pile = S.rescues = 0; delete S.said; delete S.seen; delete S.met; delete S.opened; delete S.fetched; G = null; persist(); backup();
+    S.done = {}; S.daily = {}; S.cur = S.curDay = null; S.hot = S.pile = S.rescues = 0; delete S.said; delete S.seen; delete S.met; delete S.opened; delete S.fetched; delete S.minis; delete S.miniDue; G = null; persist(); backup();
     closeOv('ovSettings'); show('home');
   };
   $('#setOk').onclick = function () {
     closeOv('ovSettings');
     /* on an iPhone's Home Screen the strip behind the clock keeps the color the game opened with, so open it again */
-    if (darkOn !== openedDark && navigator.standalone === true) { persist(); location.replace(location.pathname + location.search); }
+    if ((darkOn !== openedDark && navigator.standalone === true) || fullVisits() !== openedFull) { persist(); location.replace(location.pathname + location.search); }
   };
 }
 
@@ -2210,6 +2298,7 @@ if (FORCE) {
   else if (C.chase.enabled && FORCE === String(C.chase.hash).toLowerCase()) { FORCE = ''; openChase(); }
   else if (C.rescue.every > 0 && FORCE === String(C.rescue.hash).toLowerCase()) { FORCE = ''; rescueNote(); }
   else if (C.fetch.every > 0 && FORCE === String(C.fetch.hash).toLowerCase()) { FORCE = ''; fetchAsk(-1); }
+  else { var fg = minis().filter(function (m) { return String(m.hash || '').toLowerCase() === FORCE; })[0]; if (fg) { FORCE = ''; miniAsk(fg, null, true); } }
 }
 show('home'); paintTurn();
 /* ask the phone not to clear the save when it is short on space */
