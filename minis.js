@@ -123,7 +123,7 @@ function dinner(el, kit, done) {
   function wall() {
     var s = '<rect width="400" height="260" fill="#3d1f4d"/><rect y="150" width="400" height="110" fill="#5a2a5c"/>', i;
     for (i = 0; i < 20; i++) s += '<rect x="' + (i * 20) + '" y="' + (i % 2 ? 150 : 160) + '" width="20" height="10" fill="#f6d9e4" opacity=".8"/>';
-    return s + '<rect x="82" y="14" width="236" height="50" rx="25" fill="#23112f" stroke="#ff7fb2" stroke-width="4"/><text x="200" y="49" text-anchor="middle" font-size="29" font-weight="900" fill="#ffd1e2" textLength="196" lengthAdjust="spacingAndGlyphs">FOOOOOOOOD</text>';
+    return s + '<rect x="82" y="14" width="236" height="50" rx="25" fill="#23112f" stroke="#ff7fb2" stroke-width="4"/><text x="200" y="49" text-anchor="middle" font-size="29" font-weight="900" fill="#ffd1e2" textLength="196" lengthAdjust="spacingAndGlyphs">TREAT TIME</text>';
   }
   function drawTray() {
     tray.innerHTML = order.map(function (f) { return '<button data-f="' + f + '" aria-pressed="' + (hand === f) + '">' + FOODS[f][1] + '<span>' + FOODS[f][0] + '</span></button>'; }).join('');
@@ -136,7 +136,7 @@ function dinner(el, kit, done) {
     g.el = document.createElement('button'); g.el.className = 'mguest'; g.el.style.gridColumn = String(at + 1);
     g.el.setAttribute('aria-label', kit.name(id));
     g.el.innerHTML = '<span class="want"></span><span class="mwho">' + kit.art(id) + '</span><span class="gname"></span><span class="tips"><i></i><i></i><i></i></span>';
-    g.el.querySelector('.gname').textContent = kit.name(id);
+    g.el.querySelector('.gname').textContent = id.charAt(0).toUpperCase() + id.slice(1);
     g.el.querySelector('.want').innerHTML = FOODS[g.need][1];
     row.appendChild(g.el); g.el.onclick = function () { serve(g); };
   }

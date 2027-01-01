@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v89",
+  build: "v90",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -971,6 +971,14 @@ window.CONFIG = {
     who: [
       { name: "Pip", art: "pip", lines: ["Lady! Eyes up here!", "Is Leah behind this puzzle? No? Okay. Bye.", "Move. I'm the puzzle now."] },
       { name: "Ollie", art: "ollie", lines: ["BORK! IS IT OUTSIDE TIME?!", "Hi hi hi hi hi! Bye!", "PIZZA CRUSTS?! ANYBODY?!"] }
+    ]
+  },
+  /* Treat Time (minis.js): offered the first time level 133, 266, 399 and so on is won. Two stars or better
+     gives one hint, once. After that the album page has a button to play it again. */
+  minis: {
+    every: 133, again: "Play again", done: "Done", short: "Two stars would earn a hint",
+    list: [
+      { id: "dinner", hash: "treats", title: "Treat Time", art: "rue", name: "Rue", ask: "Mama. Mama! It's time for treats. Tap a food and tap who gets it, or drag it over.", button: "Treat time!", replay: "Treat Time", gift: { hints: 1 } }
     ]
   },
   /* now and then, after a win, Rue gets outside. She always ends up safe at home. */
