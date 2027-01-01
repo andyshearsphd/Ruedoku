@@ -4,7 +4,7 @@ A cat logic puzzle for iPhone, hosted by Rue.
 
 Place one cat in every row, every column and every colored region. No two cats may touch, not even at the corners. Every puzzle has exactly one answer and can be solved with logic.
 
-**Version:** v91, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.38.1. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
+**Version:** v92, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.38.1. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
 
 ## Run it
 
@@ -33,7 +33,7 @@ A 45 second mini game (`minis.js`, settings under `minis` in `config.js`), offer
 Not in the game yet; `test-kit.js` stands in for the engine.
 
 - `soccer-test.html`: Shnundo Soccer (`minis-soccer.js`).
-- `sneak-test.html`: The Door Sneak (`minis-sneak.js`).
+- `sneak-test.html`: Keep Out! (`minis-sneak.js`).
 
 ## Files
 
