@@ -4,7 +4,7 @@ A cat logic puzzle for iPhone, hosted by Rue.
 
 Place one cat in every row, every column and every colored region. No two cats may touch, not even at the corners. Every puzzle has exactly one answer and can be solved with logic.
 
-**Version:** v93, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.38.1. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
+**Version:** v94, built on [doku-engine](https://github.com/andyshearsphd/doku-engine) 1.38.1. Ruedoku keeps its own version numbers (`build` in `config.js`) and records the engine version it was built on in `engine/VERSION`.
 
 ## Run it
 
@@ -27,6 +27,10 @@ Put one of these after the web address to look at it early. Nothing is given or 
 ## Treat Time
 
 A 45 second mini game (`minis.js`, settings under `minis` in `config.js`), offered the first time level 133, 266, 399 and so on is won. A wrong food costs a point. Two stars (40 points) gives one hint, once. Replay it from the album page, or look at it with `#treats` at the end of the link. `dinner-test.html` is the old test page.
+
+## Shnundo Soccer and Who Did It?
+
+Shnundo Soccer (`minis-soccer.js`, ten flicks past Neil) is offered at level 166, 299, 432 and so on. Who Did It? (`minis-who.js`, five cases) is offered at 199, 332, 465 and so on. Settings are under `minis` in `config.js` (`from` is the first level). Two stars gives one hint, once each. Replay from the album page, or add `#soccer` or `#whodidit` to the address for a look that saves nothing.
 
 ## Mini game test pages
 

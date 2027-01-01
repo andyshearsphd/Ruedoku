@@ -13,7 +13,7 @@
 window.CONFIG = {
 
   /* Ruedoku's own version, shown in the page's data-build attribute. Bump it on every push. */
-  build: "v93",
+  build: "v94",
   showVersion: true,   // shows "Ruedoku v59 | engine 1.8.1" under the subtitle on the front screen
 
   /* ---------- Words on the title screen ---------- */
@@ -973,12 +973,15 @@ window.CONFIG = {
       { name: "Ollie", art: "ollie", lines: ["BORK! IS IT OUTSIDE TIME?!", "Hi hi hi hi hi! Bye!", "PIZZA CRUSTS?! ANYBODY?!"] }
     ]
   },
-  /* Treat Time (minis.js): offered the first time level 133, 266, 399 and so on is won. Two stars or better
-     gives one hint, once. After that the album page has a button to play it again. */
+  /* Mini games. Treat Time (minis.js) is offered the first time level 133, 266, 399 and so on is won, Shnundo Soccer
+     (minis-soccer.js) at 166, 299, 432 and so on, Who Did It? (minis-who.js) at 199, 332, 465 and so on. Two stars or better
+     in each gives one hint, once. After that the album page has a button to play it again. */
   minis: {
     every: 133, again: "Play again", done: "Done", short: "Two stars would earn a hint",
     list: [
-      { id: "dinner", hash: "treats", title: "Treat Time", art: "rue", name: "Rue", ask: "Mama. Mama! It's time for treats. Tap a food and tap who gets it, or drag it over.", button: "Treat time!", replay: "Treat Time", gift: { hints: 1 } }
+      { id: "dinner", hash: "treats", title: "Treat Time", art: "rue", name: "Rue", ask: "Mama. Mama! It's time for treats. Tap a food and tap who gets it, or drag it over.", button: "Treat time!", replay: "Treat Time", gift: { hints: 1 } },
+      { id: "soccer", from: 166, hash: "soccer", title: "Shnundo Soccer", art: "rue", name: "Rue", ask: "Mama! Kick my ball! Neil is being the goalie. He said he would try.", button: "Kick off", replay: "Shnundo Soccer", gift: { hints: 1 } },
+      { id: "who", from: 199, hash: "whodidit", title: "Who Did It?", art: "rue", name: "Rue", ask: "Mama. Something keeps breaking. It is probably not me. Will you look?", button: "On the case", replay: "Who Did It?", gift: { hints: 1 } }
     ]
   },
   /* now and then, after a win, Rue gets outside. She always ends up safe at home. */

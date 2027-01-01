@@ -7,7 +7,7 @@
 (function () {
 var CSS = '.soc{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#241433;color:#fff6fb;touch-action:none}' +
   '.soc .top{display:flex;justify-content:space-between;font-weight:900;font-size:20px}' +
-  '.soc .say{display:flex;align-items:center;gap:8px;min-height:62px}.soc .say .who{width:52px;height:52px;flex:none}.soc .say svg{width:100%;height:100%;overflow:visible}' +
+  '.soc .say{display:flex;align-items:center;gap:8px;min-height:62px}.soc .say .sface{width:52px;height:52px;flex:none}.soc .say svg{width:100%;height:100%;overflow:visible}' +
   '.soc .say p{flex:1;border:2px solid #7a5aa6;border-radius:14px;padding:8px 12px;font-weight:800;font-style:italic}' +
   '.soc .field{position:relative;flex:1;min-height:0;border:3px solid #130b1c;border-radius:18px;overflow:hidden;background:#b98a5e;touch-action:none}' +
   '.soc .field>*{position:absolute;pointer-events:none}.soc .field>svg.bg{inset:0;width:100%;height:100%}' +
@@ -24,11 +24,11 @@ function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function soccer(el, kit, done) {
   if (!document.getElementById('socCSS')) { var s = document.createElement('style'); s.id = 'socCSS'; s.textContent = CSS; document.head.appendChild(s); }
-  el.innerHTML = '<div class="soc"><div class="top"><span class="n"></span><span class="g"></span></div><div class="say"><div class="who"></div><p></p></div><div class="field">' + HALL + '<div class="keep">' + kit.art('neil') + '</div><div class="rue">' + kit.art('rue') + '</div><div class="ball">' + BALL + '</div><div class="call"></div></div><button class="leave">Leave</button></div>';
+  el.innerHTML = '<div class="soc"><div class="top"><span class="n"></span><span class="g"></span></div><div class="say"><div class="sface"></div><p></p></div><div class="field">' + HALL + '<div class="keep">' + kit.art('neil') + '</div><div class="rue">' + kit.art('rue') + '</div><div class="ball">' + BALL + '</div><div class="call"></div></div><button class="leave">Leave</button></div>';
   var $ = function (q) { return el.querySelector(q); }, field = $('.field'), keep = $('.keep'), ball = $('.ball'), rue = $('.rue'), call = $('.call');
   var SHOTS = 10, shot = 0, goals = 0, fakes = 0, assists = 0, streak = 0, best = 0, calls = [], at_ = null, state = 'aim', held = null, T = 0, last = 0, raf = 0, dead = false, W = 0, H = 0, F = null;
   var nx = 0, nt = 0, idle = 0, bx = 0, by = 0, br = 0;
-  function say(who, line) { $('.who').innerHTML = kit.art(who); $('.say p').textContent = line; }
+  function say(who, line) { $('.sface').innerHTML = kit.art(who); $('.say p').textContent = line; }
   while (calls.length < 3) { var c = 1 + Math.floor(Math.random() * 9); if (calls.indexOf(c) < 0) calls.push(c); }
   var steal; do steal = 1 + Math.floor(Math.random() * 8); while (calls.indexOf(steal) >= 0);   /* never on a shot where she asks for a pass */
   function hud() { $('.n').textContent = 'Shot ' + Math.min(shot + 1, SHOTS) + ' of ' + SHOTS; $('.g').textContent = 'Goals: ' + goals; }
