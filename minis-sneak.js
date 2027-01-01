@@ -6,17 +6,17 @@
 (function () {
 var CSS = '.snk{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#1a1028;color:#fff6fb;touch-action:none;user-select:none;-webkit-user-select:none}' +
   '.snk .top{display:flex;justify-content:space-between;font-weight:900;font-size:20px}' +
-  '.snk .say{display:flex;align-items:center;gap:8px;min-height:62px}.snk .say .who{width:52px;height:52px;flex:none}.snk .say svg{width:100%;height:100%;overflow:visible}' +
+  '.snk .say{display:flex;align-items:center;gap:8px;min-height:62px}.snk .say .sface{width:52px;height:52px;flex:none}.snk .say svg{width:100%;height:100%;overflow:visible}' +
   '.snk .say p{flex:1;border:2px solid #7a5aa6;border-radius:14px;padding:8px 12px;font-weight:800;font-style:italic}' +
   '.snk .field{position:relative;flex:1;min-height:0;border:3px solid #130b1c;border-radius:18px;overflow:hidden;background:#3d2a57;touch-action:none}' +
   '.snk .field>*{position:absolute}.snk .field>svg.bg{inset:0;width:100%;height:100%;pointer-events:none}' +
   '.snk .cat{width:28%;aspect-ratio:1;transform:translate(-50%,-70%);touch-action:none}.snk .cat svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}' +
-  '.snk .cat em{position:absolute;bottom:-2%;width:20%;height:13%;border-radius:50%;border:2px solid #3b2f4a;pointer-events:none}.snk .cat em.l{left:26%}.snk .cat em.r{right:26%}' +
+  '.snk .cat em{position:absolute;bottom:-12%;width:20%;height:13%;border-radius:50%;border:2px solid #3b2f4a;pointer-events:none}.snk .cat em.l{left:26%}.snk .cat em.r{right:26%}' +
   '.snk .cat.walk em{animation:snkstep .24s infinite alternate}.snk .cat.walk em.r{animation-delay:-.24s}@keyframes snkstep{to{transform:translateY(-80%)}}' +
   '.snk .cat[data-c="basil"] em{background:#3a3547}.snk .cat[data-c="pip"] em{background:#a39a85}' +
   '.snk .heart{position:absolute;z-index:200;font-size:30px;color:#f06ea9;transform:translate(-50%,-50%);pointer-events:none;animation:snkheart .6s ease-out forwards}@keyframes snkheart{to{transform:translate(-50%,-190%);opacity:0}}' +
   '.snk .cat b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#3b2f4a;border-radius:10px;padding:3px 9px;font-size:14px;pointer-events:none}' +
-  '.snk .cat i{position:absolute;left:10%;right:10%;top:104%;height:9px;border-radius:9px;background:#130b1c;overflow:hidden;display:none;pointer-events:none}.snk .cat i u{display:block;height:100%;background:#f06ea9;width:0}' +
+  '.snk .cat i{position:absolute;left:10%;right:10%;top:115%;height:9px;border-radius:9px;background:#130b1c;overflow:hidden;display:none;pointer-events:none}.snk .cat i u{display:block;height:100%;background:#f06ea9;width:0}' +
   '.snk .treat{font:inherit;font-weight:900;font-size:19px;color:#3b2f4a;background:#f4d06f;border:0;border-radius:18px;padding:16px;box-shadow:0 5px 0 #0b0612}.snk .treat:disabled{opacity:.4}' +
   '.snk .leave{font:inherit;font-weight:800;color:#fff6fb;background:none;border:0;padding:6px;opacity:.8}';
 var ROOM = '<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect y="30" width="100" height="70" fill="#7a5237"/><path d="M50 30 L50 100 M30 30 L6 100 M70 30 L94 100" stroke="#5f3f2a" stroke-width=".6"/>' +
@@ -28,11 +28,11 @@ var PET = ['Yes. Right there, lady.', 'Good lady. I will go.', 'Broseph. Perfect
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function sneak(el, kit, done) {
   if (!document.getElementById('snkCSS')) { var s = document.createElement('style'); s.id = 'snkCSS'; s.textContent = CSS; document.head.appendChild(s); }
-  el.innerHTML = '<div class="snk"><div class="top"><span class="n"></span><span class="g"></span></div><div class="say"><div class="who"></div><p></p></div><div class="field">' + ROOM + '<div class="cat" data-c="basil">' + kit.art('basil') + '<em class="l"></em><em class="r"></em></div><div class="cat" data-c="pip">' + kit.art('pip') + '<em class="l"></em><em class="r"></em><i><u></u></i></div></div><button class="treat"></button><button class="leave">Leave</button></div>';
+  el.innerHTML = '<div class="snk"><div class="top"><span class="n"></span><span class="g"></span></div><div class="say"><div class="sface"></div><p></p></div><div class="field">' + ROOM + '<div class="cat" data-c="basil">' + kit.art('basil') + '<em class="l"></em><em class="r"></em></div><div class="cat" data-c="pip">' + kit.art('pip') + '<em class="l"></em><em class="r"></em><i><u></u></i></div></div><button class="treat"></button><button class="leave">Leave</button></div>';
   var $ = function (q) { return el.querySelector(q); }, treat = $('.treat');
   var LEN = 45, time = 0, ins = 0, shoos = 0, pets = 0, treats = 3, raf = 0, last = 0, dead = false, LANES = [22, 50, 78];
   var basil = { id: 'basil', el: $('.cat[data-c="basil"]'), p: 0, x: 22, sx: 22, wait: .5, dodged: false, away: false }, pip = { id: 'pip', el: $('.cat[data-c="pip"]'), p: 0, x: 78, sx: 78, wait: 3, love: 0, held: null, pause: 0, away: false };
-  function say(who, line) { $('.who').innerHTML = kit.art(who); $('.say p').textContent = line; }
+  function say(who, line) { $('.sface').innerHTML = kit.art(who); $('.say p').textContent = line; }
   function hud() { $('.n').textContent = Math.max(0, Math.ceil(LEN - time)) + ' seconds'; $('.g').textContent = 'Got in: ' + ins; treat.textContent = 'Toss treats (' + treats + ')'; treat.disabled = !treats; }
   /* turn around and walk back to the start, sit there `rest` seconds, then try again */
   function back(c, rest) { c.away = true; c.rest = rest; c.wait = 0; if (c === pip) { c.held = null; c.pause = 0; } }
