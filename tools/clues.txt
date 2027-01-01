@@ -1,0 +1,9 @@
+var CLUES = {
+  rue: [[64, 76, 'cunty ollie pip tiddies'], [36, 76, 'cunty ollie pip tiddies'], [80, 48, 'cunty pip basil tiddies']],
+  pip: [[36, 24, 'basil tiddies cunty rue'], [64, 24, 'basil tiddies cunty ollie'], [72, 68, 'ollie basil tiddies rue']],
+  basil: [[68, 44, 'tiddies cunty pip neil'], [16, 52, 'tiddies pip cunty rue'], [84, 56, 'tiddies pip cunty rue']],
+  neil: [[72, 24, 'ollie rue cunty pip'], [24, 24, 'ollie rue cunty pip'], [84, 36, 'ollie tiddies cunty basil']],
+  ollie: [[36, 72, 'cunty rue pip neil'], [64, 72, 'cunty rue pip neil'], [60, 24, 'neil tiddies cunty basil']],
+  cunty: [[68, 24, 'basil tiddies pip rue'], [32, 24, 'basil tiddies pip rue'], [80, 36, 'basil tiddies rue pip']],
+  tiddies: [[80, 48, 'basil cunty ollie pip'], [20, 48, 'basil cunty ollie pip'], [56, 28, 'cunty pip neil rue']]
+};

@@ -1,6 +1,6 @@
 /* stand-in for the engine, used only by the mini game test pages */
 (function () {
-  var ac = null, NAMES = { rue: 'Rue', pip: 'Pip', basil: 'Basil', neil: 'Neil' };
+  var ac = null, NAMES = { rue: 'Rue', pip: 'Pip', basil: 'Basil', neil: 'Neil', ollie: 'Ollie', cunty: 'Cunty', tiddies: 'Tiddies' };
   function art(id) { return window.CRITTERS.art[id](false); }
   function tone(f0, f1, dur, type, vol, delay) {
     try {
@@ -19,6 +19,7 @@
       good: function () { tone(660, 680, .1, 'triangle', .12); tone(880, 900, .18, 'triangle', .1, .1); },
       bad: function () { tone(240, 165, .22, 'triangle', .15); },
       ring: function () { tone(1320, 1320, .15, 'sine', .08); tone(1320, 1320, .15, 'sine', .06, .14); },
+      crash: function () { [1800, 900, 1500, 400].forEach(function (f, i) { tone(f, f * .5, .2, 'sawtooth', .07, i * .06); }); },
       win: function () { [523, 659, 784].forEach(function (f, i) { tone(f, f, .2, 'triangle', .1, i * .12); }); }
     }
   };
